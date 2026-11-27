@@ -99,9 +99,8 @@
 
 /* ---------- links and actions ---------- */
 
-/* Inline links keep an underline at rest. */
-.field-site .sheet p a,
-.field-site .sheet li a:not(.thread-link):not(.field-action) {
+/* Inline links in running text keep an underline at rest. */
+.field-site :is(.field-body, .field-lede, .faq-a, .reqs) a {
   color: inherit;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -246,7 +245,7 @@ select.field-input option {
   display: grid;
   gap: 0.25rem;
   padding: 1.1rem 0;
-  color: inherit;
+  color: var(--f-ink);
   text-decoration: none;
   transition: translate 0.35s var(--f-ease);
 }

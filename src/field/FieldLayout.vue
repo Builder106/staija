@@ -118,8 +118,10 @@ const caption = computed(() => {
           <FieldStage />
         </div>
         <p class="stage-caption">
-          One dot for every million people, placed at random inside each country.
-          <template v-if="caption"><br />{{ caption }}</template>
+          <span class="caption-key"
+            >One dot for every million people, placed at random inside each country.</span
+          >
+          <span v-if="caption" class="caption-place">{{ caption }}</span>
         </p>
       </aside>
 
@@ -215,6 +217,7 @@ const caption = computed(() => {
   height: 100%;
 }
 .stage-caption {
+  display: grid;
   margin: 0.5rem 0 0;
   font-size: 0.8125rem;
   line-height: 1.4;
@@ -249,10 +252,15 @@ const caption = computed(() => {
     border-bottom: 1px solid var(--f-line);
   }
   [data-led] .stage-map {
-    height: 38svh;
+    height: 34svh;
   }
   .stage-caption {
     font-size: 0.75rem;
+  }
+  /* The key is in the legend; under a held map, only the place's own
+     caption shows. */
+  [data-led] .caption-key {
+    display: none;
   }
 }
 

@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import {
+  ANCHORS,
   COUNTRIES,
   DOTS,
   DOT_TRACK,
@@ -32,6 +33,7 @@ const router = useRouter();
 const stage = ref<HTMLElement | null>(null);
 const canvas = ref<HTMLCanvasElement | null>(null);
 const stepupLabel = ref<HTMLElement | null>(null);
+const dynLabel = ref<HTMLElement | null>(null);
 const youLabel = ref<HTMLElement | null>(null);
 const tip = ref<{ x: number; y: number; c: Country } | null>(null);
 
@@ -61,6 +63,11 @@ const anim = {
 };
 type Anim = typeof anim;
 
+// Program labels show where the whole field is in view.
+const labelsOn = computed(
+  () => ['rest', 'about', 'index', 'legend', 'find'].includes(field.place) && !field.visitor,
+);
+
 let ctx: CanvasRenderingContext2D | null = null;
 let haloCanvas: HTMLCanvasElement | null = null;
 let W = 0;
@@ -82,6 +89,13 @@ function toScreen(x: number, y: number): [number, number] {
 }
 const marginPoint = (y: number): [number, number] =>
   railW() ? [W - railW() + 14, H * y] : [W + 24, H * y];
+
+// A colour at zero alpha, so a gradient fades in its own hue, not grey.
+function transparentOf(hex: string) {
+  const h = hex.replace('#', '');
+  const n = parseInt(h.length === 3 ? h.replace(/./g, (d) => d + d) : h, 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, 0)`;
+}
 
 function readColors() {
   if (!stage.value) return;
@@ -317,6 +331,35 @@ function draw() {
     });
     c.globalAlpha = 1;
   }
+  // The margin is not part of the map: cover any dots the camera pushed
+  // under it, with a short fade so the edge reads as the map's edge.
+  if (railW()) {
+    const x0 = W - railW();
+    const fade = c.createLinearGradient(x0 - 28, 0, x0, 0);
+    fade.addColorStop(0, transparentOf(colors.ground));
+    fade.addColorStop(1, colors.ground);
+    c.fillStyle = fade;
+    c.fillRect(x0 - 28, 0, 28, H);
+    c.fillStyle = colors.ground;
+    c.fillRect(x0, 0, railW(), H);
+  }
+
+  // Program labels sit in open ocean with a leader to their place.
+  if (labelsOn.value) {
+    const nga = countryByCode.get('NGA')!;
+    const [ax, ay] = toScreen(ANCHORS.stepup[0], ANCHORS.stepup[1]);
+    const [nx, ny] = toScreen(nga.cx, nga.cy);
+    c.strokeStyle = colors.stepup;
+    c.lineWidth = 1.25;
+    c.beginPath();
+    c.moveTo(ax, ay);
+    c.lineTo(nx, ny);
+    c.stroke();
+    c.beginPath();
+    c.arc(nx, ny, 3.5, 0, Math.PI * 2);
+    c.stroke();
+  }
+
   if (anim.dynDemo > 0.01) {
     const demo = marginPoint(DEMO_Y);
     c.strokeStyle = colors.dyn;
@@ -433,10 +476,13 @@ function draw() {
 }
 
 function placeLabels() {
-  const nga = countryByCode.get('NGA')!;
   if (stepupLabel.value) {
-    const [x, y] = toScreen(nga.cx, nga.cy);
+    const [x, y] = toScreen(ANCHORS.stepup[0], ANCHORS.stepup[1]);
     stepupLabel.value.style.translate = `${x}px ${y}px`;
+  }
+  if (dynLabel.value) {
+    const [x, y] = toScreen(ANCHORS.dynamerge[0], ANCHORS.dynamerge[1]);
+    dynLabel.value.style.translate = `${x}px ${y}px`;
   }
   if (youLabel.value && field.visitor) {
     const [x, y] = toScreen(DOTS[field.visitor.dot][0], DOTS[field.visitor.dot][1]);
@@ -566,8 +612,11 @@ watch(
   },
 );
 
-const showStepupLabel = computed(
-  () => ['rest', 'about', 'index', 'legend', 'find'].includes(field.place) && !field.visitor,
+watch(
+  () => labelsOn.value,
+  () => {
+    dirty = true;
+  },
 );
 </script>
 
@@ -581,21 +630,18 @@ const showStepupLabel = computed(
   >
     <canvas ref="canvas" class="field-canvas" aria-hidden="true" />
 
-    <div v-show="showStepupLabel" ref="stepupLabel" class="anchor">
+    <div v-show="labelsOn" ref="stepupLabel" class="anchor">
       <RouterLink to="/programs/stepup-scholars" class="place place-stepup" @click.stop>
         <span class="place-name">StepUp Scholars</span>
         <span class="place-where">in Nigeria</span>
       </RouterLink>
     </div>
-    <RouterLink
-      v-show="showStepupLabel"
-      to="/programs/dynamerge"
-      class="place place-dynamerge"
-      @click.stop
-    >
-      <span class="place-name">Dynamerge</span>
-      <span class="place-where">from any country</span>
-    </RouterLink>
+    <div v-show="labelsOn" ref="dynLabel" class="anchor">
+      <RouterLink to="/programs/dynamerge" class="place place-dynamerge" @click.stop>
+        <span class="place-name">Dynamerge</span>
+        <span class="place-where">from any country</span>
+      </RouterLink>
+    </div>
 
     <p v-if="field.visitor && field.place === 'find'" ref="youLabel" class="you" aria-hidden="true">
       You
@@ -670,29 +716,25 @@ const showStepupLabel = computed(
   display: flex;
   width: max-content;
   flex-direction: column;
-  padding: 0.35rem 0.6rem 0.45rem;
+  padding: 0.3rem 0.55rem 0.4rem;
+  background: color-mix(in oklab, var(--f-ground) 86%, transparent);
   color: var(--f-ink);
   text-decoration: none;
   line-height: 1.15;
   cursor: pointer;
+  transition: translate 0.4s var(--f-ease);
 }
 .place-stepup {
-  transform: translate(1.4rem, -50%);
-}
-.place-stepup::before {
-  content: '';
-  position: absolute;
-  left: -1.4rem;
-  top: 50%;
-  width: 1.3rem;
-  height: 1px;
-  background: var(--f-stepup);
-  transform-origin: left;
-  transition: scale 0.4s var(--f-ease);
+  transform: translate(-96%, -0.2rem);
+  align-items: flex-end;
+  text-align: right;
 }
 .place-dynamerge {
-  left: 6%;
-  top: 70%;
+  transform: translate(-50%, -50%);
+}
+.place:hover,
+.place:focus-visible {
+  translate: 0 -2px;
 }
 .place-name {
   font-family: var(--f-display);
@@ -707,9 +749,6 @@ const showStepupLabel = computed(
 .place:hover .place-name,
 .place:focus-visible .place-name {
   background-size: 100% 2px;
-}
-.place:hover.place-stepup::before {
-  scale: 1.35 1;
 }
 .place:focus-visible {
   outline: 2px solid var(--f-stepup);
@@ -734,6 +773,11 @@ const showStepupLabel = computed(
   width: min(150px, 16%);
   pointer-events: none;
 }
+@media (max-width: 639px) {
+  .rail {
+    display: none;
+  }
+}
 .rail-link {
   position: absolute;
   left: 1.9rem;
@@ -744,6 +788,9 @@ const showStepupLabel = computed(
   line-height: 1.2;
   color: var(--f-ink);
   text-decoration: none;
+  justify-self: start;
+  padding: 0.15rem 0.3rem;
+  background: var(--f-ground);
   pointer-events: auto;
   translate: 0 0;
   transition: translate 0.35s var(--f-ease);
@@ -789,9 +836,9 @@ const showStepupLabel = computed(
   color: var(--f-muted);
 }
 @media (prefers-reduced-motion: reduce) {
+  .place,
   .place-name,
-  .rail-link,
-  .place-stepup::before {
+  .rail-link {
     transition: none;
   }
 }

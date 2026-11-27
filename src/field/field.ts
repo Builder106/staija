@@ -40,6 +40,7 @@ interface FieldData {
     sources: Source[];
   };
   viewBox: [number, number];
+  anchors: { stepup: [number, number]; dynamerge: [number, number] };
   countries: Country[];
   dots: [number, number, number][];
 }
@@ -49,6 +50,8 @@ export const [VIEW_W, VIEW_H] = DATA.viewBox;
 export const COUNTRIES = DATA.countries;
 export const DOTS = DATA.dots;
 export const WORLD_RD = DATA.meta.worldRd;
+/** Label points in open ocean, so place names never sit on people. */
+export const ANCHORS = DATA.anchors;
 
 export const countryByCode = new Map(COUNTRIES.map((c) => [c.code, c]));
 export const dotsOf = (code: string): number[] => {

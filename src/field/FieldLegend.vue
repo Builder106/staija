@@ -49,6 +49,9 @@ const year = new Date().getFullYear();
     </div>
 
     <nav class="utility" aria-label="Also on the field">
+      <RouterLink to="/events">Talks and events</RouterLink>
+      <RouterLink to="/blog">Stories</RouterLink>
+      <RouterLink to="/get-involved">Mentors and partners</RouterLink>
       <RouterLink to="/about">About</RouterLink>
       <RouterLink to="/stay-connected">Stay connected</RouterLink>
       <RouterLink v-if="donationsEnabled" to="/donate">Donate</RouterLink>

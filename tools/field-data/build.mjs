@@ -238,6 +238,13 @@ for (const code of codes) {
   });
 }
 
+// Label anchors in open ocean, projected the same way as the dots.
+const anchors = {
+  stepup: fit(project([3.5, -1.5])),
+  dynamerge: fit(project([-13, -14])),
+};
+for (const k of Object.keys(anchors)) anchors[k] = anchors[k].map((v) => +v.toFixed(1));
+
 const data = {
   meta: {
     fetched: new Date().toISOString().slice(0, 10),
@@ -272,6 +279,7 @@ const data = {
     ],
   },
   viewBox: [1000, height],
+  anchors,
   countries,
   dots,
 };
