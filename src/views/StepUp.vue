@@ -222,8 +222,8 @@ function onApply(source: string) {
   height: calc(100svh - var(--f-frame-h));
   display: flex;
   flex-direction: column;
-  gap: 1rem;
-  padding: 1.25rem 0 1.5rem;
+  gap: 0.6rem;
+  padding: 0.5rem 0 1rem;
 }
 
 .markers {
@@ -268,7 +268,7 @@ function onApply(source: string) {
 .steps {
   position: relative;
   flex: none;
-  height: 8.5rem;
+  height: 8rem;
 }
 .step {
   position: absolute;
@@ -314,8 +314,13 @@ function onApply(source: string) {
   justify-content: center;
   align-items: flex-start;
 }
+/* The page is sized by the room actually left, so it always fits. */
+.paper {
+  container-type: size;
+  padding-top: 0.4rem;
+}
 .paper > * {
-  width: min(100%, calc((100svh - var(--f-frame-h) - 16rem) * 0.86));
+  width: min(100cqw, calc(100cqh / 1.22));
 }
 @media (max-width: 1023px) {
   .paper > * {
