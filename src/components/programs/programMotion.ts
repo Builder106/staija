@@ -122,12 +122,15 @@ export function useStageReveal(root: Ref<Element | null>, stage: Ref<number>) {
         });
         return;
       }
+      // Text writes in from the left, like ink going down; marks fade.
+      const writes = el.tagName === 'P' || el.tagName === 'DIV';
       gsap.to(el, {
         autoAlpha: on ? 1 : 0,
-        y: on ? 0 : MOTION.stage.rise,
-        duration: instant ? 0 : MOTION.stage.duration,
+        y: writes ? 0 : on ? 0 : MOTION.stage.rise,
+        clipPath: writes ? (on ? 'inset(0 0% 0 0)' : 'inset(0 100% 0 0)') : undefined,
+        duration: instant ? 0 : writes ? MOTION.stage.duration * 2 : MOTION.stage.duration,
         delay,
-        ease: MOTION.ease,
+        ease: writes ? 'power1.inOut' : MOTION.ease,
         overwrite: true,
       });
     });

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useMediaQuery } from '@vueuse/core';
 import { computed, nextTick, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { ScrollTrigger, useScheduleScroll } from '../components/programs/programMotion';
@@ -16,6 +17,9 @@ const { program, isApplyOpen, closedReason, isStatusResolved } = useProgram(SLUG
 
 const root = ref<HTMLElement | null>(null);
 const { stage } = useScheduleScroll(root);
+// One manuscript, held still: in the map stage on desktop, pinned above
+// the months on phones. Each month animates it to that month's state.
+const isDesktop = useMediaQuery('(min-width: 1024px)');
 watch(stage, (s) => (field.stage = s), { immediate: true });
 watch(program, () => nextTick(() => ScrollTrigger.refresh()));
 
@@ -88,12 +92,19 @@ function onApply(source: string) {
       </p>
     </header>
 
+    <Teleport defer to="#stage-slot" :disabled="!isDesktop">
+      <div class="held" :class="{ 'is-staged': isDesktop }">
+        <div class="held-page">
+          <ManuscriptSheet :program="program" :stage="stage" />
+        </div>
+      </div>
+    </Teleport>
+
     <section class="field-part">
       <h2 class="field-title">Before Month 1</h2>
       <ul class="reqs">
         <li v-for="req in program.eligibilityList" :key="req">{{ req }}</li>
       </ul>
-      <ManuscriptSheet :program="program" :stage="0" class="paper" />
     </section>
 
     <ol id="months" class="months">
@@ -105,7 +116,6 @@ function onApply(source: string) {
           <p class="faq-q">{{ FAQ_BY_STEP[i].q }}</p>
           <p class="faq-a">{{ FAQ_BY_STEP[i].a }}</p>
         </div>
-        <ManuscriptSheet :program="program" :stage="i + 1" class="paper" />
       </li>
     </ol>
 
@@ -172,13 +182,42 @@ function onApply(source: string) {
   margin: 0.2rem 0 0;
   color: var(--f-muted);
 }
-.paper {
-  margin-top: 2rem;
-  max-width: 30rem;
+/* Phones: an unscaled pinned strip with the page scaled inside it, so
+   the sticky offset and background stay in real pixels. */
+.held {
+  position: sticky;
+  top: var(--f-frame-h);
+  z-index: 5;
+  margin: 1rem calc(-1 * var(--f-gutter)) 0;
+  padding: 0.5rem var(--f-gutter) 0.75rem;
+  background: var(--f-ground);
+  border-bottom: 1px solid var(--f-line);
+}
+.held-page {
+  width: 27rem;
+  margin: 0 auto;
+  zoom: 0.62;
+}
+@media (max-width: 480px) {
+  .held-page {
+    zoom: 0.5;
+  }
+}
+/* Desktop: two columns, sized so the whole page fits the screen. */
+.held.is-staged {
+  position: static;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.held.is-staged .held-page {
+  zoom: 1;
+  width: max(26.5rem, min(100%, calc((100svh - var(--f-frame-h) - 7rem) * 0.95)));
 }
 @media (max-width: 1023px) {
   .month {
-    min-height: auto;
+    min-height: 70svh;
   }
 }
 </style>
