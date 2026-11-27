@@ -166,11 +166,6 @@ function targets(): Anim {
     t.halo = 1;
   } else if (p === 'stepup') {
     Object.assign(t, cameraFor('NGA', 3.2));
-    // The manuscript is held over the left of the stage on desktop, so
-    // the camera puts Nigeria in the space to its right.
-    if (window.matchMedia('(min-width: 1024px)').matches) {
-      t.cx -= ((W - railW()) * 0.22) / (scale0() * t.zoom);
-    }
     t.halo = 0.6;
     t.cohort = field.stage >= 1 ? 1 : 0;
     t.mentor = field.stage >= 2 ? 1 : 0;

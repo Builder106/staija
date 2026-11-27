@@ -1,27 +1,22 @@
 <script setup lang="ts">
-import { useMediaQuery } from '@vueuse/core';
-import { computed, nextTick, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
-import { ScrollTrigger, useScheduleScroll } from '../components/programs/programMotion';
+import { ScrollTrigger, gsap } from '../components/programs/programMotion';
 import ManuscriptSheet from '../components/programs/stepup/ManuscriptSheet.vue';
 import { useProgram } from '../composables/useProgram';
 import { field } from '../field/field';
 import { trackApplyClick } from '../services/analytics';
 
-// StepUp Scholars on the field. The camera holds Nigeria. As each month
-// scrolls past, the field shows one cohort of 30 lighting up, then
-// mentors' threads reaching them where they live; beside each month the
-// manuscript a scholar leaves with reaches that month's state.
+// StepUp Scholars on the field. The six months are one pinned scene in the
+// sheet: the month text and the manuscript stay in place while scrolling
+// advances them. Each step slides its text in, writes its section of the
+// manuscript, and moves the field on the right (the cohort lights up,
+// then mentors' threads reach them where they live).
 const SLUG = 'stepup-scholars' as const;
 const { program, isApplyOpen, closedReason, isStatusResolved } = useProgram(SLUG);
 
-const root = ref<HTMLElement | null>(null);
-const { stage } = useScheduleScroll(root);
-// One manuscript, held still: in the map stage on desktop, pinned above
-// the months on phones. Each month animates it to that month's state.
-const isDesktop = useMediaQuery('(min-width: 1024px)');
-watch(stage, (s) => (field.stage = s), { immediate: true });
-watch(program, () => nextTick(() => ScrollTrigger.refresh()));
+// Visible text never carries an en dash: "Month 2–4" reads "Month 2 to 4".
+const plain = (s: string) => s.replace(/\s*[–—]\s*/g, ' to ');
 
 // What each phase leaves behind. Month 1's outcome is not stated until
 // STAIJA confirms it.
@@ -45,12 +40,52 @@ const FAQS = [
     a: 'Yes, but you can only participate in one program per calendar year if accepted to both.',
   },
 ];
-const FAQ_BY_STEP: Record<number, (typeof FAQS)[number]> = { 0: FAQS[0], 1: FAQS[1] };
 
-// Visible text never carries an en dash: "Month 2–4" reads "Month 2 to 4".
-const plain = (s: string) => s.replace(/\s*[–—]\s*/g, ' to ');
+// Step 0 is the blank page before Month 1; steps 1 on are the timeline.
+const steps = computed(() => [
+  { label: 'Before', title: 'Before Month 1', text: '', output: '' },
+  ...(program.value?.timeline ?? []).map((t) => ({
+    label: plain(t.date).replace('Month ', ''),
+    title: plain(t.date),
+    text: t.desc,
+    output: OUTPUTS[t.date] ?? '',
+  })),
+]);
+
+const scene = ref<HTMLElement | null>(null);
+const stage = ref(0);
+watch(stage, (s) => (field.stage = s), { immediate: true });
+
+let trigger: ScrollTrigger | undefined;
+function build() {
+  trigger?.kill();
+  if (!scene.value) return;
+  trigger = ScrollTrigger.create({
+    trigger: scene.value,
+    start: 'top top',
+    end: 'bottom bottom',
+    invalidateOnRefresh: true,
+    onUpdate: (self) => {
+      const n = steps.value.length;
+      stage.value = Math.min(n - 1, Math.floor(self.progress * n));
+    },
+  });
+}
+onMounted(() => nextTick(build));
+onUnmounted(() => trigger?.kill());
+watch(program, () => nextTick(() => ScrollTrigger.refresh()));
+
+// The markers jump to the middle of a step's stretch of scroll.
+function goTo(i: number) {
+  if (!trigger) return;
+  const n = steps.value.length;
+  const y = trigger.start + ((trigger.end - trigger.start) * (i + 0.5)) / n;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  gsap.killTweensOf(window);
+  window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+}
+
 const facts = computed(() => program.value?.stats.map((s) => plain(s.value)).join(' | ') ?? '');
-
 const statusLine = computed(() => {
   if (!isStatusResolved.value) return '';
   if (isApplyOpen.value) return 'Applications are open.';
@@ -75,7 +110,7 @@ function onApply(source: string) {
 </script>
 
 <template>
-  <div v-if="program" ref="root" class="program">
+  <div v-if="program" class="program">
     <header class="opening">
       <p class="field-meta">{{ statusLine }}</p>
       <h1 class="field-display">{{ program.name }}</h1>
@@ -92,32 +127,54 @@ function onApply(source: string) {
       </p>
     </header>
 
-    <Teleport defer to="#stage-slot" :disabled="!isDesktop">
-      <div class="held" :class="{ 'is-staged': isDesktop }">
-        <div class="held-page">
+    <section
+      id="months"
+      ref="scene"
+      class="scene"
+      :style="{ '--steps': steps.length }"
+      aria-label="The six months"
+    >
+      <div class="pin">
+        <ol class="markers" aria-label="Jump to a month">
+          <li v-for="(s, i) in steps" :key="s.title">
+            <button
+              type="button"
+              class="marker"
+              :aria-current="stage === i ? 'step' : undefined"
+              :class="{ 'is-past': i < stage }"
+              @click="goTo(i)"
+            >
+              {{ s.label }}
+            </button>
+          </li>
+        </ol>
+
+        <div class="steps" aria-live="polite">
+          <div
+            v-for="(s, i) in steps"
+            :key="s.title"
+            class="step"
+            :class="{ 'is-on': stage === i, 'is-past': i < stage }"
+            :aria-hidden="stage !== i"
+          >
+            <h2 class="field-title">{{ s.title }}</h2>
+            <template v-if="i === 0">
+              <ul class="reqs">
+                <li v-for="req in program.eligibilityList" :key="req">{{ req }}</li>
+              </ul>
+            </template>
+            <template v-else>
+              <p class="step-text">{{ s.text }}</p>
+              <p v-if="s.output" class="output">{{ s.output }}</p>
+            </template>
+          </div>
+        </div>
+
+        <div class="paper">
           <ManuscriptSheet :program="program" :stage="stage" />
         </div>
       </div>
-    </Teleport>
-
-    <section class="field-part">
-      <h2 class="field-title">Before Month 1</h2>
-      <ul class="reqs">
-        <li v-for="req in program.eligibilityList" :key="req">{{ req }}</li>
-      </ul>
     </section>
-
-    <ol id="months" class="months">
-      <li v-for="(step, i) in program.timeline" :key="i" data-step class="field-part month">
-        <h2 class="field-title">{{ plain(step.date) }}</h2>
-        <p class="field-lede">{{ step.desc }}</p>
-        <p v-if="OUTPUTS[step.date]" class="output">{{ OUTPUTS[step.date] }}</p>
-        <div v-if="FAQ_BY_STEP[i]" class="faq">
-          <p class="faq-q">{{ FAQ_BY_STEP[i].q }}</p>
-          <p class="faq-a">{{ FAQ_BY_STEP[i].a }}</p>
-        </div>
-      </li>
-    </ol>
 
     <section class="field-part">
       <h2 class="field-title">Joining the next cohort</h2>
@@ -127,7 +184,7 @@ function onApply(source: string) {
         </RouterLink>
         <RouterLink to="/find" class="thread-link">Check with Find your dot</RouterLink>
       </p>
-      <div v-for="faq in FAQS.slice(2)" :key="faq.q" class="faq">
+      <div v-for="faq in FAQS" :key="faq.q" class="faq">
         <p class="faq-q">{{ faq.q }}</p>
         <p class="faq-a">{{ faq.a }}</p>
       </div>
@@ -136,7 +193,7 @@ function onApply(source: string) {
 </template>
 
 <style scoped>
-/* design-system: REDESIGN.md 2026-11-27 | StepUp on the field */
+/* design-system: REDESIGN.md 2026-11-27 | StepUp: one pinned scene */
 .opening {
   padding-top: clamp(2rem, 1rem + 5vh, 5rem);
 }
@@ -150,74 +207,141 @@ function onApply(source: string) {
   gap: 1rem 1.5rem;
   margin: 1.75rem 0 0;
 }
-.reqs {
-  margin: 1rem 0 0;
-  padding-left: 1.1rem;
-  display: grid;
-  gap: 0.4rem;
-  max-width: 34rem;
+
+/* The scene is tall so each step gets a stretch of scroll; its contents
+   stay pinned under the frame the whole way through. */
+.scene {
+  position: relative;
+  height: calc(var(--steps) * 70svh + 100svh);
+  margin-top: clamp(2.5rem, 2rem + 3vh, 4rem);
+  border-top: 1px solid var(--f-line);
 }
-.months {
+.pin {
+  position: sticky;
+  top: var(--f-frame-h);
+  height: calc(100svh - var(--f-frame-h));
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem 0 1.5rem;
+}
+
+.markers {
   list-style: none;
   margin: 0;
   padding: 0;
+  display: flex;
+  gap: 0.35rem;
 }
-.month {
-  min-height: 60svh;
+.markers li {
+  flex: 1;
+}
+.marker {
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 0.5rem 0 0.25rem;
+  border: 0;
+  border-top: 3px solid var(--f-line);
+  background: none;
+  color: var(--f-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.4s var(--f-ease),
+    color 0.4s var(--f-ease);
+}
+.marker.is-past {
+  border-top-color: color-mix(in oklab, var(--f-stepup) 45%, transparent);
+}
+.marker[aria-current='step'] {
+  border-top-color: var(--f-stepup);
+  color: var(--f-ink);
+}
+.marker:hover {
+  color: var(--f-ink);
+}
+
+/* Steps share one spot: the current one slides in, the last slides out. */
+.steps {
+  position: relative;
+  flex: none;
+  height: 8.5rem;
+}
+.step {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  translate: 0 1.5rem;
+  pointer-events: none;
+  transition:
+    opacity 0.45s var(--f-ease),
+    translate 0.6s var(--f-ease);
+}
+.step.is-past {
+  translate: 0 -1.5rem;
+}
+.step.is-on {
+  opacity: 1;
+  translate: 0 0;
+  pointer-events: auto;
+}
+.step-text {
+  margin-top: 0.6rem;
+  font-size: 1.125rem;
+  line-height: 1.5;
 }
 .output {
-  margin: 0.75rem 0 0;
+  margin-top: 0.5rem;
   font-weight: 600;
   color: var(--f-stepup-text);
 }
+.reqs {
+  margin: 0.6rem 0 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.9375rem;
+}
+
+/* The manuscript fills what is left of the pinned column. */
+.paper {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+.paper > * {
+  width: min(100%, calc((100svh - var(--f-frame-h) - 16rem) * 0.86));
+}
+@media (max-width: 1023px) {
+  .paper > * {
+    width: 27rem;
+    zoom: 0.55;
+  }
+  .steps {
+    height: 9rem;
+  }
+}
+
 .faq {
   margin-top: 1.5rem;
   max-width: 30rem;
 }
 .faq-q {
-  margin: 0;
   font-weight: 600;
 }
 .faq-a {
-  margin: 0.2rem 0 0;
+  margin-top: 0.2rem;
   color: var(--f-muted);
 }
-/* Phones: an unscaled pinned strip with the page scaled inside it, so
-   the sticky offset and background stay in real pixels. */
-.held {
-  position: sticky;
-  top: var(--f-frame-h);
-  z-index: 5;
-  margin: 1rem calc(-1 * var(--f-gutter)) 0;
-  padding: 0.5rem var(--f-gutter) 0.75rem;
-  background: var(--f-ground);
-  border-bottom: 1px solid var(--f-line);
-}
-.held-page {
-  width: 27rem;
-  margin: 0 auto;
-  zoom: 0.62;
-}
-@media (max-width: 480px) {
-  .held-page {
-    zoom: 0.5;
-  }
-}
-/* Desktop: two columns, sized so the whole page fits the screen. */
-.held.is-staged {
-  position: static;
-  margin: 0;
-  padding: 0;
-  background: none;
-  border: 0;
-}
-.held.is-staged .held-page {
-  zoom: 1;
-  width: max(26.5rem, min(100%, calc((100svh - var(--f-frame-h) - 7rem) * 0.95)));
-}
-@media (max-width: 1023px) {
-  .month {
-    min-height: 70svh;
+@media (prefers-reduced-motion: reduce) {
+  .step,
+  .marker {
+    transition: none;
   }
 }
 </style>

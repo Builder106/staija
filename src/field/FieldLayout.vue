@@ -116,7 +116,6 @@ const caption = computed(() => {
       <aside class="stage" aria-label="The field: one dot for every million people in Africa">
         <div class="stage-map">
           <FieldStage />
-          <div id="stage-slot" class="stage-slot" />
         </div>
         <p class="stage-caption">
           <span class="caption-key"
@@ -217,17 +216,6 @@ const caption = computed(() => {
   position: relative;
   height: 100%;
 }
-.stage-slot:empty {
-  display: none;
-}
-.stage-slot {
-  position: absolute;
-  left: 0;
-  top: 50%;
-  translate: 0 -50%;
-  width: min(56%, 38rem);
-  z-index: 3;
-}
 .stage-caption {
   display: grid;
   margin: 0.5rem 0 0;
@@ -266,10 +254,9 @@ const caption = computed(() => {
   [data-led] .stage-map {
     height: 34svh;
   }
-  /* StepUp holds its manuscript instead of the map on phones. */
+  /* StepUp pins its own scene; its map scrolls away instead. */
   [data-place='stepup'] .stage {
     position: static;
-    border-bottom: 0;
   }
   .stage-caption {
     font-size: 0.75rem;
