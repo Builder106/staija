@@ -2,6 +2,7 @@ import type { RouteRecordRaw } from 'vue-router';
 import { createRouter, createWebHistory } from 'vue-router';
 import { donationsEnabled } from '../config/features.ts';
 import { auth } from '../config/firebase.ts';
+import type { Place as FieldPlace } from '../field/field.ts';
 import { DatabaseService, PermissionService, type Permission } from '../services/firebase.ts';
 import { postLoginRoute } from '../services/postLoginRedirect';
 import type { UserRole } from '../services/types';
@@ -13,6 +14,8 @@ declare module 'vue-router' {
     title?: string;
     requiresAuth?: boolean;
     permissions?: Permission[];
+    /** Public pages are places on the field (src/field/FieldLayout.vue). */
+    field?: { place: FieldPlace; here: string };
   }
 }
 
@@ -21,31 +24,40 @@ const routes: RouteRecordRaw[] = [
     path: '/',
     name: 'home',
     component: () => import('../views/Home.vue'),
-    meta: { title: 'STAIJA' },
+    meta: { title: 'STAIJA', field: { place: 'rest', here: 'The whole field' } },
   },
   {
     path: '/programs/stepup-scholars',
     name: 'stepup',
     component: () => import('../views/StepUp.vue'),
-    meta: { title: 'StepUp Scholars' },
+    meta: {
+      title: 'StepUp Scholars | STAIJA',
+      field: { place: 'stepup', here: 'StepUp Scholars, in Nigeria' },
+    },
   },
   {
     path: '/programs/dynamerge',
     name: 'dynamerge',
     component: () => import('../views/Dynamerge.vue'),
-    meta: { title: 'Dynamerge' },
+    meta: {
+      title: 'Dynamerge | STAIJA',
+      field: { place: 'dynamerge', here: 'Dynamerge, from any African country' },
+    },
   },
   {
     path: '/get-involved',
     name: 'get-involved',
     component: () => import('../views/GetInvolved.vue'),
-    meta: { title: 'Get Involved' },
+    meta: {
+      title: 'Get involved | STAIJA',
+      field: { place: 'involved', here: 'The margin: mentors and partners' },
+    },
   },
   {
     path: '/donate',
     name: 'donate',
     component: () => import('../views/Donate.vue'),
-    meta: { title: 'Donate' },
+    meta: { title: 'Donate | STAIJA', field: { place: 'involved', here: 'Donate' } },
   },
   {
     path: '/donor',
@@ -107,49 +119,67 @@ const routes: RouteRecordRaw[] = [
     path: '/stay-connected',
     name: 'stay-connected',
     component: () => import('../views/StayConnected.vue'),
-    meta: { title: 'Stay connected — STAIJA' },
+    meta: { title: 'Stay connected | STAIJA', field: { place: 'find', here: 'Stay connected' } },
+  },
+  {
+    path: '/find',
+    name: 'find',
+    component: () => import('../views/Find.vue'),
+    meta: {
+      title: 'Find your dot | STAIJA',
+      field: { place: 'find', here: 'Find your dot' },
+    },
+  },
+  {
+    path: '/index',
+    name: 'index',
+    component: () => import('../views/PlaceIndex.vue'),
+    meta: { title: 'Index | STAIJA', field: { place: 'index', here: 'Index' } },
   },
   {
     path: '/about',
     name: 'about',
     component: () => import('../views/About.vue'),
-    meta: { title: 'About' },
+    meta: { title: 'About | STAIJA', field: { place: 'about', here: 'About STAIJA' } },
   },
   {
     path: '/press',
     name: 'press',
     component: () => import('../views/Press.vue'),
-    meta: { title: 'Press — STAIJA' },
+    meta: { title: 'Press | STAIJA', field: { place: 'legend', here: 'Press' } },
   },
   {
     path: '/blog',
     name: 'blog',
     component: () => import('../views/Blog.vue'),
-    meta: { title: 'Stories' },
+    meta: { title: 'Stories | STAIJA', field: { place: 'stories', here: 'Stories' } },
   },
   {
     path: '/blog/:slug',
     name: 'blog-post',
     component: () => import('../views/BlogPost.vue'),
-    meta: { title: 'Story — STAIJA' },
+    meta: { title: 'Story | STAIJA', field: { place: 'stories', here: 'A story' } },
   },
   {
     path: '/contact',
     name: 'contact',
     component: () => import('../views/Contact.vue'),
-    meta: { title: 'Contact' },
+    meta: { title: 'Contact | STAIJA', field: { place: 'legend', here: 'Contact' } },
   },
   {
     path: '/events',
     name: 'events',
     component: () => import('../views/Events.vue'),
-    meta: { title: 'Events & Workshops' },
+    meta: {
+      title: 'Talks and events | STAIJA',
+      field: { place: 'talks', here: 'Talks and events' },
+    },
   },
   {
     path: '/events/:slug',
     name: 'event-detail',
     component: () => import('../views/EventDetail.vue'),
-    meta: { title: 'Event Details' },
+    meta: { title: 'Event | STAIJA', field: { place: 'talks', here: 'An event' } },
   },
 
   // Authentication routes
@@ -157,13 +187,16 @@ const routes: RouteRecordRaw[] = [
     path: '/login',
     name: 'login',
     component: () => import('../views/Login.vue'),
-    meta: { title: 'Sign In' },
+    meta: { title: 'Sign in | STAIJA', field: { place: 'legend', here: 'Sign in' } },
   },
   {
     path: '/signup',
     name: 'signup',
     component: () => import('../views/SignUp.vue'),
-    meta: { title: 'Sign Up' },
+    meta: {
+      title: 'Create an account | STAIJA',
+      field: { place: 'legend', here: 'Create an account' },
+    },
   },
 
   // Applicant routes
@@ -611,7 +644,7 @@ const routes: RouteRecordRaw[] = [
     path: '/:pathMatch(.*)*',
     name: 'not-found',
     component: () => import('../views/NotFound.vue'),
-    meta: { title: 'Page Not Found' },
+    meta: { title: 'Off the map | STAIJA', field: { place: 'lost', here: 'Off the map' } },
   },
 ];
 
