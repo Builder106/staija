@@ -2,11 +2,13 @@
 import { RouterLink } from 'vue-router';
 import ThemeToggle from '../components/ThemeToggle.vue';
 import { donationsEnabled } from '../config/features';
-import { DATA, WORLD_RD } from './field';
+import { DATA, WORLD_RD, type Source } from './field';
 
 // The map's legend closes every sheet: the key, the sources with full
 // citations, and the utility places that are not on the map.
 const year = new Date().getFullYear();
+// Built as strings: Vue drops whitespace at line breaks between tags.
+const lead = (s: Source) => `${s.origin}. ${s.label}.${s.via ? ` ${s.via}.` : ''} `;
 </script>
 
 <template>
@@ -37,9 +39,9 @@ const year = new Date().getFullYear();
       <h3 class="legend-sub">Sources</h3>
       <ul>
         <li v-for="s in DATA.meta.sources" :key="s.id">
-          {{ s.origin }}. {{ s.label }}.<template v-if="s.via"> {{ s.via }}.</template>
-          <a :href="s.url" rel="noopener" target="_blank">{{ s.url.replace('https://', '') }}</a>.
-          {{ s.licence }}.
+          {{ lead(s)
+          }}<a :href="s.url" rel="noopener" target="_blank">{{ s.url.replace('https://', '') }}</a
+          >{{ `. ${s.licence}.` }}
         </li>
       </ul>
       <p class="fetched">

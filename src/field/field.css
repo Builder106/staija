@@ -47,6 +47,15 @@
   --f-track-2: #5fcb8f;
 }
 
+/* The app's legacy base styles give every heading and paragraph a fixed
+   colour and margin that ignore the theme. Inside the field they inherit
+   the field's ink instead; this has no specificity beyond .field-site,
+   so every class below still sets its own colour and spacing. */
+.field-site :where(h1, h2, h3, h4, h5, h6, p, li, dt, dd) {
+  color: inherit;
+  margin: 0;
+}
+
 /* ---------- sheet type ---------- */
 
 .field-site h1,
