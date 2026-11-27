@@ -12,16 +12,10 @@
  * was opened with, so a visitor who arrived because StepUp is closed
  * sees "StepUp — next cycle" preselected.
  */
-import { Icon } from '@iconify/vue';
 import { defineProps, ref, watch } from 'vue';
 import { trackNewsletterSignup } from '../../services/analytics';
 import { getCapturedReferrerId } from '../../services/referrals';
 import { getAppConfig } from '../../utils/env';
-import Body from '../ui/Body.vue';
-import Heading from '../ui/Heading.vue';
-import UiButton from '../ui/UiButton.vue';
-import UiCard from '../ui/UiCard.vue';
-import UiSelect from '../ui/UiSelect.vue';
 
 const props = defineProps<{
   /** Program slug the visitor was looking at, when known. Used to
@@ -35,8 +29,8 @@ const props = defineProps<{
 
 type InterestTag = 'stepup-next' | 'dynamerge-next' | 'mentor' | 'general';
 const OPTIONS: { value: InterestTag; label: string }[] = [
-  { value: 'stepup-next', label: 'StepUp Scholars — next cycle' },
-  { value: 'dynamerge-next', label: 'Dynamerge — next cycle' },
+  { value: 'stepup-next', label: 'StepUp Scholars, next cycle' },
+  { value: 'dynamerge-next', label: 'Dynamerge, next cycle' },
   { value: 'mentor', label: 'Becoming a mentor' },
   { value: 'general', label: 'Just general STAIJA updates' },
 ];
@@ -112,42 +106,31 @@ async function handleSubmit(e: Event) {
 </script>
 
 <template>
-  <UiCard class="p-6 md:p-8 bg-surface">
-    <div class="flex items-center gap-3 mb-2">
-      <Icon icon="lucide:mail" width="20" class="text-brand-violet" />
-      <Heading :level="2" class="!text-xl !m-0">Tell us what to send.</Heading>
-    </div>
-    <Body class="text-ink/65 text-sm mb-6">
-      One short email when the cycle you care about opens. No weekly digests, no marketing pile-on.
-    </Body>
+  <section class="notify" aria-labelledby="notify-title">
+    <h2 id="notify-title" class="field-title">Tell us what to send</h2>
+    <p class="field-body">
+      One short email when the cycle you care about opens. Nothing weekly, nothing else.
+    </p>
 
-    <form v-if="status !== 'success'" class="flex flex-col gap-4" @submit="handleSubmit">
-      <div class="flex flex-col gap-2">
-        <label
-          for="notify-me-interest"
-          class="text-xs font-semibold text-ink/70 uppercase tracking-wide"
-          >I'm interested in</label
-        >
-        <UiSelect id="notify-me-interest" v-model="interestTag" :options="OPTIONS" />
-      </div>
-
-      <div class="flex flex-col gap-2">
-        <label
-          for="notify-me-email"
-          class="text-xs font-semibold text-ink/70 uppercase tracking-wide"
-          >Email</label
-        >
+    <form v-if="status !== 'success'" class="field-form" @submit="handleSubmit">
+      <label class="field-label" for="notify-me-interest">
+        I'm interested in
+        <select id="notify-me-interest" v-model="interestTag" class="field-input">
+          <option v-for="o in OPTIONS" :key="o.value" :value="o.value">{{ o.label }}</option>
+        </select>
+      </label>
+      <label class="field-label" for="notify-me-email">
+        Email
         <input
           id="notify-me-email"
           v-model="email"
+          class="field-input"
           type="email"
           required
-          placeholder="you@example.com"
+          autocomplete="email"
           :disabled="status === 'submitting'"
-          class="border hairline-ink rounded-xl px-4 py-3 text-sm bg-paper focus:outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet transition-all disabled:opacity-60"
         />
-      </div>
-
+      </label>
       <input
         v-model="honeypot"
         type="text"
@@ -155,34 +138,19 @@ async function handleSubmit(e: Event) {
         tabindex="-1"
         autocomplete="off"
         aria-hidden="true"
-        class="sr-only"
+        class="trap"
       />
-
-      <p v-if="error" role="alert" class="text-sm text-red-700 m-0">{{ error }}</p>
-
-      <div>
-        <UiButton type="submit" variant="primary" :disabled="status === 'submitting'">
-          <Icon
-            :icon="status === 'submitting' ? 'lucide:loader-2' : 'lucide:arrow-right'"
-            width="16"
-            :class="status === 'submitting' && 'animate-spin'"
-          />
-          {{ status === 'submitting' ? 'Adding you…' : 'Notify me' }}
-        </UiButton>
-      </div>
+      <p v-if="error" role="alert" class="field-error">{{ error }}</p>
+      <p class="notify-act">
+        <button type="submit" class="field-action" :disabled="status === 'submitting'">
+          {{ status === 'submitting' ? 'Adding you' : 'Notify me' }}
+        </button>
+      </p>
     </form>
 
-    <div
-      v-else
-      class="flex items-start gap-3 px-4 py-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900"
-    >
-      <Icon icon="lucide:check-circle-2" width="20" class="mt-0.5 text-emerald-700 shrink-0" />
-      <div class="text-sm">
-        <div class="font-semibold">You're on the list.</div>
-        <div class="text-emerald-800/85 text-xs mt-1">
-          Check your inbox to confirm your subscription — we won't email you again until then.
-        </div>
-      </div>
+    <div v-else class="done" role="status">
+      <p class="done-title">You're on the list.</p>
+      <p class="field-meta">Check your inbox to confirm. We won't email you again until you do.</p>
     </div>
-  </UiCard>
+  </section>
 </template>

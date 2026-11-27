@@ -1,82 +1,73 @@
 <script setup lang="ts">
-/**
- * /stay-connected — public hub for visitors who can't (or aren't
- * ready to) apply.
- *
- * Serves three roles in one page:
- *   1. Apply-flow fallback: closed-cycle or failed-eligibility
- *      visitors land here from `/apply/:program` with `?from=…&reason=…`
- *      query params. The hero adapts to that context.
- *   2. Permanent destination: linked from the home hero so future
- *      applicants and mentor-curious adults have a public landing.
- *   3. Mentor showcase: opted-in mentors surface here (read-only)
- *      so prospective applicants can see who's behind the program.
- *
- * No auth required — this page must work cold for anyone landing
- * from a referral link or a search result.
- *
- * Ambassador slot for the PCSE Campus Ambassador Kits ships separately
- * in Oct/Nov 2026, once the physical kits are out the door. The card
- * will slot in below ReferAFriend.
- */
-import { computed } from 'vue';
-import { useRoute } from 'vue-router';
-import BrowseCards from '../components/stay-connected/BrowseCards.vue';
+import { computed, ref, watch } from 'vue';
+import { RouterLink, useRoute } from 'vue-router';
 import NotifyMeForm from '../components/stay-connected/NotifyMeForm.vue';
-import OtherProgramSuggestion from '../components/stay-connected/OtherProgramSuggestion.vue';
-import PublicMentorShowcase from '../components/stay-connected/PublicMentorShowcase.vue';
 import ReferAFriend from '../components/stay-connected/ReferAFriend.vue';
-import StayConnectedHero from '../components/stay-connected/StayConnectedHero.vue';
-import Container from '../components/ui/Container.vue';
-import Section from '../components/ui/Section.vue';
+import { resolveReferrerDisplayName } from '../services/referrals';
 
+// Stay connected: where a visitor lands when a program is closed or not
+// the right fit yet. It keeps the visitor's dot lit if they found it.
 const route = useRoute();
+const from = computed(() => (typeof route.query.from === 'string' ? route.query.from : ''));
+const reason = computed(() => (typeof route.query.reason === 'string' ? route.query.reason : ''));
+const referrerId = computed(() => (typeof route.query.ref === 'string' ? route.query.ref : null));
 
-// Query params arrive as string | string[] from vue-router; coerce to
-// the first string and normalize. Empty string ("") is the "direct
-// visit" sentinel that the sub-components treat as "no context."
-const from = computed(() => {
-  const v = route.query.from;
-  return typeof v === 'string' ? v : '';
+const referrerName = ref<string | null>(null);
+watch(
+  referrerId,
+  async (id) => {
+    referrerName.value = null;
+    if (!id) return;
+    const name = await resolveReferrerDisplayName(id);
+    if (referrerId.value === id) referrerName.value = name;
+  },
+  { immediate: true },
+);
+
+const LABELS: Record<string, string> = {
+  'stepup-scholars': 'StepUp Scholars',
+  stepup: 'StepUp Scholars',
+  dynamerge: 'Dynamerge',
+};
+const program = computed(() => LABELS[from.value] ?? '');
+
+const headline = computed(() => {
+  if (referrerName.value) return `${referrerName.value} sent you here.`;
+  if (reason.value === 'upcoming' && program.value) return `${program.value} opens soon.`;
+  if (reason.value === 'closed' && program.value) return `${program.value} isn't open right now.`;
+  if (reason.value === 'eligibility' && program.value)
+    return `${program.value} isn't the right fit yet.`;
+  return 'Stay close to the next cycle.';
 });
-const reason = computed(() => {
-  const v = route.query.reason;
-  return typeof v === 'string' ? v : '';
-});
-// Referrer attribution from the URL. The shape (`u-<uid>` /
-// `a-<short>`) is validated centrally inside `referrals.ts` — passing
-// the raw value through to the hero is fine.
-const referrerId = computed(() => {
-  const v = route.query.ref;
-  return typeof v === 'string' && v.length > 0 ? v : null;
+const dek = computed(() => {
+  if (reason.value === 'eligibility') {
+    return 'Maybe you are a year too young, or in a country this program does not cover yet. Find your dot to see what does take you.';
+  }
+  return 'Applications open on a cycle. Leave your email and we will tell you the day the next one opens.';
 });
 </script>
 
 <template>
-  <div class="flex flex-col bg-paper min-h-screen">
-    <StayConnectedHero :from="from" :reason="reason" :referrer-id="referrerId" />
+  <div class="stay">
+    <h1 class="field-display">{{ headline }}</h1>
+    <p class="field-lede">{{ dek }}</p>
+    <p class="field-body">
+      <RouterLink to="/find" class="thread-link">Find your dot</RouterLink> to check which program
+      takes you.
+    </p>
 
-    <Section class="!py-12">
-      <Container class="max-w-3xl flex flex-col gap-8">
-        <!-- Primary CTA: tagged newsletter opt-in. Above the fold on
-             every screen size — this is what most visitors should do. -->
-        <NotifyMeForm :from="from" :reason="reason" />
-
-        <!-- Context-aware cross-promo: only renders for closed-cycle
-             visitors (StepUp closed → see Dynamerge, etc.). Silent on
-             direct visits and eligibility bounces. -->
-        <OtherProgramSuggestion :from="from" :reason="reason" />
-
-        <!-- Secondary CTA: refer someone who fits. -->
-        <ReferAFriend :from="from" />
-
-        <!-- Mentor showcase. Loads from getPublicMentors; empty
-             state is acceptable until mentors opt in. -->
-        <PublicMentorShowcase />
-
-        <!-- Browse hub: blog / events / about. -->
-        <BrowseCards />
-      </Container>
-    </Section>
+    <div class="field-part">
+      <NotifyMeForm :from="from" :reason="reason" />
+    </div>
+    <div class="field-part">
+      <ReferAFriend :from="from" />
+    </div>
   </div>
 </template>
+
+<style scoped>
+/* design-system: REDESIGN.md 2026-11-27 | stay connected */
+.stay {
+  padding-top: clamp(2rem, 1rem + 5vh, 5rem);
+}
+</style>
