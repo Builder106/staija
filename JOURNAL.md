@@ -4,6 +4,10 @@
 > things happen — retrospectives need this raw material to land.
 > Reverse-chronological; one paragraph max per entry.
 
+## 2026-11-27: Rebuilt the public site as one field of people #decision
+
+Every public page now sits beside one map of Africa where each dot is a million people, from World Bank population totals, placed at random inside each country. Amber halos show UNESCO's researchers per million for the 32 member states with a figure since 2012, and the founding sentence on the home page switches the layers on clause by clause. The first field (2026-10-29) used an even grid of land dots and was lost before it was committed; an aso-oke cloth concept was rejected as too close to the MicroMatch quilt. Decisions from the founder side: STAIJA has no labs and scholars use their own laptops, so every lab claim was removed; research figures are shown with citations; dots use country totals rather than gridded population. Three pages only pretended to work and were changed: the event RSVP showed success without saving, and the Contact and Get involved forms promised replies while sending nothing. They now offer calendar export or an email to contact@staija.org. Work is on the `redesign/field` branch.
+
 ## 2026-10-31: Set the StepUp manuscript in two columns so its text can be read #decision
 
 The held `ManuscriptSheet` was a portrait page capped by viewport height, so its text was about 9px on a laptop and 8px on a phone. Raising the base size could not help: a taller sheet only shrinks the width the cap allows. The sheet now sets two columns when its own width is 26rem or more (base about 12px at 1440x900, 11px at 1024x768) and stacks one column below that (11px on a phone). The height cap in `StepUpDetailView` moved from a 0.72 to a 0.97 width-to-height ratio to match the shorter layout.

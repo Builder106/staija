@@ -2,11 +2,18 @@
 
 Companion to `design-tokens.json` (W3C DTCG format). The JSON holds values; this file holds intent — read both before generating or reviewing UI.
 
-## Brand posture
+## Public site: the field
 
-STAIJA reads as a research/scientific product, not an editorial or fashion one. The gradient hero, nav, and footer (`gradient.hero`, `gradient.brand`) are a deliberate, settled choice — do not propose swapping them for a flat or neutral treatment unless explicitly asked to redesign.
+Every public page is a place on one map of Africa, drawn in `src/field/`. Each dot is a million people, placed at random inside their country. Amber halos show each country's researchers per million people. Threads show mentors and programs reaching students where they live.
 
-Headings use `typography.font-display` (IBM Plex Sans) specifically because it reads as quiet authority. An earlier Playfair Display pass was rejected for reading as fashion-mag.
+- There is no navbar, hero, section stack or footer on public pages. A route names its place in `meta.field`, and `FieldLayout` renders it as a sheet beside the map. The Index (`/index`) lists every place and every country's figures as plain links and a table.
+- Figures come only from `tools/field-data/build.mjs`, which fetches World Bank data (UN population, UNESCO researchers) and Natural Earth borders. Never type a figure by hand. Show the year beside every research figure, and cite the source where the figure appears.
+- People dots are never dimmed. A missing research figure is shown as missing, not as zero.
+- STAIJA has no labs. StepUp scholars work from their own laptops, so no copy or drawing may promise lab access.
+- Display type is Madimi One. Text is IBM Plex Sans. Tokens are the `--f-*` variables in `src/field/field.css`, with a dark set under `[data-theme='dark']`.
+- Dashboards, the LMS, admin and the application form keep `DefaultLayout` and the tokens below.
+
+The gradient hero described in earlier versions of this file is retired. Headings in the app still use `typography.font-display` (IBM Plex Sans).
 
 ## Theming model
 
