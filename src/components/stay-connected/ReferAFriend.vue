@@ -116,17 +116,39 @@ onUnmounted(clearCopyFeedbackTimer);
 <template>
   <section class="refer" aria-labelledby="refer-title">
     <h2 id="refer-title" class="field-title">Know someone who fits?</h2>
-    <p class="field-body">Send them the link. It works for anyone aged 15 to 20 in Africa.</p>
-    <p class="share">
-      <button type="button" class="field-action is-quiet" @click="copyLink">
+    <p class="field-body">
+      Send the link to a cousin, a classmate, or whoever you thought of while reading this.
+    </p>
+    <div class="link-row">
+      <input
+        :value="shareUrl"
+        readonly
+        aria-label="Share link"
+        class="field-input"
+        @focus="($event.target as HTMLInputElement).select()"
+      />
+      <button
+        type="button"
+        class="field-action is-quiet"
+        :aria-describedby="copyFeedback === 'error' ? 'share-link-copy-feedback' : undefined"
+        @click="copyLink"
+      >
         {{ copyFeedback === 'copied' ? 'Copied' : 'Copy link' }}
       </button>
+    </div>
+    <p
+      v-if="copyFeedback === 'error'"
+      id="share-link-copy-feedback"
+      class="field-meta"
+      role="status"
+      aria-live="polite"
+    >
+      Automatic copying is blocked in this browser. Select the link above to copy it manually.
+    </p>
+    <p class="share">
       <a :href="whatsappHref" class="thread-link" target="_blank" rel="noopener">WhatsApp</a>
       <a :href="emailHref" class="thread-link">Email</a>
       <a :href="threadsHref" class="thread-link" target="_blank" rel="noopener">Threads</a>
-    </p>
-    <p v-if="copyFeedback === 'error'" class="field-error" role="alert">
-      Copying didn't work here. The link is {{ shareUrl }}
     </p>
   </section>
 </template>
