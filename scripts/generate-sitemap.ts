@@ -16,6 +16,8 @@ const PUBLIC_ROUTES = [
   { path: '/get-involved', changefreq: 'monthly', priority: 0.6 },
   { path: '/donate', changefreq: 'monthly', priority: 0.6 },
   { path: '/stay-connected', changefreq: 'monthly', priority: 0.5 },
+  { path: '/find', changefreq: 'monthly', priority: 0.7 },
+  { path: '/index', changefreq: 'monthly', priority: 0.4 },
   { path: '/about', changefreq: 'yearly', priority: 0.5 },
   { path: '/press', changefreq: 'monthly', priority: 0.4 },
   { path: '/blog', changefreq: 'weekly', priority: 0.7 },
