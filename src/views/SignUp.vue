@@ -1,12 +1,6 @@
 <script setup lang="ts">
-import { Icon } from '@iconify/vue';
 import { computed, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
-import Body from '../components/ui/Body.vue';
-import Container from '../components/ui/Container.vue';
-import Heading from '../components/ui/Heading.vue';
-import Section from '../components/ui/Section.vue';
-import UiButton from '../components/ui/UiButton.vue';
 import { primeProfileCache } from '../router';
 import { AuthService, toFriendlyAuthMessage } from '../services/auth';
 import { postLoginRoute } from '../services/postLoginRedirect';
@@ -57,129 +51,71 @@ async function onGoogle() {
 </script>
 
 <template>
-  <div class="flex flex-col bg-paper min-h-screen">
-    <Section class="!py-8 md:!py-16 flex-1 flex flex-col justify-center">
-      <Container class="max-w-6xl">
-        <div
-          class="grid lg:grid-cols-2 bg-surface rounded-[24px] border hairline-ink overflow-hidden shadow-sm min-h-[600px]"
-        >
-          <!-- Form -->
-          <div class="p-8 md:p-12 lg:p-16 flex flex-col justify-center">
-            <div class="max-w-md w-full mx-auto">
-              <Heading :level="2" class="mb-2">Join STAIJA</Heading>
-              <Body class="mb-8">
-                Create an account to apply to programs, save your progress, and join our community.
-              </Body>
+  <div class="auth">
+    <h1 class="field-display">Create an account</h1>
+    <p class="field-lede">
+      An account lets you apply to a program, save your progress, and come back to it.
+    </p>
 
-              <form class="flex flex-col gap-5" @submit="onSubmit">
-                <div class="grid grid-cols-2 gap-4">
-                  <div class="flex flex-col gap-2">
-                    <label class="text-sm font-semibold text-ink/80">First Name</label>
-                    <input
-                      v-model="firstName"
-                      type="text"
-                      required
-                      autocomplete="given-name"
-                      placeholder="Amina"
-                      class="border hairline-ink rounded-xl px-4 py-3 focus:outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet transition-all text-sm bg-surface"
-                    />
-                  </div>
-                  <div class="flex flex-col gap-2">
-                    <label class="text-sm font-semibold text-ink/80">Last Name</label>
-                    <input
-                      v-model="lastName"
-                      type="text"
-                      required
-                      autocomplete="family-name"
-                      placeholder="Yusuf"
-                      class="border hairline-ink rounded-xl px-4 py-3 focus:outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet transition-all text-sm bg-surface"
-                    />
-                  </div>
-                </div>
-                <div class="flex flex-col gap-2">
-                  <label class="text-sm font-semibold text-ink/80">Email Address</label>
-                  <input
-                    v-model="email"
-                    type="email"
-                    required
-                    autocomplete="email"
-                    placeholder="name@example.com"
-                    class="border hairline-ink rounded-xl px-4 py-3 focus:outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet transition-all text-sm bg-surface"
-                  />
-                </div>
-                <div class="flex flex-col gap-2">
-                  <label class="text-sm font-semibold text-ink/80">Password</label>
-                  <input
-                    v-model="password"
-                    type="password"
-                    required
-                    minlength="8"
-                    autocomplete="new-password"
-                    placeholder="Create a strong password"
-                    class="border hairline-ink rounded-xl px-4 py-3 focus:outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet transition-all text-sm bg-surface"
-                  />
-                  <p class="text-xs text-ink/50 mt-1 m-0">Must be at least 8 characters long.</p>
-                </div>
+    <form class="field-form" @submit="onSubmit">
+      <div class="names">
+        <label class="field-label">
+          First name
+          <input v-model="firstName" class="field-input" type="text" autocomplete="given-name" />
+        </label>
+        <label class="field-label">
+          Last name
+          <input v-model="lastName" class="field-input" type="text" autocomplete="family-name" />
+        </label>
+      </div>
+      <label class="field-label">
+        Email address
+        <input v-model="email" class="field-input" type="email" required autocomplete="email" />
+      </label>
+      <label class="field-label">
+        Password
+        <input
+          v-model="password"
+          class="field-input"
+          type="password"
+          required
+          minlength="6"
+          autocomplete="new-password"
+        />
+      </label>
+      <p v-if="error" class="field-error" role="alert">{{ error }}</p>
+      <p class="row">
+        <button type="submit" class="field-action" :disabled="submitting">
+          {{ submitting ? 'Creating your account' : 'Create account' }}
+        </button>
+      </p>
+    </form>
 
-                <div
-                  v-if="error"
-                  role="alert"
-                  class="text-sm text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-3"
-                >
-                  {{ error }}
-                </div>
-
-                <UiButton
-                  variant="gradient"
-                  type="submit"
-                  :disabled="submitting"
-                  class="w-full mt-2 !h-12 text-base font-bold"
-                >
-                  {{ submitting ? 'Creating account…' : 'Create Account' }}
-                </UiButton>
-              </form>
-
-              <div class="flex items-center gap-4 my-8">
-                <div class="flex-1 h-px bg-ink/10" />
-                <span class="text-xs font-semibold text-ink/40 uppercase tracking-widest">Or</span>
-                <div class="flex-1 h-px bg-ink/10" />
-              </div>
-
-              <UiButton
-                variant="secondary"
-                :disabled="submitting"
-                class="w-full !h-12 flex items-center justify-center gap-3"
-                @click="onGoogle"
-              >
-                <Icon icon="logos:google-icon" width="18" />
-                Sign up with Google
-              </UiButton>
-
-              <p class="mt-8 text-center text-sm text-ink/70">
-                Already have an account?
-                <RouterLink
-                  to="/login"
-                  class="font-semibold text-brand-violet hover:underline underline-offset-2"
-                  >Sign in</RouterLink
-                >
-              </p>
-            </div>
-          </div>
-
-          <!-- Photo -->
-          <div class="hidden lg:block relative bg-ink">
-            <div class="absolute inset-0 wash-violet-6 mix-blend-screen z-10 pointer-events-none" />
-            <div class="absolute inset-0 bg-ink/10 mix-blend-multiply z-10 pointer-events-none" />
-            <img
-              src="https://images.unsplash.com/photo-1620831468075-db24ca183258?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080"
-              alt="Student with laptop"
-              width="1080"
-              height="1440"
-              class="w-full h-full object-cover"
-            />
-          </div>
-        </div>
-      </Container>
-    </Section>
+    <p class="alt">
+      <button type="button" class="field-action is-quiet" :disabled="submitting" @click="onGoogle">
+        Continue with Google
+      </button>
+    </p>
+    <p class="field-meta">
+      Already have an account? <RouterLink to="/login" class="thread-link">Sign in</RouterLink>
+    </p>
   </div>
 </template>
+
+<style scoped>
+/* design-system: REDESIGN.md 2026-11-27 | create an account */
+.auth {
+  padding-top: clamp(2rem, 1rem + 5vh, 5rem);
+}
+.names {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 1.1rem;
+}
+.row {
+  margin: 0.25rem 0 0;
+}
+.alt {
+  margin: 2rem 0 0.75rem;
+}
+</style>
