@@ -45,7 +45,7 @@ export const PROGRAM_FALLBACKS: Record<ProgramSlug, ProgramView> = {
     features: [
       {
         title: 'Real Research',
-        desc: 'Access world-class labs and equipment. Design experiments and gather original data.',
+        desc: 'Work from your own laptop. Design a study and gather original data.',
         img: 'https://images.unsplash.com/photo-1562789278-dac7af7fb5b1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
       },
       {
@@ -60,10 +60,10 @@ export const PROGRAM_FALLBACKS: Record<ProgramSlug, ProgramView> = {
       },
     ],
     timeline: [
-      { date: 'Month 1', desc: 'Research methods boot camp and lab safety certification.' },
+      { date: 'Month 1', desc: 'Research methods boot camp.' },
       {
         date: 'Month 2–4',
-        desc: 'Active experimentation, data gathering, and weekly mentor check-ins.',
+        desc: 'Research on your own laptop, data gathering, and weekly mentor check-ins.',
       },
       {
         date: 'Month 5',

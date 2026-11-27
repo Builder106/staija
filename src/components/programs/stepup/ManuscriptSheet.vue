@@ -8,7 +8,7 @@ import { useStageReveal } from '../programMotion';
 // headings are there from the start, so the sheet reads as a paper waiting
 // to be written; each stage fills in its sections.
 //   0 before Month 1: masthead, title, authors, empty outline
-//   1 Month 1: methods text and the lab safety seal
+//   1 Month 1: methods text
 //   2 Months 2-4: Figure 1 data and the weekly check-in marks
 //   3 Month 5: abstract, fitted line, results text
 //   4 Month 6: symposium text and the submission stamp
@@ -77,30 +77,6 @@ const WEEKS = 13;
               >
             </div>
           </div>
-          <!-- Lab safety seal, earned in Month 1. -->
-          <svg
-            data-stage="1"
-            viewBox="0 0 64 64"
-            class="w-[4.4em] h-[4.4em] shrink-0 text-brand-violet"
-          >
-            <circle cx="32" cy="26" r="18" fill="currentColor" fill-opacity="0.12" />
-            <circle cx="32" cy="26" r="18" fill="none" stroke="currentColor" stroke-width="2.5" />
-            <path
-              d="M24 41 L20 60 L32 53 L44 60 L40 41"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.5"
-              stroke-linejoin="round"
-            />
-            <path
-              d="M25 26 l5 5 l9 -10"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="3"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-            />
-          </svg>
         </div>
 
         <div class="mt-[1.2em] h-[3px] rounded-full bg-gradient-brand" />
