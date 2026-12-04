@@ -93,7 +93,7 @@
     "eslint-plugin-vue": "^10.12.1",
     "globals": "^17.14.0",
     "happy-dom": "^21.0.4",
-    "jimp": "^1.6.1",
+    "jimp": "^2.2.1",
     "playwright": "1.65.1",
     "playwright-bdd": "^9.2.1",
     "@visioncortex/vtracer": "1.0.0-alpha.4",
