@@ -4,12 +4,10 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import QuizRunner from '../../components/learn/QuizRunner.vue';
 import RichText from '../../components/learn/RichText.vue';
-import StaijaTutorDrawer from '../../components/learn/StaijaTutorDrawer.vue';
-import Body from '../../components/ui/Body.vue';
-import Container from '../../components/ui/Container.vue';
-import Section from '../../components/ui/Section.vue';
-import UiButton from '../../components/ui/UiButton.vue';
-import UiCard from '../../components/ui/UiCard.vue';
+import SankoreSigil, { type SankoreLens } from '../../components/learn/SankoreSigil.vue';
+import StaijaTutorDrawer, {
+  type SankoreProbeRequest,
+} from '../../components/learn/StaijaTutorDrawer.vue';
 import { useAuth } from '../../composables/useAuth';
 import {
   CourseService,
@@ -29,6 +27,49 @@ const enrollment = ref<Enrollment | null>(null);
 const progress = ref<LessonProgress[]>([]);
 const marking = ref(false);
 const tutorOpen = ref(false);
+const tutorExpanded = ref(false);
+const probeRequest = ref<SankoreProbeRequest | null>(null);
+const selectionPrompt = ref<{ text: string; top: number; left: number } | null>(null);
+const lessonBodyEl = ref<HTMLElement | null>(null);
+let probeSeq = 0;
+
+function handleLessonSelection() {
+  if (typeof window === 'undefined' || !lessonBodyEl.value) return;
+  const sel = window.getSelection();
+  const text = sel?.toString().trim() ?? '';
+  if (text.length < 4 || text.length > 260 || !sel || sel.rangeCount === 0) {
+    selectionPrompt.value = null;
+    return;
+  }
+  const range = sel.getRangeAt(0);
+  if (!lessonBodyEl.value.contains(range.commonAncestorContainer)) {
+    selectionPrompt.value = null;
+    return;
+  }
+  const rect = range.getBoundingClientRect();
+  const hostRect = lessonBodyEl.value.getBoundingClientRect();
+  selectionPrompt.value = {
+    text,
+    top: Math.max(0, rect.top - hostRect.top - 46),
+    left: Math.min(
+      Math.max(120, rect.left - hostRect.left + rect.width / 2),
+      Math.max(140, hostRect.width - 120),
+    ),
+  };
+}
+
+function triggerProbe(lens: SankoreLens, autoSend: boolean) {
+  if (!selectionPrompt.value) return;
+  probeRequest.value = {
+    id: ++probeSeq,
+    text: selectionPrompt.value.text,
+    lens,
+    autoSend,
+  };
+  tutorOpen.value = true;
+  selectionPrompt.value = null;
+  window.getSelection()?.removeAllRanges();
+}
 
 const lessonBodyPlain = computed(() => {
   if (!lesson.value?.body) return '';
@@ -165,167 +206,358 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="flex flex-col bg-paper min-h-screen">
-    <Section class="!pt-10 !pb-8 border-b hairline-ink">
-      <Container class="max-w-3xl">
-        <RouterLink
-          :to="
-            enrollment
-              ? { name: 'learn-course', params: { slug: enrollment.courseSlug } }
-              : '/learn'
-          "
-          class="text-sm text-ink/60 hover:text-ink mb-4 inline-flex items-center gap-1.5 focus-ring-brand"
-        >
-          <Icon icon="lucide:arrow-left" width="14" /> Back to course
-        </RouterLink>
+  <div
+    class="lesson-shell"
+    :class="{ 'is-tutor-open': tutorOpen, 'is-tutor-expanded': tutorExpanded }"
+    :data-program="enrollment?.program === 'dynamerge' ? 'dynamerge' : 'stepup'"
+  >
+    <article class="lesson-desk">
+      <header class="lesson-head">
+        <div class="lesson-topbar">
+          <RouterLink
+            :to="
+              enrollment
+                ? { name: 'learn-course', params: { slug: enrollment.courseSlug } }
+                : '/learn'
+            "
+            class="lms-back"
+          >
+            <Icon icon="lucide:arrow-left" width="15" /> Back to course
+          </RouterLink>
+
+          <button
+            v-if="lesson"
+            type="button"
+            class="lesson-tutor-toggle"
+            :class="{ 'is-active': tutorOpen }"
+            :aria-expanded="tutorOpen"
+            @click="tutorOpen = !tutorOpen"
+          >
+            <SankoreSigil :size="18" class="toggle-sigil" />
+            <span>{{ tutorOpen ? 'Close Sankoré' : 'Sankoré' }}</span>
+          </button>
+        </div>
+
         <template v-if="lesson">
-          <h1 class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2">
-            {{ lesson.title }}
-          </h1>
-          <p class="font-mono text-xs text-ink/60 tabular-nums">
+          <h1 class="lms-display">{{ lesson.title }}</h1>
+          <p class="lms-meta lesson-meta">
             Lesson<template v-if="lesson.estimatedMinutes">
               | {{ lesson.estimatedMinutes }} min</template
-            ><template v-if="completed"> | Completed</template>
+            ><template v-if="completed"> | <span class="lms-ok">Completed</span></template>
           </p>
         </template>
-        <h1
-          v-else-if="loading"
-          class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2"
-        >
-          Loading lesson…
-        </h1>
-        <h1
-          v-else
-          class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2"
-        >
-          Lesson unavailable
-        </h1>
-      </Container>
-    </Section>
+        <h1 v-else-if="loading" class="lms-display">Loading lesson…</h1>
+        <h1 v-else class="lms-display">Lesson unavailable</h1>
+      </header>
 
-    <Section class="!py-10">
-      <Container class="max-w-3xl flex flex-col gap-8">
-        <UiCard v-if="loading" class="p-10 bg-surface text-center" role="status">
-          <Icon icon="lucide:loader-2" width="24" class="animate-spin text-brand-violet mx-auto" />
-        </UiCard>
+      <div v-if="loading" class="lesson-state" role="status">
+        <Icon icon="lucide:loader-2" width="22" class="animate-spin" />
+        <span class="lms-meta">Loading lesson…</span>
+      </div>
 
-        <UiCard v-else-if="error" class="p-6 bg-surface" role="alert">
-          <Body class="text-rose-700 dark:text-rose-300 text-sm">{{ error }}</Body>
-        </UiCard>
+      <div v-else-if="error" class="lesson-state lms-error" role="alert">
+        <Icon icon="lucide:alert-circle" width="18" />
+        <span>{{ error }}</span>
+      </div>
 
-        <template v-else-if="lesson">
-          <!-- Video -->
+      <template v-else-if="lesson">
+        <!-- Video -->
+        <div v-if="embedUrl" class="lesson-video">
+          <iframe
+            :src="embedUrl"
+            :title="lesson.title"
+            class="w-full h-full"
+            allow="
+              accelerometer;
+              autoplay;
+              clipboard-write;
+              encrypted-media;
+              gyroscope;
+              picture-in-picture;
+            "
+            allowfullscreen
+            loading="lazy"
+          />
+        </div>
+
+        <!-- Lesson body; highlighting text offers to ask Sankoré about it -->
+        <div ref="lessonBodyEl" class="lesson-body lms-prose" @mouseup="handleLessonSelection">
           <div
-            v-if="embedUrl"
-            class="aspect-video rounded-2xl overflow-hidden bg-ink/5 border hairline-ink"
+            v-if="selectionPrompt"
+            role="toolbar"
+            aria-label="Ask Sankoré about the highlighted text"
+            class="lesson-probe-bar"
+            :style="{ top: `${selectionPrompt.top}px`, left: `${selectionPrompt.left}px` }"
           >
-            <iframe
-              :src="embedUrl"
-              :title="lesson.title"
-              class="w-full h-full"
-              allow="
-                accelerometer;
-                autoplay;
-                clipboard-write;
-                encrypted-media;
-                gyroscope;
-                picture-in-picture;
-              "
-              allowfullscreen
-              loading="lazy"
-            />
+            <button
+              type="button"
+              class="probe-action"
+              @mousedown.prevent="triggerProbe('standard', true)"
+            >
+              Explain it
+            </button>
+            <button
+              type="button"
+              class="probe-action"
+              @mousedown.prevent="triggerProbe('diagram', true)"
+            >
+              Draw it
+            </button>
+            <button
+              type="button"
+              class="probe-action"
+              @mousedown.prevent="triggerProbe('practice', true)"
+            >
+              Test me
+            </button>
+            <button
+              type="button"
+              class="probe-action is-quote"
+              title="Ask your own question about this"
+              aria-label="Ask your own question about this"
+              @mousedown.prevent="triggerProbe('standard', false)"
+            >
+              <Icon icon="lucide:quote" width="13" />
+            </button>
           </div>
+          <RichText :body="lesson.body" />
+        </div>
 
-          <!-- Body -->
-          <UiCard class="p-6 md:p-10 bg-surface">
-            <RichText :body="lesson.body" />
-          </UiCard>
-
-          <!-- Attachments -->
-          <UiCard v-if="lesson.attachments && lesson.attachments.length > 0" class="p-6 bg-surface">
-            <h2 class="font-display text-base font-semibold text-ink mb-3">Attachments</h2>
-            <ul class="divide-y divide-ink/[0.08] dark:divide-ink/[0.18]">
-              <li
-                v-for="att in lesson.attachments"
-                :key="att.url"
-                class="py-2.5 first:pt-0 last:pb-0"
+        <!-- Attachments -->
+        <section v-if="lesson.attachments && lesson.attachments.length > 0" class="lms-panel">
+          <h2 class="lms-heading">Attachments</h2>
+          <ul class="lms-rows">
+            <li v-for="att in lesson.attachments" :key="att.url">
+              <a
+                :href="att.url.startsWith('//') ? `https:${att.url}` : att.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="lms-row"
               >
-                <a
-                  :href="att.url.startsWith('//') ? `https:${att.url}` : att.url"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-2 text-sm text-brand-violet hover:underline focus-ring-brand"
-                >
-                  <Icon icon="lucide:paperclip" width="14" />
-                  {{ att.title || att.url.split('/').pop() }}
-                </a>
-              </li>
-            </ul>
-          </UiCard>
+                <Icon icon="lucide:paperclip" width="15" />
+                <span class="lms-row-title">{{ att.title || att.url.split('/').pop() }}</span>
+                <Icon icon="lucide:external-link" width="15" />
+              </a>
+            </li>
+          </ul>
+        </section>
 
-          <!-- Quiz assessment (if present) -->
+        <!-- Quiz assessment -->
+        <section v-if="quizId && enrollment" class="lms-panel">
           <QuizRunner
-            v-if="quizId && enrollment"
             :quizId="quizId"
             :lessonSlug="lesson.slug"
             :enrollmentId="enrollment.id ?? `${enrollment.studentId}_${enrollment.cohortId}`"
             :studentId="enrollment.studentId"
           />
+        </section>
 
-          <!-- Completion and AI Tutor action bar -->
-          <div class="flex items-center justify-between gap-4 flex-wrap pt-2">
-            <div v-if="lesson.completionCriteria !== 'quiz_passed'" class="flex items-center gap-3">
-              <UiButton
-                v-if="!completed"
-                variant="primary"
-                :disabled="marking"
-                @click="markComplete"
-              >
-                <Icon
-                  v-if="marking"
-                  icon="lucide:loader-2"
-                  width="14"
-                  class="animate-spin mr-1.5"
-                />
-                <Icon v-else icon="lucide:check" width="14" class="mr-1.5" />
-                {{ marking ? 'Marking…' : 'Mark complete' }}
-              </UiButton>
-              <span
-                v-else
-                class="inline-flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-300"
-              >
-                <Icon icon="lucide:check-circle-2" width="16" />
-                Completed
-              </span>
-            </div>
-            <div v-else-if="completed" class="flex items-center gap-3">
-              <span
-                class="inline-flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-300"
-              >
-                <Icon icon="lucide:check-circle-2" width="16" />
-                Completed
-              </span>
-            </div>
-
-            <UiButton
-              variant="secondary"
-              class="!bg-brand-violet/10 !text-brand-violet hover:!bg-brand-violet/15 border border-brand-violet/30"
-              @click="tutorOpen = true"
+        <!-- Completion and AI Tutor actions -->
+        <footer class="lesson-actions">
+          <div v-if="lesson.completionCriteria !== 'quiz_passed'">
+            <button
+              v-if="!completed"
+              type="button"
+              class="lms-action"
+              :disabled="marking"
+              @click="markComplete"
             >
-              <Icon icon="lucide:bot" width="16" class="mr-1.5" />
-              Ask AI Tutor
-            </UiButton>
+              {{ marking ? 'Marking…' : 'Mark complete' }}
+            </button>
+            <span v-else class="lesson-done lms-ok">
+              <Icon icon="lucide:check-circle-2" width="18" />
+              Completed
+            </span>
           </div>
+          <span v-else-if="completed" class="lesson-done lms-ok">
+            <Icon icon="lucide:check-circle-2" width="18" />
+            Completed
+          </span>
 
-          <!-- StaijaTutorDrawer -->
-          <StaijaTutorDrawer
-            :open="tutorOpen"
-            :lessonTitle="lesson.title"
-            :lessonBodyPlain="lessonBodyPlain"
-            @close="tutorOpen = false"
-          />
-        </template>
-      </Container>
-    </Section>
+          <button
+            v-if="!tutorOpen"
+            type="button"
+            class="lms-action is-quiet"
+            @click="tutorOpen = true"
+          >
+            Open Sankoré
+          </button>
+        </footer>
+      </template>
+    </article>
+
+    <StaijaTutorDrawer
+      v-if="lesson"
+      :open="tutorOpen"
+      :lessonTitle="lesson.title"
+      :lessonBodyPlain="lessonBodyPlain"
+      :courseTitle="enrollment?.courseSlug"
+      :program="enrollment?.program"
+      :probeRequest="probeRequest"
+      @close="tutorOpen = false"
+      @expanded-change="tutorExpanded = $event"
+      @probe-handled="probeRequest = null"
+    />
   </div>
 </template>
+
+<style scoped>
+.lesson-shell {
+  width: 100%;
+  max-width: 48rem;
+  margin: 0 auto;
+  transition: max-width 0.25s ease;
+}
+
+.lesson-shell[data-program='dynamerge'] {
+  --l-accent: #5edbe7;
+  --l-accent-text: #7be5ef;
+}
+
+@media (min-width: 1024px) {
+  .lesson-shell.is-tutor-open {
+    max-width: 76rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 26rem;
+    gap: clamp(2rem, 3.5vw, 3.5rem);
+    align-items: start;
+  }
+
+  .lesson-shell.is-tutor-open.is-tutor-expanded {
+    max-width: 86rem;
+    grid-template-columns: minmax(0, 1fr) 36rem;
+  }
+}
+
+.lesson-desk {
+  min-width: 0;
+}
+
+.lesson-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.lesson-topbar .lms-back {
+  margin-bottom: 0;
+}
+
+.lesson-tutor-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--l-muted);
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.lesson-tutor-toggle:hover,
+.lesson-tutor-toggle.is-active {
+  color: var(--l-accent-text);
+}
+
+.toggle-sigil {
+  color: var(--sk-accent-text);
+}
+
+.lesson-head {
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--l-line);
+}
+
+.lesson-meta {
+  margin-top: 1rem;
+}
+
+.lesson-state {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 3rem 0;
+}
+
+.lesson-video {
+  aspect-ratio: 16 / 9;
+  margin-top: 2.25rem;
+  border-radius: 1rem;
+  overflow: hidden;
+  border: 1px solid var(--l-line);
+  background: rgba(14, 6, 36, 0.7);
+}
+
+.lesson-body {
+  position: relative;
+  margin-top: 2.5rem;
+}
+
+.lesson-probe-bar {
+  position: absolute;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.25rem;
+  border: none;
+  border-radius: 0.45rem;
+  background: var(--sk-flap);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 225, 205, 0.12),
+    0 12px 28px rgba(0, 0, 0, 0.55);
+}
+
+.probe-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.55rem;
+  border: none;
+  border-radius: 0.35rem;
+  background: transparent;
+  color: var(--sk-flap-ink);
+  font-family: var(--l-text);
+  font-size: 0.8rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.14s ease,
+    color 0.14s ease;
+}
+
+.probe-action:hover {
+  background: var(--sk-flap-deep);
+}
+
+.probe-action.is-quote {
+  color: var(--sk-flap-muted);
+  padding: 0.3rem 0.45rem;
+}
+
+.lesson-actions {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--l-line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+.lesson-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 1rem;
+}
+</style>

@@ -22,6 +22,22 @@
   --l-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
   --l-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
+  /* Sankoré, the lesson tutor, has its own palette from the leather wallets
+     that hold the Timbuktu manuscripts: leather ground, a madder-red flap,
+     light ink, red ink for headings. It is the same in every program. */
+  --sk-ground: #1d0f0b;
+  --sk-raised: #2a1611;
+  --sk-flap: #7c2417;
+  --sk-flap-deep: #5e1a10;
+  --sk-flap-ink: #fff1e9;
+  --sk-flap-muted: #f2c3ad;
+  --sk-ink: #f7ede7;
+  --sk-prose: #eadcd3;
+  --sk-muted: #c2a596;
+  --sk-line: rgba(247, 225, 212, 0.13);
+  --sk-line-strong: rgba(247, 225, 212, 0.28);
+  --sk-accent: #d9543a;
+  --sk-accent-text: #f06a54;
   --l-gutter: clamp(1.25rem, 0.8rem + 2.2vw, 3rem);
 
   /* Bridge Tailwind theme tokens for shared sub-components (QuizRunner, TutorDrawer, etc.) */

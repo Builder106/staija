@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Icon } from '@iconify/vue';
 import mermaid from 'mermaid';
 import { defineProps, nextTick, onMounted, ref, watch } from 'vue';
 
@@ -14,11 +13,26 @@ const rendering = ref(false);
 // Generate unique ID per instance
 const diagramId = `mermaid-${Math.random().toString(36).substring(2, 9)}`;
 
+// Colors mirror the LMS tokens in src/field/lms.css (Mermaid needs literal values).
 mermaid.initialize({
   startOnLoad: false,
-  theme: 'dark',
+  theme: 'base',
   securityLevel: 'loose',
-  fontFamily: 'Inter, system-ui, sans-serif',
+  fontFamily: "'IBM Plex Sans', system-ui, sans-serif",
+  themeVariables: {
+    darkMode: true,
+    background: '#160a33',
+    primaryColor: '#1e1042',
+    primaryTextColor: '#fbf8ff',
+    primaryBorderColor: '#cbbff2',
+    secondaryColor: '#1e1042',
+    tertiaryColor: '#160a33',
+    lineColor: '#cbbff2',
+    textColor: '#ede7fb',
+    edgeLabelBackground: '#160a33',
+    clusterBkg: '#1e1042',
+    clusterBorder: '#cbbff2',
+  },
 });
 
 async function renderDiagram() {
@@ -33,7 +47,7 @@ async function renderDiagram() {
     svgContent.value = svg;
   } catch (err) {
     console.warn('Mermaid render error:', err);
-    error.value = 'Could not render interactive diagram. Raw code shown below.';
+    error.value = 'This diagram could not be drawn. Its source is below.';
   } finally {
     rendering.value = false;
   }
@@ -52,47 +66,68 @@ watch(
 </script>
 
 <template>
-  <div
-    class="my-4 rounded-xl border border-ink/15 bg-ink-static p-4 text-paper-static overflow-hidden"
-  >
-    <div
-      class="flex items-center justify-between border-b border-paper-static/15 pb-2.5 mb-3 text-xs font-medium text-paper-static/80 font-mono"
-    >
-      <span class="flex items-center gap-1.5">
-        <Icon icon="lucide:network" width="14" class="text-brand-sky" />
-        Interactive concept map
-      </span>
+  <figure class="mermaid-figure">
+    <figcaption class="mermaid-caption">Diagram</figcaption>
+
+    <div v-if="rendering" class="mermaid-state" role="status">Drawing the diagram…</div>
+
+    <div v-else-if="error" class="mermaid-error" role="alert">
+      <p>{{ error }}</p>
+      <pre>{{ code }}</pre>
     </div>
 
-    <div
-      v-if="rendering"
-      class="py-8 text-center text-xs text-paper-static/60 flex items-center justify-center gap-2"
-      role="status"
-    >
-      <Icon icon="lucide:loader-2" width="16" class="animate-spin text-brand-sky" />
-      Rendering diagram...
-    </div>
-
-    <div
-      v-else-if="error"
-      class="p-3 bg-rose-950/50 border border-rose-400/30 rounded-xl text-xs text-rose-200"
-      role="alert"
-    >
-      <p class="font-medium mb-1">{{ error }}</p>
-      <pre
-        class="bg-black/40 p-2.5 rounded-lg overflow-x-auto text-[11px] font-mono text-paper-static/80"
-        >{{ code }}</pre>
-    </div>
-
-    <div
-      v-else
-      class="mermaid-svg-wrapper flex justify-center items-center overflow-x-auto p-2 min-h-[120px]"
-      v-html="svgContent"
-    />
-  </div>
+    <div v-else class="mermaid-svg-wrapper" v-html="svgContent" />
+  </figure>
 </template>
 
 <style scoped>
+.mermaid-figure {
+  margin: 0.75rem 0;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--l-line, rgba(251, 248, 255, 0.16));
+  border-bottom: 1px solid var(--l-line, rgba(251, 248, 255, 0.16));
+}
+
+.mermaid-caption {
+  margin-bottom: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--l-muted, #cbbff2);
+}
+
+.mermaid-state {
+  padding: 2rem 0;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--l-muted, #cbbff2);
+}
+
+.mermaid-error {
+  font-size: 0.8rem;
+  color: var(--l-danger, #ff9c94);
+}
+
+.mermaid-error p {
+  margin: 0 0 0.4rem;
+}
+
+.mermaid-error pre {
+  margin: 0;
+  padding: 0.6rem;
+  overflow-x: auto;
+  border: 1px solid var(--l-line, rgba(251, 248, 255, 0.16));
+  border-radius: 0.4rem;
+  font-family: var(--l-mono, ui-monospace, monospace);
+  font-size: 0.72rem;
+  color: var(--l-prose, #ede7fb);
+}
+
+.mermaid-svg-wrapper {
+  display: flex;
+  justify-content: center;
+  overflow-x: auto;
+  min-height: 120px;
+}
+
 .mermaid-svg-wrapper :deep(svg) {
   max-width: 100%;
   height: auto;
