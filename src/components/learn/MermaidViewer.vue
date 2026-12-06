@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import mermaid from 'mermaid';
 import { defineProps, nextTick, onMounted, ref, watch } from 'vue';
+import { normalizeMermaidSource } from '../../utils/mermaidSource';
 
 const props = defineProps<{
   code: string;
@@ -42,7 +43,7 @@ async function renderDiagram() {
   error.value = null;
 
   try {
-    const cleanCode = props.code.trim();
+    const cleanCode = normalizeMermaidSource(props.code);
     const { svg } = await mermaid.render(diagramId, cleanCode);
     svgContent.value = svg;
   } catch (err) {
