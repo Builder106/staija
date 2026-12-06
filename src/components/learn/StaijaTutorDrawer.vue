@@ -826,7 +826,11 @@ function fmtTime(ms: number) {
 
               <div v-else class="stage-content">
                 <div v-for="(block, bIdx) in parseContentBlocks(activeNode.answer)" :key="bIdx">
-                  <MermaidViewer v-if="block.type === 'mermaid'" :code="block.content" />
+                  <MermaidViewer
+                    v-if="block.type === 'mermaid'"
+                    :code="block.content"
+                    palette="sankore"
+                  />
                   <div v-else-if="block.type === 'geometry'" class="stage-plate">
                     <JsxGraphViewer :spec="block.content" />
                   </div>
@@ -965,7 +969,11 @@ function fmtTime(ms: number) {
 
               <div class="folio-plate-body">
                 <div v-for="(block, bIdx) in parseContentBlocks(plate.content)" :key="bIdx">
-                  <MermaidViewer v-if="block.type === 'mermaid'" :code="block.content" />
+                  <MermaidViewer
+                    v-if="block.type === 'mermaid'"
+                    :code="block.content"
+                    palette="sankore"
+                  />
                   <JsxGraphViewer v-else-if="block.type === 'geometry'" :spec="block.content" />
                   <div v-else class="stage-prose" v-html="renderTutorMarkdown(block.content)" />
                 </div>
@@ -1493,27 +1501,6 @@ function fmtTime(ms: number) {
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
-}
-
-/* Diagrams take the drawer's earth palette (Mermaid inlines its own colors). */
-.sankore-pane :deep(.mermaid-svg-wrapper svg .node :is(rect, polygon, circle, ellipse, path)) {
-  fill: var(--sk-raised) !important;
-  stroke: var(--sk-muted) !important;
-}
-
-.sankore-pane :deep(.mermaid-svg-wrapper svg :is(.flowchart-link, .edgePath path)) {
-  stroke: var(--sk-muted) !important;
-}
-
-.sankore-pane :deep(.mermaid-svg-wrapper svg :is(marker path, .arrowheadPath)) {
-  fill: var(--sk-muted) !important;
-  stroke: var(--sk-muted) !important;
-}
-
-.sankore-pane
-  :deep(.mermaid-svg-wrapper svg :is(.edgeLabel, .edgeLabel rect, .edgeLabel p, .labelBkg)) {
-  background-color: var(--sk-ground) !important;
-  fill: var(--sk-ground) !important;
 }
 
 .stage-plate {

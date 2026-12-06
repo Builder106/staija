@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import mermaid from 'mermaid';
-import { defineProps, nextTick, onMounted, ref, watch } from 'vue';
+import { nextTick, onMounted, ref, watch } from 'vue';
+import { renderWithPalette, type MermaidPalette } from '../../utils/mermaidRender';
 import { normalizeMermaidSource } from '../../utils/mermaidSource';
 
-const props = defineProps<{
-  code: string;
-}>();
+const props = withDefaults(defineProps<{ code: string; palette?: MermaidPalette }>(), {
+  palette: 'lms',
+});
 
 const svgContent = ref('');
 const error = ref<string | null>(null);
@@ -13,28 +13,6 @@ const rendering = ref(false);
 
 // Generate unique ID per instance
 const diagramId = `mermaid-${Math.random().toString(36).substring(2, 9)}`;
-
-// Colors mirror the LMS tokens in src/field/lms.css (Mermaid needs literal values).
-mermaid.initialize({
-  startOnLoad: false,
-  theme: 'base',
-  securityLevel: 'strict',
-  fontFamily: "'IBM Plex Sans', system-ui, sans-serif",
-  themeVariables: {
-    darkMode: true,
-    background: '#160a33',
-    primaryColor: '#1e1042',
-    primaryTextColor: '#fbf8ff',
-    primaryBorderColor: '#cbbff2',
-    secondaryColor: '#1e1042',
-    tertiaryColor: '#160a33',
-    lineColor: '#cbbff2',
-    textColor: '#ede7fb',
-    edgeLabelBackground: '#160a33',
-    clusterBkg: '#1e1042',
-    clusterBorder: '#cbbff2',
-  },
-});
 
 async function renderDiagram() {
   if (!props.code || !props.code.trim()) return;
@@ -44,7 +22,7 @@ async function renderDiagram() {
 
   try {
     const cleanCode = normalizeMermaidSource(props.code);
-    const { svg } = await mermaid.render(diagramId, cleanCode);
+    const { svg } = await renderWithPalette(diagramId, cleanCode, props.palette);
     svgContent.value = svg;
   } catch (err) {
     console.warn('Mermaid render error:', err);
