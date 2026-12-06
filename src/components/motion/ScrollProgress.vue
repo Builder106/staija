@@ -4,7 +4,6 @@
  * viewport, scaled by overall page scroll. Drop it once on long-form pages
  * (e.g. blog post detail).
  *
- * Hidden under prefers-reduced-motion.
  */
 
 import { Motion, useScroll } from 'motion-v';

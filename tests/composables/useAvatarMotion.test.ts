@@ -65,38 +65,14 @@ afterEach(() => {
 })
 
 describe('usePrefersReducedMotion', () => {
-  it('starts false when the OS does not request reduced motion', () => {
-    const mql = buildMatchMediaMock(false)
-    const { getRef } = mountHost(mql)
-    expect(getRef().prefersReducedMotion.value).toBe(false)
-  })
-
-  it('starts true when the OS does request reduced motion', () => {
+  it('stays false regardless of the OS reduced-motion setting', async () => {
     const mql = buildMatchMediaMock(true)
-    const { getRef } = mountHost(mql)
-    expect(getRef().prefersReducedMotion.value).toBe(true)
-  })
-
-  it('flips reactively when the OS preference changes mid-session', async () => {
-    const mql = buildMatchMediaMock(false)
     const { getRef } = mountHost(mql)
     expect(getRef().prefersReducedMotion.value).toBe(false)
 
     mql.trigger(true)
     await nextTick()
-    expect(getRef().prefersReducedMotion.value).toBe(true)
-
-    mql.trigger(false)
-    await nextTick()
     expect(getRef().prefersReducedMotion.value).toBe(false)
-  })
-
-  it('cleans up its listener on unmount', () => {
-    const mql = buildMatchMediaMock(false)
-    const removeSpy = vi.spyOn(mql, 'removeEventListener')
-    const { wrapper } = mountHost(mql)
-    wrapper.unmount()
-    expect(removeSpy).toHaveBeenCalled()
   })
 })
 

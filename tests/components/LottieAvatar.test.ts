@@ -104,13 +104,13 @@ describe('LottieAvatar', () => {
     expect(call.renderer).toBe('svg')
   })
 
-  it('does not load a Lottie when prefers-reduced-motion is set', async () => {
+  it('still loads a Lottie when prefers-reduced-motion is set', async () => {
     mockMatchMedia(true)
     const LottieAvatar = await loadComponent()
     mount(LottieAvatar, {
       props: { fallbackSrc: FALLBACK_SRC, animationData: STUB_LOTTIE },
     })
-    expect(loadAnimationMock).not.toHaveBeenCalled()
+    expect(loadAnimationMock).toHaveBeenCalledTimes(1)
   })
 
   it('keeps the fallback visible when lottie-web rejects animation data', async () => {

@@ -22,7 +22,7 @@ export const MOTION = {
   step: { start: 'top 60%' },
 } as const;
 
-const NO_PREFERENCE = '(prefers-reduced-motion: no-preference)';
+const NO_PREFERENCE = 'all';
 
 /**
  * Scroll behavior shared by both program pages, scoped to `root`:
@@ -99,11 +99,6 @@ export function useScheduleScroll(root: Ref<HTMLElement | null>) {
  */
 export function useStageReveal(root: Ref<Element | null>, stage: Ref<number>) {
   const reduced = ref(false);
-  let media: MediaQueryList | undefined;
-  const onChange = () => {
-    reduced.value = !!media?.matches;
-  };
-
   function apply(instant: boolean) {
     if (!root.value) return;
     let turningOn = 0;
@@ -137,13 +132,9 @@ export function useStageReveal(root: Ref<Element | null>, stage: Ref<number>) {
   }
 
   onMounted(() => {
-    media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    onChange();
-    media.addEventListener('change', onChange);
     apply(true);
   });
   onUnmounted(() => {
-    media?.removeEventListener('change', onChange);
     if (root.value) gsap.killTweensOf(root.value.querySelectorAll('[data-stage]'));
   });
   watch(stage, () => apply(reduced.value));

@@ -49,11 +49,7 @@ function seen() {
     return true;
   }
 }
-if (
-  location.pathname === '/' &&
-  !seen() &&
-  !matchMedia('(prefers-reduced-motion: reduce)').matches
-) {
+if (location.pathname === '/' && !seen()) {
   field.intro = 'cloth';
 }
 const cloth = ref<HTMLElement | null>(null);

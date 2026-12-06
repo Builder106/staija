@@ -360,19 +360,6 @@ select.field-input option {
   transition: background-size 0.45s var(--f-ease);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .thread-link,
-  .field-action,
-  .field-action::after,
-  .field-row,
-  .field-row-title,
-  .field-input,
-  .thread-tab,
-  .link-button {
-    transition: none;
-  }
-}
-
 /* The adire ground: the tile printed faintly across the whole space. */
 .field-site::after {
   content: '';

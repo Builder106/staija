@@ -5,7 +5,6 @@
  * is required for semantics (e.g. `<p>`, `<section>`), nest it inside the
  * slot — the wrapper div carries no visual styling of its own.
  *
- * No-op under prefers-reduced-motion — content renders statically.
  */
 
 import { Motion } from 'motion-v';

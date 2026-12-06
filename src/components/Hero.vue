@@ -182,13 +182,6 @@ onMounted(async () => {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .eureka-lattice {
-    animation: none;
-    opacity: 0.15;
-  }
-}
-
 .hero-inner {
   position: relative;
   max-width: 1000px;

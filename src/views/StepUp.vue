@@ -76,9 +76,8 @@ function goTo(i: number) {
   if (!trigger) return;
   const n = steps.value.length;
   const y = trigger.start + ((trigger.end - trigger.start) * (i + 0.5)) / n;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   gsap.killTweensOf(window);
-  window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
+  window.scrollTo({ top: y, behavior: 'smooth' });
 }
 
 // The facts a student needs, as one plain sentence instead of a list.
@@ -369,11 +368,5 @@ function onApply(source: string) {
 .faq-a {
   margin-top: 0.2rem;
   color: var(--f-muted);
-}
-@media (prefers-reduced-motion: reduce) {
-  .step,
-  .marker {
-    transition: none;
-  }
 }
 </style>

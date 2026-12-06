@@ -151,9 +151,4 @@ const sizeStyle = computed(() => ({
   pointer-events: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .animated-avatar:hover {
-    filter: none;
-  }
-}
 </style>

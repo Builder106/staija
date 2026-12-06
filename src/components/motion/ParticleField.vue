@@ -61,9 +61,4 @@ const particles = [
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .particle-field {
-    display: none;
-  }
-}
 </style>

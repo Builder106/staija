@@ -13,7 +13,6 @@
  * with `overflow-hidden`). Best used on decorative imagery and backgrounds —
  * not flowing text, which would visibly drift past neighbors.
  *
- * No-op under prefers-reduced-motion.
  */
 
 import { Motion, useScroll, useTransform } from 'motion-v';

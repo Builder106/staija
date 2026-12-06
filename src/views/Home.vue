@@ -189,10 +189,4 @@ onUnmounted(() => ctx?.revert());
     min-height: auto;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .clause-text {
-    opacity: 1;
-    transition: none;
-  }
-}
 </style>

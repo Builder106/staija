@@ -81,8 +81,7 @@ function toggleTrack(i: number) {
 function jumpWeek(i: number) {
   const target = root.value?.querySelectorAll<HTMLElement>('[data-step]')[i];
   if (!target) return;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+  target.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 const weekLabels = ['1 Foundations', '2 Tracks', '3 Teams', '4 Demo day'];
 </script>
@@ -337,11 +336,6 @@ const weekLabels = ['1 Foundations', '2 Tracks', '3 Teams', '4 Demo day'];
 @media (max-width: 1023px) {
   .week {
     min-height: 45svh;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .track {
-    transition: none;
   }
 }
 .track {

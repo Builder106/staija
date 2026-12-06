@@ -291,12 +291,4 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
   opacity: 0;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .picker-enter-active,
-  .picker-leave-active,
-  .picker-enter-active .picker-modal,
-  .picker-leave-active .picker-modal {
-    transition: none;
-  }
-}
 </style>

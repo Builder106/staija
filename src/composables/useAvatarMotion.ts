@@ -1,4 +1,4 @@
-import { onBeforeUnmount, onMounted, ref } from 'vue';
+import { ref } from 'vue';
 
 /**
  * Shared motion values for the avatar wrapper. Centralized so the
@@ -28,7 +28,7 @@ export const AVATAR_BREATH_AMPLITUDE = {
 } as const;
 
 /**
- * Reactive `prefers-reduced-motion: reduce` flag. Components that
+ * Always-false reduced-motion flag (the site ignores the OS setting). Components that
  * import this should treat `true` as "skip every transition, jump
  * straight to the resolved state". Listens for system-level changes
  * so a user toggling the OS setting mid-session doesn't need a
@@ -36,22 +36,6 @@ export const AVATAR_BREATH_AMPLITUDE = {
  */
 export function usePrefersReducedMotion() {
   const prefersReducedMotion = ref(false);
-
-  let mql: MediaQueryList | null = null;
-  const onChange = (e: MediaQueryListEvent) => {
-    prefersReducedMotion.value = e.matches;
-  };
-
-  onMounted(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return;
-    mql = window.matchMedia('(prefers-reduced-motion: reduce)');
-    prefersReducedMotion.value = mql.matches;
-    mql.addEventListener('change', onChange);
-  });
-
-  onBeforeUnmount(() => {
-    mql?.removeEventListener('change', onChange);
-  });
 
   return { prefersReducedMotion };
 }

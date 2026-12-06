@@ -59,14 +59,6 @@ function loadInstance() {
   destroyInstance();
   if (!container.value || !props.animationData) return;
 
-  // Honor prefers-reduced-motion: render only the static fallback.
-  if (
-    typeof window !== 'undefined' &&
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  ) {
-    return;
-  }
-
   try {
     instance = lottie.loadAnimation({
       container: container.value,
@@ -158,14 +150,4 @@ watch(
   opacity: 1;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .lottie-avatar,
-  .lottie-avatar__stage {
-    transition: none;
-  }
-  .lottie-avatar:hover {
-    transform: none;
-    filter: none;
-  }
-}
 </style>
