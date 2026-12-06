@@ -98,4 +98,16 @@ describe('OAuth security headers', () => {
   it('keeps the opener relationship required for OAuth popups', () => {
     expect(headerValue('Cross-Origin-Opener-Policy')).toBe('same-origin-allow-popups')
   })
+
+  it('allows sandboxed workbench Web Workers and Pyodide WebAssembly assets', () => {
+    expect(directiveSources(contentSecurityPolicy, 'worker-src')).toEqual(
+      expect.arrayContaining(["'self'", 'blob:']),
+    )
+    expect(directiveSources(contentSecurityPolicy, 'script-src')).toEqual(
+      expect.arrayContaining(["'wasm-unsafe-eval'", 'https://cdn.jsdelivr.net']),
+    )
+    expect(directiveSources(contentSecurityPolicy, 'connect-src')).toContain(
+      'https://cdn.jsdelivr.net',
+    )
+  })
 })

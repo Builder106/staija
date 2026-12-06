@@ -492,6 +492,56 @@ export interface LessonProgress {
   quizPassed?: boolean;
 }
 
+export type WorkbenchMode = 'standard' | 'code' | 'diagram' | 'geometry';
+export type CodeLanguage = 'python' | 'javascript' | 'typescript' | 'html';
+
+export interface CodeCheckCase {
+  id: string;
+  label: string;
+  /** Snippet appended after student code (Python assert / JS throw on failure). */
+  testCode: string;
+}
+
+/**
+ * Companion operational config stored at `assignment_workbenches/{slug}`
+ * so staff can enable the in-LMS Code IDE or Diagram/Graph pad for any
+ * Contentful assignment without requiring a Contentful schema migration.
+ */
+export interface AssignmentWorkbenchConfig {
+  assignmentSlug: string;
+  defaultMode: WorkbenchMode;
+  allowModeSwitch: boolean;
+  language?: CodeLanguage;
+  starterCode?: string;
+  starterCss?: string;
+  starterJs?: string;
+  checks?: CodeCheckCase[];
+  starterDiagram?: string;
+  starterGeometry?: string;
+  updatedAt?: Date;
+  updatedBy?: string;
+}
+
+export interface CheckExecutionResult {
+  id: string;
+  label: string;
+  passed: boolean;
+  message?: string;
+}
+
+export interface SubmissionWorkspacePayload {
+  mode: 'code' | 'diagram' | 'geometry';
+  language?: CodeLanguage;
+  code?: string;
+  cssCode?: string;
+  jsCode?: string;
+  output?: string;
+  stderr?: string;
+  checkResults?: CheckExecutionResult[];
+  diagramCode?: string;
+  geometrySpec?: string;
+}
+
 export interface AssignmentSubmission {
   id?: string;
   enrollmentId: string;
@@ -502,11 +552,12 @@ export interface AssignmentSubmission {
   // Optional — most assignments are tied to a lesson, but rubric-only
   // capstone submissions may not be.
   lessonSlug?: string;
-  submissionType: 'text' | 'file' | 'link';
+  submissionType: 'text' | 'file' | 'link' | 'workspace';
   textContent?: string;
   fileUrl?: string;
   fileName?: string;
   linkUrl?: string;
+  workspacePayload?: SubmissionWorkspacePayload;
   submittedAt: Date;
   status: 'submitted' | 'returned' | 'graded';
   grade?: number;

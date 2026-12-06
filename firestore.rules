@@ -301,6 +301,13 @@ service cloud.firestore {
       allow read: if isAuthenticated();
       allow write: if false;
     }
+    // Companion workbench settings per assignment slug (code IDE / diagram /
+    // geometry config). Staff and admin author these in AssignmentEdit;
+    // authenticated learners read them when opening an assignment.
+    match /assignment_workbenches/{assignmentSlug} {
+      allow read: if isAuthenticated();
+      allow write: if hasAnyRole(['staff', 'admin']);
+    }
     match /cms_quizzes/{entryId} {
       allow read: if isAuthenticated();
       allow write: if false;

@@ -2,6 +2,7 @@
 import { Icon } from '@iconify/vue';
 import { onMounted, ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
+import WorkspaceSubmissionView from '../../../components/learn/workbench/WorkspaceSubmissionView.vue';
 import Body from '../../../components/ui/Body.vue';
 import Container from '../../../components/ui/Container.vue';
 import Section from '../../../components/ui/Section.vue';
@@ -84,7 +85,7 @@ onMounted(load);
 </script>
 
 <template>
-  <div class="flex flex-col bg-paper min-h-screen">
+  <div class="flex flex-col min-h-screen">
     <Section class="!pt-10 !pb-8 border-b hairline-ink">
       <Container class="max-w-3xl">
         <RouterLink
@@ -138,6 +139,11 @@ onMounted(load);
         <template v-else-if="submission">
           <UiCard class="p-6 md:p-8 bg-surface">
             <h2 class="font-display text-lg font-semibold text-ink mb-4">Student's submission</h2>
+            <WorkspaceSubmissionView
+              v-if="submission.workspacePayload"
+              :payload="submission.workspacePayload"
+              class="mb-5"
+            />
             <p
               v-if="submission.textContent"
               class="text-sm text-ink/85 whitespace-pre-line mb-4 leading-relaxed"

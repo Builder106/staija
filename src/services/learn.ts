@@ -25,11 +25,14 @@ import {
   onSnapshot,
   orderBy,
   query,
+  serverTimestamp,
+  setDoc,
   startAfter,
   Timestamp,
   updateDoc,
   where,
   type DocumentSnapshot,
+  type FieldValue,
   type QueryConstraint,
   type Unsubscribe,
 } from 'firebase/firestore';
@@ -37,7 +40,9 @@ import { httpsCallable } from 'firebase/functions';
 import { db, functions } from '../config/firebase.ts';
 import type {
   AssignmentSubmission,
+  AssignmentWorkbenchConfig,
   CmsAssignmentSpec,
+  SubmissionWorkspacePayload,
   CmsCourse,
   CmsLesson,
   CmsModule,
@@ -376,6 +381,40 @@ export class SessionService {
   }
 }
 
+// --- Assignment Workbenches -------------------------------------------
+
+export class WorkbenchService {
+  static async getConfig(assignmentSlug: string): Promise<AssignmentWorkbenchConfig | null> {
+    if (!assignmentSlug) return null;
+    try {
+      const snap = await getDoc(doc(db, 'assignment_workbenches', assignmentSlug));
+      return snap.exists() ? (snap.data() as AssignmentWorkbenchConfig) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  static async saveConfig(
+    config: Omit<AssignmentWorkbenchConfig, 'updatedAt'>,
+  ): Promise<void> {
+    const clean: Omit<AssignmentWorkbenchConfig, 'updatedAt'> & { updatedAt: FieldValue } = {
+      assignmentSlug: config.assignmentSlug,
+      defaultMode: config.defaultMode,
+      allowModeSwitch: config.allowModeSwitch,
+      updatedAt: serverTimestamp(),
+      ...(config.language ? { language: config.language } : {}),
+      ...(config.starterCode !== undefined ? { starterCode: config.starterCode } : {}),
+      ...(config.starterCss !== undefined ? { starterCss: config.starterCss } : {}),
+      ...(config.starterJs !== undefined ? { starterJs: config.starterJs } : {}),
+      ...(config.checks !== undefined ? { checks: config.checks } : {}),
+      ...(config.starterDiagram !== undefined ? { starterDiagram: config.starterDiagram } : {}),
+      ...(config.starterGeometry !== undefined ? { starterGeometry: config.starterGeometry } : {}),
+      ...(config.updatedBy ? { updatedBy: config.updatedBy } : {}),
+    };
+    await setDoc(doc(db, 'assignment_workbenches', config.assignmentSlug), clean);
+  }
+}
+
 // --- Callables --------------------------------------------------------
 
 export interface EnrollPayload {
@@ -408,6 +447,7 @@ export interface SubmitAssignmentPayload {
   fileUrl?: string;
   fileName?: string;
   linkUrl?: string;
+  workspacePayload?: SubmissionWorkspacePayload;
 }
 
 export const submitAssignment = (data: SubmitAssignmentPayload) =>

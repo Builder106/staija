@@ -4,13 +4,16 @@ import { Icon } from '@iconify/vue';
 import { computed, onMounted, ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import RichTextEditor from '../../../components/admin/RichTextEditor.vue';
+import CodeEditor from '../../../components/learn/workbench/CodeEditor.vue';
 import Container from '../../../components/ui/Container.vue';
 import Section from '../../../components/ui/Section.vue';
 import UiButton from '../../../components/ui/UiButton.vue';
 import UiCard from '../../../components/ui/UiCard.vue';
 import UiSelect from '../../../components/ui/UiSelect.vue';
 import { useAdminBase } from '../../../composables/useAdminBase';
+import { useAuth } from '../../../composables/useAuth';
 import { useFormDirty } from '../../../composables/useFormDirty';
+import { WorkbenchService } from '../../../services/learn';
 import {
   createEntry,
   getEntry,
@@ -20,10 +23,19 @@ import {
   type AssignmentSpecFields,
 } from '../../../services/lmsContent';
 import { emptyDocument } from '../../../services/richTextSerializer';
+import type { CodeCheckCase, CodeLanguage, WorkbenchMode } from '../../../services/types';
+import {
+  DEFAULT_CODE_STARTERS,
+  DEFAULT_HTML_CSS,
+  DEFAULT_HTML_JS,
+  GEOMETRY_TEMPLATES,
+  MERMAID_TEMPLATES,
+} from '../../../services/workbenchTemplates';
 
 const route = useRoute();
 const router = useRouter();
 const { adminBase } = useAdminBase();
+const { user } = useAuth();
 
 const isNew = computed(() => route.params.id === 'new' || !route.params.id);
 const id = ref<string | null>(isNew.value ? null : (route.params.id as string));
@@ -43,7 +55,87 @@ const form = ref<AssignmentSpecFields>({
   acceptedFileTypes: [],
   dueOffsetDays: undefined,
 });
-const { isDirty, markClean } = useFormDirty(form);
+
+interface WorkbenchFormState {
+  defaultMode: WorkbenchMode;
+  allowModeSwitch: boolean;
+  language: CodeLanguage;
+  starterCode: string;
+  starterCss: string;
+  starterJs: string;
+  checks: CodeCheckCase[];
+  starterDiagram: string;
+  starterGeometry: string;
+}
+
+const workbench = ref<WorkbenchFormState>({
+  defaultMode: 'standard',
+  allowModeSwitch: true,
+  language: 'python',
+  starterCode: DEFAULT_CODE_STARTERS.python,
+  starterCss: DEFAULT_HTML_CSS,
+  starterJs: DEFAULT_HTML_JS,
+  checks: [],
+  starterDiagram: MERMAID_TEMPLATES[0].code,
+  starterGeometry: GEOMETRY_TEMPLATES[0].code,
+});
+
+const combinedDirtyState = computed(() => ({
+  form: form.value,
+  workbench: workbench.value,
+}));
+const { isDirty, markClean } = useFormDirty(combinedDirtyState);
+
+function addCheck() {
+  workbench.value.checks.push({
+    id: `chk-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    label: '',
+    testCode: '',
+  });
+}
+
+function removeCheck(idx: number) {
+  workbench.value.checks.splice(idx, 1);
+}
+
+function onWorkbenchLanguageChange(next: string) {
+  const lang = next as CodeLanguage;
+  workbench.value.language = lang;
+  const trimmed = workbench.value.starterCode.trim();
+  const isDefaultStarter = Object.values(DEFAULT_CODE_STARTERS).some(
+    (s) => s.trim() === trimmed,
+  );
+  if (!trimmed || isDefaultStarter) {
+    workbench.value.starterCode = DEFAULT_CODE_STARTERS[lang];
+  }
+}
+
+async function persistWorkbench(slug: string) {
+  const cleanSlug = normalizeSlug(slug);
+  if (!cleanSlug) return;
+  const validChecks = workbench.value.checks
+    .filter((c) => c.label.trim() && c.testCode.trim())
+    .map((c) => ({
+      id: c.id || `chk-${Math.random().toString(36).slice(2, 8)}`,
+      label: c.label.trim(),
+      testCode: c.testCode,
+    }));
+
+  await WorkbenchService.saveConfig({
+    assignmentSlug: cleanSlug,
+    defaultMode: workbench.value.defaultMode,
+    allowModeSwitch: workbench.value.allowModeSwitch,
+    language: workbench.value.language,
+    starterCode: workbench.value.starterCode,
+    ...(workbench.value.language === 'html'
+      ? { starterCss: workbench.value.starterCss, starterJs: workbench.value.starterJs }
+      : {}),
+    checks: validChecks,
+    starterDiagram: workbench.value.starterDiagram,
+    starterGeometry: workbench.value.starterGeometry,
+    updatedBy: user.value?.uid,
+  });
+}
 
 async function load() {
   if (!id.value) return;
@@ -63,6 +155,23 @@ async function load() {
       dueOffsetDays: f.dueOffsetDays as number | undefined,
     };
     acceptedFileTypesRaw.value = (form.value.acceptedFileTypes ?? []).join(', ');
+    if (form.value.slug) {
+      const cfg = await WorkbenchService.getConfig(form.value.slug);
+      if (cfg) {
+        const lang = cfg.language ?? 'python';
+        workbench.value = {
+          defaultMode: cfg.defaultMode ?? 'standard',
+          allowModeSwitch: cfg.allowModeSwitch ?? true,
+          language: lang,
+          starterCode: cfg.starterCode ?? DEFAULT_CODE_STARTERS[lang],
+          starterCss: cfg.starterCss ?? DEFAULT_HTML_CSS,
+          starterJs: cfg.starterJs ?? DEFAULT_HTML_JS,
+          checks: cfg.checks ?? [],
+          starterDiagram: cfg.starterDiagram ?? MERMAID_TEMPLATES[0].code,
+          starterGeometry: cfg.starterGeometry ?? GEOMETRY_TEMPLATES[0].code,
+        };
+      }
+    }
     markClean();
   } catch (err) {
     error.value = (err as { message?: string }).message ?? 'Failed to load assignment.';
@@ -95,6 +204,7 @@ async function save() {
       id.value = created.id;
       router.replace({ path: `${adminBase.value}/content/assignments/${created.id}` });
     }
+    await persistWorkbench(form.value.slug);
     markClean();
   } catch (err) {
     error.value = (err as { message?: string }).message ?? 'Save failed.';
@@ -119,6 +229,7 @@ async function saveAndPublish() {
       router.replace({ path: `${adminBase.value}/content/assignments/${created.id}` });
     }
     await publishEntry(entryId!);
+    await persistWorkbench(form.value.slug);
     isPublished.value = true;
     markClean();
   } catch (err) {
@@ -256,6 +367,161 @@ onMounted(load);
               v-model="form.instructions!"
               placeholder="What should students do? What does success look like?"
             />
+          </UiCard>
+
+          <UiCard class="p-6 md:p-8 bg-surface flex flex-col gap-5">
+            <div>
+              <h2 class="font-display text-base font-semibold text-ink">In-LMS workbench</h2>
+              <p class="text-xs text-ink/60 mt-1">
+                Let students complete this assignment directly inside the LMS using the Code IDE,
+                Mermaid concept diagram pad, or JSXGraph STEM graph pad.
+              </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-4">
+              <div class="flex flex-col gap-2">
+                <label for="wb-default-mode" class="text-sm font-medium text-ink">
+                  Default workspace
+                </label>
+                <UiSelect
+                  id="wb-default-mode"
+                  v-model="workbench.defaultMode"
+                  :options="[
+                    { value: 'standard', label: 'Write & upload (standard)' },
+                    { value: 'code', label: 'Code IDE' },
+                    { value: 'diagram', label: 'Concept diagram (Mermaid)' },
+                    { value: 'geometry', label: 'STEM graph (JSXGraph)' },
+                  ]"
+                />
+              </div>
+              <div class="flex flex-col gap-2">
+                <label for="wb-language" class="text-sm font-medium text-ink">
+                  Default code language
+                </label>
+                <UiSelect
+                  id="wb-language"
+                  :model-value="workbench.language"
+                  :options="[
+                    { value: 'python', label: 'Python (Pyodide)' },
+                    { value: 'javascript', label: 'JavaScript' },
+                    { value: 'typescript', label: 'TypeScript' },
+                    { value: 'html', label: 'HTML / CSS / JS preview' },
+                  ]"
+                  @update:model-value="onWorkbenchLanguageChange"
+                />
+              </div>
+            </div>
+
+            <label class="inline-flex items-center gap-2.5 text-sm text-ink cursor-pointer w-fit">
+              <input
+                v-model="workbench.allowModeSwitch"
+                type="checkbox"
+                class="rounded border-ink/25 text-brand-violet focus:ring-brand-violet"
+              />
+              Allow students to switch between workspace tools (IDE, Diagram, Graph, Write)
+            </label>
+
+            <template v-if="workbench.defaultMode === 'code'">
+              <div class="flex flex-col gap-2">
+                <label class="text-sm font-medium text-ink">
+                  {{ workbench.language === 'html' ? 'Starter HTML (index.html)' : 'Starter code' }}
+                </label>
+                <CodeEditor
+                  v-model="workbench.starterCode"
+                  :language="workbench.language"
+                  min-height="180px"
+                  aria-label="Starter code"
+                />
+              </div>
+
+              <template v-if="workbench.language === 'html'">
+                <div class="grid md:grid-cols-2 gap-4">
+                  <div class="flex flex-col gap-2">
+                    <label class="text-sm font-medium text-ink">Starter CSS (styles.css)</label>
+                    <CodeEditor
+                      v-model="workbench.starterCss"
+                      language="css"
+                      min-height="140px"
+                      aria-label="Starter CSS"
+                    />
+                  </div>
+                  <div class="flex flex-col gap-2">
+                    <label class="text-sm font-medium text-ink">Starter JS (script.js)</label>
+                    <CodeEditor
+                      v-model="workbench.starterJs"
+                      language="javascript"
+                      min-height="140px"
+                      aria-label="Starter JS"
+                    />
+                  </div>
+                </div>
+              </template>
+
+              <div v-else class="flex flex-col gap-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <p class="text-sm font-medium text-ink">Self-check test cases</p>
+                    <p class="text-xs text-ink/55">
+                      Optional assertions students can run before submitting (e.g.
+                      <code>assert summarize([2, 4]) == 3</code> in Python or
+                      <code>if (summarize([2, 4]) !== 3) throw new Error('Expected 3')</code> in
+                      JS/TS).
+                    </p>
+                  </div>
+                  <UiButton variant="secondary" @click="addCheck">
+                    <Icon icon="lucide:plus" width="14" /> Add check
+                  </UiButton>
+                </div>
+
+                <div
+                  v-for="(chk, idx) in workbench.checks"
+                  :key="chk.id"
+                  class="rounded-xl border hairline-ink p-4 flex flex-col gap-3"
+                >
+                  <div class="flex items-center gap-2">
+                    <input
+                      v-model="chk.label"
+                      type="text"
+                      class="input flex-1"
+                      placeholder="Check description (e.g. Computes mean of positive numbers)"
+                    />
+                    <button
+                      type="button"
+                      class="text-xs text-rose-400 hover:underline px-2 py-1"
+                      @click="removeCheck(idx)"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                  <textarea
+                    v-model="chk.testCode"
+                    rows="2"
+                    class="input font-mono text-xs py-2"
+                    placeholder="Assertion code appended after student script"
+                  />
+                </div>
+              </div>
+            </template>
+
+            <div v-else-if="workbench.defaultMode === 'diagram'" class="flex flex-col gap-2">
+              <label class="text-sm font-medium text-ink">Starter Mermaid diagram</label>
+              <CodeEditor
+                v-model="workbench.starterDiagram"
+                language="plain"
+                min-height="160px"
+                aria-label="Starter Mermaid diagram"
+              />
+            </div>
+
+            <div v-else-if="workbench.defaultMode === 'geometry'" class="flex flex-col gap-2">
+              <label class="text-sm font-medium text-ink">Starter JSXGraph JSON specification</label>
+              <CodeEditor
+                v-model="workbench.starterGeometry"
+                language="json"
+                min-height="180px"
+                aria-label="Starter JSXGraph JSON"
+              />
+            </div>
           </UiCard>
 
           <p v-if="error" class="text-sm text-rose-700 dark:text-rose-300" role="alert">

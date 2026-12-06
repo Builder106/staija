@@ -475,6 +475,26 @@ export const completeLesson = onCall<CompleteLessonInput>(
 
 // --- submitAssignment -------------------------------------------------
 
+interface WorkspaceCheckResultInput {
+  id: string
+  label: string
+  passed: boolean
+  message?: string
+}
+
+interface WorkspacePayloadInput {
+  mode: 'code' | 'diagram' | 'geometry'
+  language?: 'python' | 'javascript' | 'typescript' | 'html'
+  code?: string
+  cssCode?: string
+  jsCode?: string
+  output?: string
+  stderr?: string
+  checkResults?: WorkspaceCheckResultInput[]
+  diagramCode?: string
+  geometrySpec?: string
+}
+
 interface SubmitAssignmentInput {
   enrollmentId: string
   assignmentSlug: string
@@ -483,6 +503,55 @@ interface SubmitAssignmentInput {
   fileUrl?: string
   fileName?: string
   linkUrl?: string
+  workspacePayload?: WorkspacePayloadInput
+}
+
+const ALLOWED_WORKSPACE_MODES = new Set(['code', 'diagram', 'geometry'])
+const ALLOWED_CODE_LANGUAGES = new Set(['python', 'javascript', 'typescript', 'html'])
+
+function clipStr(value: string | undefined, maxLen: number): string | undefined {
+  if (typeof value !== 'string') return undefined
+  return value.length > maxLen ? value.slice(0, maxLen) : value
+}
+
+function sanitizeWorkspacePayload(
+  raw: WorkspacePayloadInput | undefined,
+): WorkspacePayloadInput | null {
+  if (!raw || typeof raw !== 'object') return null
+  if (!ALLOWED_WORKSPACE_MODES.has(raw.mode)) {
+    throw new HttpsError('invalid-argument', 'workspacePayload.mode is invalid.')
+  }
+  const clean: WorkspacePayloadInput = { mode: raw.mode }
+  if (raw.language !== undefined) {
+    if (!ALLOWED_CODE_LANGUAGES.has(raw.language)) {
+      throw new HttpsError('invalid-argument', 'workspacePayload.language is invalid.')
+    }
+    clean.language = raw.language
+  }
+  const code = clipStr(raw.code, 100_000)
+  if (code !== undefined) clean.code = code
+  const cssCode = clipStr(raw.cssCode, 50_000)
+  if (cssCode !== undefined) clean.cssCode = cssCode
+  const jsCode = clipStr(raw.jsCode, 50_000)
+  if (jsCode !== undefined) clean.jsCode = jsCode
+  const output = clipStr(raw.output, 20_000)
+  if (output !== undefined) clean.output = output
+  const stderr = clipStr(raw.stderr, 20_000)
+  if (stderr !== undefined) clean.stderr = stderr
+  const diagramCode = clipStr(raw.diagramCode, 50_000)
+  if (diagramCode !== undefined) clean.diagramCode = diagramCode
+  const geometrySpec = clipStr(raw.geometrySpec, 50_000)
+  if (geometrySpec !== undefined) clean.geometrySpec = geometrySpec
+
+  if (Array.isArray(raw.checkResults)) {
+    clean.checkResults = raw.checkResults.slice(0, 50).map((item) => ({
+      id: clipStr(item?.id, 120) ?? '',
+      label: clipStr(item?.label, 200) ?? '',
+      passed: Boolean(item?.passed),
+      ...(item?.message ? { message: clipStr(item.message, 1_000) } : {}),
+    }))
+  }
+  return clean
 }
 
 export const submitAssignment = onCall<SubmitAssignmentInput>(
@@ -495,15 +564,24 @@ export const submitAssignment = onCall<SubmitAssignmentInput>(
     if (!request.auth) {
       throw new HttpsError('unauthenticated', 'You must be signed in.')
     }
-    const { enrollmentId, assignmentSlug, lessonSlug, textContent, fileUrl, fileName, linkUrl } =
-      request.data ?? {}
+    const {
+      enrollmentId,
+      assignmentSlug,
+      lessonSlug,
+      textContent,
+      fileUrl,
+      fileName,
+      linkUrl,
+      workspacePayload,
+    } = request.data ?? {}
     if (!enrollmentId || !assignmentSlug) {
       throw new HttpsError('invalid-argument', 'enrollmentId and assignmentSlug are required.')
     }
-    if (!textContent && !fileUrl && !linkUrl) {
+    const cleanWorkspace = sanitizeWorkspacePayload(workspacePayload)
+    if (!textContent && !fileUrl && !linkUrl && !cleanWorkspace) {
       throw new HttpsError(
         'invalid-argument',
-        'At least one of textContent / fileUrl / linkUrl is required.',
+        'At least one of textContent / fileUrl / linkUrl / workspacePayload is required.',
       )
     }
 
@@ -523,8 +601,9 @@ export const submitAssignment = onCall<SubmitAssignmentInput>(
     // Determine submissionType from the inputs that arrived. The
     // assignmentSpec.submissionType is what the UI gates on; here we
     // just record what was actually submitted.
-    let submissionType: 'text' | 'file' | 'link' = 'text'
-    if (fileUrl) submissionType = 'file'
+    let submissionType: 'text' | 'file' | 'link' | 'workspace' = 'text'
+    if (cleanWorkspace) submissionType = 'workspace'
+    else if (fileUrl) submissionType = 'file'
     else if (linkUrl) submissionType = 'link'
 
     const submissionRef = await db.collection('assignment_submissions').add({
@@ -538,6 +617,7 @@ export const submitAssignment = onCall<SubmitAssignmentInput>(
       fileUrl: fileUrl ?? null,
       fileName: fileName ?? null,
       linkUrl: linkUrl ?? null,
+      workspacePayload: cleanWorkspace,
       submittedAt: FieldValue.serverTimestamp(),
       status: 'submitted',
     })
