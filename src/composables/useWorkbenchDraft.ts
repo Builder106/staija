@@ -16,11 +16,7 @@ export interface WorkbenchDraftData {
 
 const STORAGE_PREFIX = 'staija.lms.workbench.v1:';
 
-export function draftStorageKey(
-  uid: string,
-  enrollmentId: string,
-  assignmentSlug: string,
-): string {
+export function draftStorageKey(uid: string, enrollmentId: string, assignmentSlug: string): string {
   return `${STORAGE_PREFIX}${uid}:${enrollmentId}:${assignmentSlug}`;
 }
 

@@ -95,9 +95,7 @@ onMounted(load);
               </span>
             </RouterLink>
           </li>
-          <li v-if="lessons.length === 0" class="empty-row lms-meta">
-            No lessons in this module.
-          </li>
+          <li v-if="lessons.length === 0" class="empty-row lms-meta">No lessons in this module.</li>
         </ul>
       </section>
 

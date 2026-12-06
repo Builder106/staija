@@ -102,9 +102,7 @@ function onWorkbenchLanguageChange(next: string) {
   const lang = next as CodeLanguage;
   workbench.value.language = lang;
   const trimmed = workbench.value.starterCode.trim();
-  const isDefaultStarter = Object.values(DEFAULT_CODE_STARTERS).some(
-    (s) => s.trim() === trimmed,
-  );
+  const isDefaultStarter = Object.values(DEFAULT_CODE_STARTERS).some((s) => s.trim() === trimmed);
   if (!trimmed || isDefaultStarter) {
     workbench.value.starterCode = DEFAULT_CODE_STARTERS[lang];
   }
@@ -514,7 +512,9 @@ onMounted(load);
             </div>
 
             <div v-else-if="workbench.defaultMode === 'geometry'" class="flex flex-col gap-2">
-              <label class="text-sm font-medium text-ink">Starter JSXGraph JSON specification</label>
+              <label class="text-sm font-medium text-ink"
+                >Starter JSXGraph JSON specification</label
+              >
               <CodeEditor
                 v-model="workbench.starterGeometry"
                 language="json"

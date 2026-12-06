@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import SkeletonGroup from '../../components/ui/SkeletonGroup.vue';
-import SkeletonText from '../../components/ui/SkeletonText.vue';
 import { Icon } from '@iconify/vue';
 import { httpsCallable } from 'firebase/functions';
 import { onMounted, ref } from 'vue';
@@ -10,6 +8,8 @@ import Container from '../../components/ui/Container.vue';
 import FileUpload from '../../components/ui/FileUpload.vue';
 import Heading from '../../components/ui/Heading.vue';
 import Section from '../../components/ui/Section.vue';
+import SkeletonGroup from '../../components/ui/SkeletonGroup.vue';
+import SkeletonText from '../../components/ui/SkeletonText.vue';
 import UiButton from '../../components/ui/UiButton.vue';
 import UiCard from '../../components/ui/UiCard.vue';
 import { functions, getAppCheckToken } from '../../config/firebase';
@@ -129,7 +129,11 @@ onMounted(load);
     <Section class="!py-12">
       <Container class="max-w-2xl">
         <UiCard class="p-6 md:p-10 bg-surface">
-          <SkeletonGroup v-if="loading" label="Loading reference request" class="flex flex-col gap-4">
+          <SkeletonGroup
+            v-if="loading"
+            label="Loading reference request"
+            class="flex flex-col gap-4"
+          >
             <SkeletonText size="h2" width="12rem" />
             <SkeletonText :lines="3" />
             <span class="skel h-32 w-full !rounded-xl mt-4" />

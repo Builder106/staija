@@ -5,7 +5,7 @@ import { useAuth } from '../composables/useAuth';
 import { usePermissions } from '../composables/usePermissions';
 import { donationsEnabled } from '../config/features';
 import { field } from './field';
-import { FACES, Globe, GLOBE, countryFlag, type Pose } from './globe';
+import { countryFlag, FACES, Globe, GLOBE, type Pose } from './globe';
 
 // The site's only navigation. Programs are pinned to the ground where
 // their students live; every other place orbits the globe. The links are

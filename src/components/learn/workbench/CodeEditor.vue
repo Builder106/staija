@@ -11,7 +11,8 @@ import { tags as t } from '@lezer/highlight';
 import { basicSetup } from 'codemirror';
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
 
-export type EditorLanguage = 'python' | 'javascript' | 'typescript' | 'html' | 'css' | 'json' | 'plain';
+export type EditorLanguage =
+  'python' | 'javascript' | 'typescript' | 'html' | 'css' | 'json' | 'plain';
 
 const props = withDefaults(
   defineProps<{
@@ -114,7 +115,11 @@ const deskHighlight = HighlightStyle.define([
   { tag: [t.number, t.bool, t.null, t.atom], color: '#7be5ef' },
   { tag: [t.function(t.variableName), t.function(t.propertyName)], color: '#5edbe7' },
   { tag: [t.definition(t.variableName), t.className, t.typeName], color: '#e9d5ff' },
-  { tag: [t.comment, t.lineComment, t.blockComment], color: 'rgba(203, 191, 242, 0.5)', fontStyle: 'italic' },
+  {
+    tag: [t.comment, t.lineComment, t.blockComment],
+    color: 'rgba(203, 191, 242, 0.5)',
+    fontStyle: 'italic',
+  },
   { tag: [t.tagName], color: '#c4a8ff' },
   { tag: [t.attributeName], color: '#7be5ef' },
   { tag: [t.propertyName], color: '#dfd6ff' },

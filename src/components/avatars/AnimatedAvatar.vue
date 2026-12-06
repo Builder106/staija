@@ -150,5 +150,4 @@ const sizeStyle = computed(() => ({
   object-fit: cover;
   pointer-events: none;
 }
-
 </style>

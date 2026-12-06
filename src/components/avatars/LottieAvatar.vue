@@ -149,5 +149,4 @@ watch(
 .lottie-avatar__stage--loaded {
   opacity: 1;
 }
-
 </style>

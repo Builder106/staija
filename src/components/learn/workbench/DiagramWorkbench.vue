@@ -157,7 +157,9 @@ function forceRender() {
   padding: 0.35rem 0.65rem;
   font-size: 0.75rem;
   cursor: pointer;
-  transition: border-color 150ms ease, color 150ms ease;
+  transition:
+    border-color 150ms ease,
+    color 150ms ease;
 }
 
 .diag-chip:hover,

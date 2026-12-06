@@ -2,7 +2,6 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import { useProgram } from '../composables/useProgram';
-import { countryFlag } from '../field/globe';
 import {
   COUNTRIES_BY_NAME,
   WORLD_RD,
@@ -11,6 +10,7 @@ import {
   field,
   formatPeople,
 } from '../field/field';
+import { countryFlag } from '../field/globe';
 import { trackApplyClick } from '../services/analytics';
 
 // Find your dot: the visitor picks a country and an age. One of that

@@ -237,11 +237,13 @@ export async function runJavaScript(
       });
     }, timeoutMs);
 
-    worker.onmessage = (event: MessageEvent<{
-      stdout: string;
-      stderr: string;
-      checkResults: CheckExecutionResult[];
-    }>) => {
+    worker.onmessage = (
+      event: MessageEvent<{
+        stdout: string;
+        stderr: string;
+        checkResults: CheckExecutionResult[];
+      }>,
+    ) => {
       if (settled) return;
       settled = true;
       window.clearTimeout(timer);
@@ -403,14 +405,16 @@ export async function runPython(
       });
     }, timeoutMs);
 
-    const handleMessage = (event: MessageEvent<{
-      type: 'status' | 'result';
-      phase?: RunnerPhase;
-      runId?: number;
-      stdout?: string;
-      stderr?: string;
-      checkResults?: CheckExecutionResult[];
-    }>) => {
+    const handleMessage = (
+      event: MessageEvent<{
+        type: 'status' | 'result';
+        phase?: RunnerPhase;
+        runId?: number;
+        stdout?: string;
+        stderr?: string;
+        checkResults?: CheckExecutionResult[];
+      }>,
+    ) => {
       const data = event.data;
       if (data.type === 'status' && data.phase) {
         options.onStatus?.(data.phase);

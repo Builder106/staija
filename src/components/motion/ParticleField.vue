@@ -60,5 +60,4 @@ const particles = [
     opacity: 0.55;
   }
 }
-
 </style>

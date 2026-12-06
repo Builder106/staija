@@ -636,7 +636,12 @@ onMounted(loadApplications);
           <UiCard class="bg-surface overflow-hidden p-0">
             <div class="hidden md:flex items-center gap-6 px-4 py-4 bg-ink/[0.025]">
               <span class="skel w-4 h-4" />
-              <span v-for="w in ['6rem', '4rem', '3.5rem', '5rem', '4.5rem']" :key="w" class="skel h-2 flex-1" :style="{ maxWidth: w }" />
+              <span
+                v-for="w in ['6rem', '4rem', '3.5rem', '5rem', '4.5rem']"
+                :key="w"
+                class="skel h-2 flex-1"
+                :style="{ maxWidth: w }"
+              />
             </div>
             <div
               v-for="i in 6"
@@ -645,7 +650,10 @@ onMounted(loadApplications);
             >
               <span class="skel w-4 h-4 hidden md:block" />
               <span class="skel !rounded-full w-9 h-9 shrink-0" />
-              <SkeletonText class="flex-[2]" :width="['70%', '55%', '80%', '62%', '74%', '50%'][i - 1]" />
+              <SkeletonText
+                class="flex-[2]"
+                :width="['70%', '55%', '80%', '62%', '74%', '50%'][i - 1]"
+              />
               <SkeletonText class="flex-1 hidden md:flex" width="60%" />
               <span class="skel !rounded-full h-6 w-20 shrink-0" />
               <SkeletonText class="flex-1 hidden md:flex" width="50%" />

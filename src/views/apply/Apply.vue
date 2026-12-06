@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import SkeletonGroup from '../../components/ui/SkeletonGroup.vue';
-import SkeletonText from '../../components/ui/SkeletonText.vue';
 import { Icon } from '@iconify/vue';
 import { httpsCallable } from 'firebase/functions';
 import { Motion } from 'motion-v';
@@ -12,6 +10,8 @@ import Container from '../../components/ui/Container.vue';
 import FileUpload from '../../components/ui/FileUpload.vue';
 import Heading from '../../components/ui/Heading.vue';
 import Section from '../../components/ui/Section.vue';
+import SkeletonGroup from '../../components/ui/SkeletonGroup.vue';
+import SkeletonText from '../../components/ui/SkeletonText.vue';
 import UiButton from '../../components/ui/UiButton.vue';
 import UiCard from '../../components/ui/UiCard.vue';
 import UiConfirmDialog from '../../components/ui/UiConfirmDialog.vue';

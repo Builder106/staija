@@ -290,5 +290,4 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown));
   transform: scale(0.96) translateY(8px);
   opacity: 0;
 }
-
 </style>

@@ -62,13 +62,13 @@ onMounted(async () => {
 
     <SkeletonGroup v-if="loading" label="Loading mentors" class="grid sm:grid-cols-2 gap-4">
       <UiCard v-for="i in 4" :key="i" class="p-5 flex items-start gap-4">
-            <span class="skel !rounded-full w-14 h-14 shrink-0" />
-            <div class="flex-1 flex flex-col gap-3 pt-1">
-              <SkeletonText size="h3" width="55%" />
-              <SkeletonText :lines="2" />
-              <SkeletonText size="meta" width="40%" />
-            </div>
-          </UiCard>
+        <span class="skel !rounded-full w-14 h-14 shrink-0" />
+        <div class="flex-1 flex flex-col gap-3 pt-1">
+          <SkeletonText size="h3" width="55%" />
+          <SkeletonText :lines="2" />
+          <SkeletonText size="meta" width="40%" />
+        </div>
+      </UiCard>
     </SkeletonGroup>
 
     <UiCard

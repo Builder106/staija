@@ -552,118 +552,115 @@ async function handleDelete() {
           How you appear to mentors, peers, and the rest of the STAIJA community.
         </Body>
 
-          <div class="flex flex-col gap-6">
-            <div class="flex items-center gap-5">
-              <!-- Use the same portrait in the picker and the profile preview. -->
-              <AnimatedAvatar
-                v-if="resolvedAvatarSrc && !showingUploadedPhoto"
-                :src="resolvedAvatarSrc"
-                :alt="`${displayName ?? 'Your'} avatar`"
-                state="idle"
-                :size="80"
-                class="flex-shrink-0"
-              />
-              <div
-                v-else
-                class="w-20 h-20 rounded-full bg-brand-violet/10 text-brand-violet flex items-center justify-center text-xl font-semibold flex-shrink-0 overflow-hidden"
-              >
-                <img
-                  v-if="showingUploadedPhoto"
-                  :src="form.photoURL"
-                  alt=""
-                  class="w-full h-full object-cover"
-                />
-                <span v-else>{{ getInitials(displayName) }}</span>
-              </div>
-              <div class="flex flex-col gap-2">
-                <div class="flex flex-wrap items-center gap-2">
-                  <label
-                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border hairline-ink text-xs font-medium cursor-pointer hover:bg-ink/5 transition-colors w-fit"
-                    :class="uploading ? 'opacity-50 pointer-events-none' : ''"
-                  >
-                    <Icon
-                      :icon="uploading ? 'lucide:loader-2' : 'lucide:upload'"
-                      width="14"
-                      :class="uploading ? 'animate-spin' : ''"
-                    />
-                    {{ uploading ? 'Uploading…' : 'Upload photo' }}
-                    <input
-                      type="file"
-                      accept="image/*"
-                      class="hidden"
-                      :disabled="uploading"
-                      @change="handleAvatar"
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border hairline-ink text-xs font-medium hover:bg-ink/5 transition-colors w-fit"
-                    @click="openPicker"
-                  >
-                    <Icon icon="lucide:images" width="14" />
-                    Choose from gallery
-                  </button>
-                </div>
-                <p class="text-xs text-ink/50">
-                  PNG or JPG, max 2 MB. Or pick a portrait from the gallery.
-                </p>
-              </div>
-            </div>
-
-            <AvatarPicker
-              :open="pickerOpen"
-              :current="form.avatarSlot"
-              :seed="avatarSeed"
-              @close="pickerOpen = false"
-              @apply="applyPickedSlot"
+        <div class="flex flex-col gap-6">
+          <div class="flex items-center gap-5">
+            <!-- Use the same portrait in the picker and the profile preview. -->
+            <AnimatedAvatar
+              v-if="resolvedAvatarSrc && !showingUploadedPhoto"
+              :src="resolvedAvatarSrc"
+              :alt="`${displayName ?? 'Your'} avatar`"
+              state="idle"
+              :size="80"
+              class="flex-shrink-0"
             />
-
-            <div class="flex flex-col gap-2">
-              <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide"
-                >Display name</label
-              >
-              <input
-                v-model="form.displayName"
-                type="text"
-                placeholder="Your name"
-                maxlength="80"
-                class="w-full px-4 py-2.5 rounded-md border hairline-ink bg-surface text-sm focus:outline-none focus:ring-2 focus:ring-brand-violet"
+            <div
+              v-else
+              class="w-20 h-20 rounded-full bg-brand-violet/10 text-brand-violet flex items-center justify-center text-xl font-semibold flex-shrink-0 overflow-hidden"
+            >
+              <img
+                v-if="showingUploadedPhoto"
+                :src="form.photoURL"
+                alt=""
+                class="w-full h-full object-cover"
               />
+              <span v-else>{{ getInitials(displayName) }}</span>
             </div>
-
             <div class="flex flex-col gap-2">
-              <div class="flex items-end justify-between">
-                <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide">Bio</label>
-                <span
-                  class="text-xs"
-                  :class="bioOver ? 'text-red-600 font-semibold' : 'text-ink/40'"
+              <div class="flex flex-wrap items-center gap-2">
+                <label
+                  class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border hairline-ink text-xs font-medium cursor-pointer hover:bg-ink/5 transition-colors w-fit"
+                  :class="uploading ? 'opacity-50 pointer-events-none' : ''"
                 >
-                  {{ form.bio.length }} / {{ BIO_MAX }}
-                </span>
+                  <Icon
+                    :icon="uploading ? 'lucide:loader-2' : 'lucide:upload'"
+                    width="14"
+                    :class="uploading ? 'animate-spin' : ''"
+                  />
+                  {{ uploading ? 'Uploading…' : 'Upload photo' }}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    class="hidden"
+                    :disabled="uploading"
+                    @change="handleAvatar"
+                  />
+                </label>
+                <button
+                  type="button"
+                  class="inline-flex items-center gap-2 px-3 py-1.5 rounded-md border hairline-ink text-xs font-medium hover:bg-ink/5 transition-colors w-fit"
+                  @click="openPicker"
+                >
+                  <Icon icon="lucide:images" width="14" />
+                  Choose from gallery
+                </button>
               </div>
-              <textarea
-                v-model="form.bio"
-                rows="4"
-                placeholder="A short intro — what you're studying, what you're curious about."
-                class="w-full px-4 py-3 rounded-md border hairline-ink bg-surface text-sm focus:outline-none focus:ring-2 focus:ring-brand-violet resize-none"
-              ></textarea>
-            </div>
-
-            <p v-if="saveError" class="text-sm text-red-700">{{ saveError }}</p>
-            <p v-else-if="saveSuccess" class="text-sm text-emerald-700">
-              <Icon icon="lucide:check" width="14" class="inline -mt-0.5" /> Saved.
-            </p>
-
-            <div class="flex flex-wrap gap-3 pt-2">
-              <UiButton variant="primary" :disabled="!canSave" @click="handleSave">
-                <Icon v-if="saving" icon="lucide:loader-2" width="14" class="animate-spin" />
-                {{ saving ? 'Saving…' : 'Save changes' }}
-              </UiButton>
-              <UiButton variant="secondary" :disabled="!dirty || saving" @click="handleReset"
-                >Reset</UiButton
-              >
+              <p class="text-xs text-ink/50">
+                PNG or JPG, max 2 MB. Or pick a portrait from the gallery.
+              </p>
             </div>
           </div>
+
+          <AvatarPicker
+            :open="pickerOpen"
+            :current="form.avatarSlot"
+            :seed="avatarSeed"
+            @close="pickerOpen = false"
+            @apply="applyPickedSlot"
+          />
+
+          <div class="flex flex-col gap-2">
+            <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide"
+              >Display name</label
+            >
+            <input
+              v-model="form.displayName"
+              type="text"
+              placeholder="Your name"
+              maxlength="80"
+              class="w-full px-4 py-2.5 rounded-md border hairline-ink bg-surface text-sm focus:outline-none focus:ring-2 focus:ring-brand-violet"
+            />
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <div class="flex items-end justify-between">
+              <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide">Bio</label>
+              <span class="text-xs" :class="bioOver ? 'text-red-600 font-semibold' : 'text-ink/40'">
+                {{ form.bio.length }} / {{ BIO_MAX }}
+              </span>
+            </div>
+            <textarea
+              v-model="form.bio"
+              rows="4"
+              placeholder="A short intro — what you're studying, what you're curious about."
+              class="w-full px-4 py-3 rounded-md border hairline-ink bg-surface text-sm focus:outline-none focus:ring-2 focus:ring-brand-violet resize-none"
+            ></textarea>
+          </div>
+
+          <p v-if="saveError" class="text-sm text-red-700">{{ saveError }}</p>
+          <p v-else-if="saveSuccess" class="text-sm text-emerald-700">
+            <Icon icon="lucide:check" width="14" class="inline -mt-0.5" /> Saved.
+          </p>
+
+          <div class="flex flex-wrap gap-3 pt-2">
+            <UiButton variant="primary" :disabled="!canSave" @click="handleSave">
+              <Icon v-if="saving" icon="lucide:loader-2" width="14" class="animate-spin" />
+              {{ saving ? 'Saving…' : 'Save changes' }}
+            </UiButton>
+            <UiButton variant="secondary" :disabled="!dirty || saving" @click="handleReset"
+              >Reset</UiButton
+            >
+          </div>
+        </div>
       </section>
 
       <!-- Mentor profile (mentors only). -->
@@ -672,113 +669,111 @@ async function handleDelete() {
         <Body class="text-ink/70 text-sm mb-6">
           Visible to your assigned students and cohort coordinators on your mentor profile page.
         </Body>
-          <div class="flex flex-col gap-5">
-            <div class="flex flex-col gap-2">
-              <label
-                for="mentorBio"
-                class="text-xs font-semibold text-ink/70 uppercase tracking-wide"
+        <div class="flex flex-col gap-5">
+          <div class="flex flex-col gap-2">
+            <label
+              for="mentorBio"
+              class="text-xs font-semibold text-ink/70 uppercase tracking-wide"
+            >
+              Area of expertise
+            </label>
+            <textarea
+              id="mentorBio"
+              v-model="mentorForm.mentorBio"
+              rows="4"
+              :maxlength="MENTOR_BIO_MAX + 200"
+              placeholder="e.g. ML engineer at Spotify, focus on recommender systems and time-series. PhD in stats."
+              class="border hairline-ink rounded-xl px-4 py-3 text-sm bg-paper focus:outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet transition-all resize-y"
+            />
+            <div class="flex justify-between text-xs">
+              <span class="text-ink/50"
+                >Helps students know if you're the right fit for their interests.</span
               >
-                Area of expertise
-              </label>
-              <textarea
-                id="mentorBio"
-                v-model="mentorForm.mentorBio"
-                rows="4"
-                :maxlength="MENTOR_BIO_MAX + 200"
-                placeholder="e.g. ML engineer at Spotify, focus on recommender systems and time-series. PhD in stats."
-                class="border hairline-ink rounded-xl px-4 py-3 text-sm bg-paper focus:outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet transition-all resize-y"
-              />
-              <div class="flex justify-between text-xs">
-                <span class="text-ink/50"
-                  >Helps students know if you're the right fit for their interests.</span
-                >
-                <span :class="mentorBioOver ? 'text-red-600 font-semibold' : 'text-ink/40'">
-                  {{ mentorForm.mentorBio.length }} / {{ MENTOR_BIO_MAX }}
-                </span>
-              </div>
+              <span :class="mentorBioOver ? 'text-red-600 font-semibold' : 'text-ink/40'">
+                {{ mentorForm.mentorBio.length }} / {{ MENTOR_BIO_MAX }}
+              </span>
             </div>
+          </div>
 
-            <div class="flex flex-col gap-2">
-              <label
-                for="mentorAvailability"
-                class="text-xs font-semibold text-ink/70 uppercase tracking-wide"
-              >
-                Availability
-              </label>
-              <textarea
-                id="mentorAvailability"
-                v-model="mentorForm.mentorAvailability"
-                rows="2"
-                :maxlength="MENTOR_AVAILABILITY_MAX + 200"
-                placeholder="e.g. Weeknights after 7pm WAT, 2-3 hours/week. Async messaging works too."
-                class="border hairline-ink rounded-xl px-4 py-3 text-sm bg-paper focus:outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet transition-all resize-y"
-              />
-              <div class="flex justify-between text-xs">
-                <span class="text-ink/50">When + how often you can show up for sessions.</span>
-                <span
-                  :class="mentorAvailabilityOver ? 'text-red-600 font-semibold' : 'text-ink/40'"
-                >
-                  {{ mentorForm.mentorAvailability.length }} / {{ MENTOR_AVAILABILITY_MAX }}
-                </span>
-              </div>
+          <div class="flex flex-col gap-2">
+            <label
+              for="mentorAvailability"
+              class="text-xs font-semibold text-ink/70 uppercase tracking-wide"
+            >
+              Availability
+            </label>
+            <textarea
+              id="mentorAvailability"
+              v-model="mentorForm.mentorAvailability"
+              rows="2"
+              :maxlength="MENTOR_AVAILABILITY_MAX + 200"
+              placeholder="e.g. Weeknights after 7pm WAT, 2-3 hours/week. Async messaging works too."
+              class="border hairline-ink rounded-xl px-4 py-3 text-sm bg-paper focus:outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet transition-all resize-y"
+            />
+            <div class="flex justify-between text-xs">
+              <span class="text-ink/50">When + how often you can show up for sessions.</span>
+              <span :class="mentorAvailabilityOver ? 'text-red-600 font-semibold' : 'text-ink/40'">
+                {{ mentorForm.mentorAvailability.length }} / {{ MENTOR_AVAILABILITY_MAX }}
+              </span>
             </div>
+          </div>
 
-            <!-- Public showcase opt-in. Off by default. When on, this
+          <!-- Public showcase opt-in. Off by default. When on, this
                  mentor's name, photo, bio, and availability surface to
                  anonymous visitors on /stay-connected via the
                  getPublicMentors callable. Email + emailPreferences
                  are never returned by that endpoint regardless of
                  this toggle. -->
-            <label
-              class="flex items-start justify-between gap-4 cursor-pointer pt-4 border-t hairline-ink"
-            >
-              <div class="flex-1">
-                <div class="text-sm font-medium text-ink mb-1">
-                  Show me on the public mentor showcase
-                </div>
-                <div class="text-xs text-ink/60">
-                  When on, your name, photo, bio, and availability appear on
-                  <RouterLink to="/stay-connected" class="text-brand-violet hover:underline"
-                    >/stay-connected</RouterLink
-                  >
-                  — the page we point prospective applicants and curious visitors at. Your email and
-                  notification preferences stay private either way.
-                </div>
+          <label
+            class="flex items-start justify-between gap-4 cursor-pointer pt-4 border-t hairline-ink"
+          >
+            <div class="flex-1">
+              <div class="text-sm font-medium text-ink mb-1">
+                Show me on the public mentor showcase
               </div>
-              <button
-                type="button"
-                class="relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors mt-0.5"
-                :class="mentorForm.mentorPublicProfile ? 'bg-brand-violet' : 'bg-ink/20'"
-                role="switch"
-                :aria-checked="mentorForm.mentorPublicProfile"
-                @click.prevent="mentorForm.mentorPublicProfile = !mentorForm.mentorPublicProfile"
-              >
-                <span
-                  class="inline-block h-5 w-5 rounded-full bg-surface shadow translate-y-0.5 transition-transform"
-                  :class="mentorForm.mentorPublicProfile ? 'translate-x-5' : 'translate-x-0.5'"
-                />
-              </button>
-            </label>
-
-            <p v-if="mentorSaveError" class="text-sm text-red-600">{{ mentorSaveError }}</p>
-            <p v-else-if="mentorSaveSuccess" class="text-sm text-emerald-700">
-              <Icon icon="lucide:check" width="14" class="inline -mt-0.5" /> Saved.
-            </p>
-
-            <div class="flex flex-wrap gap-3 pt-2">
-              <UiButton variant="primary" :disabled="!canSaveMentor" @click="handleSaveMentor">
-                <Icon v-if="mentorSaving" icon="lucide:loader-2" width="14" class="animate-spin" />
-                {{ mentorSaving ? 'Saving…' : 'Save changes' }}
-              </UiButton>
-              <UiButton
-                variant="secondary"
-                :disabled="!mentorDirty || mentorSaving"
-                @click="handleResetMentor"
-              >
-                Reset
-              </UiButton>
+              <div class="text-xs text-ink/60">
+                When on, your name, photo, bio, and availability appear on
+                <RouterLink to="/stay-connected" class="text-brand-violet hover:underline"
+                  >/stay-connected</RouterLink
+                >
+                — the page we point prospective applicants and curious visitors at. Your email and
+                notification preferences stay private either way.
+              </div>
             </div>
+            <button
+              type="button"
+              class="relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors mt-0.5"
+              :class="mentorForm.mentorPublicProfile ? 'bg-brand-violet' : 'bg-ink/20'"
+              role="switch"
+              :aria-checked="mentorForm.mentorPublicProfile"
+              @click.prevent="mentorForm.mentorPublicProfile = !mentorForm.mentorPublicProfile"
+            >
+              <span
+                class="inline-block h-5 w-5 rounded-full bg-surface shadow translate-y-0.5 transition-transform"
+                :class="mentorForm.mentorPublicProfile ? 'translate-x-5' : 'translate-x-0.5'"
+              />
+            </button>
+          </label>
+
+          <p v-if="mentorSaveError" class="text-sm text-red-600">{{ mentorSaveError }}</p>
+          <p v-else-if="mentorSaveSuccess" class="text-sm text-emerald-700">
+            <Icon icon="lucide:check" width="14" class="inline -mt-0.5" /> Saved.
+          </p>
+
+          <div class="flex flex-wrap gap-3 pt-2">
+            <UiButton variant="primary" :disabled="!canSaveMentor" @click="handleSaveMentor">
+              <Icon v-if="mentorSaving" icon="lucide:loader-2" width="14" class="animate-spin" />
+              {{ mentorSaving ? 'Saving…' : 'Save changes' }}
+            </UiButton>
+            <UiButton
+              variant="secondary"
+              :disabled="!mentorDirty || mentorSaving"
+              @click="handleResetMentor"
+            >
+              Reset
+            </UiButton>
           </div>
+        </div>
       </section>
 
       <!-- Account info (read-only) -->
@@ -787,28 +782,28 @@ async function handleDelete() {
         <Body class="text-ink/70 text-sm mb-6">
           Read-only. Email and role are managed by an admin.
         </Body>
-          <dl class="flex flex-col gap-3 text-sm">
-            <div class="flex justify-between gap-4">
-              <dt class="text-ink/60">Email</dt>
-              <dd class="text-ink flex items-center gap-1.5">
-                {{ user?.email || '—' }}
-                <Icon
-                  v-if="user?.emailVerified"
-                  icon="lucide:badge-check"
-                  width="14"
-                  class="text-emerald-600"
-                />
-              </dd>
-            </div>
-            <div class="flex justify-between gap-4">
-              <dt class="text-ink/60">Role</dt>
-              <dd class="text-ink capitalize">{{ userProfile?.role || '—' }}</dd>
-            </div>
-            <div class="flex justify-between gap-4">
-              <dt class="text-ink/60">Joined</dt>
-              <dd class="text-ink">{{ formatDate(userProfile?.createdAt) }}</dd>
-            </div>
-          </dl>
+        <dl class="flex flex-col gap-3 text-sm">
+          <div class="flex justify-between gap-4">
+            <dt class="text-ink/60">Email</dt>
+            <dd class="text-ink flex items-center gap-1.5">
+              {{ user?.email || '—' }}
+              <Icon
+                v-if="user?.emailVerified"
+                icon="lucide:badge-check"
+                width="14"
+                class="text-emerald-600"
+              />
+            </dd>
+          </div>
+          <div class="flex justify-between gap-4">
+            <dt class="text-ink/60">Role</dt>
+            <dd class="text-ink capitalize">{{ userProfile?.role || '—' }}</dd>
+          </div>
+          <div class="flex justify-between gap-4">
+            <dt class="text-ink/60">Joined</dt>
+            <dd class="text-ink">{{ formatDate(userProfile?.createdAt) }}</dd>
+          </div>
+        </dl>
       </section>
 
       <!-- Notifications -->
@@ -819,40 +814,40 @@ async function handleDelete() {
           always sent because they are tied to your account.
         </Body>
 
-          <div class="flex flex-col divide-y divide-ink/10">
-            <label
-              v-for="entry in notifKeys"
-              :key="entry.key"
-              class="flex items-start gap-4 py-4 cursor-pointer first:pt-0 last:pb-0"
+        <div class="flex flex-col divide-y divide-ink/10">
+          <label
+            v-for="entry in notifKeys"
+            :key="entry.key"
+            class="flex items-start gap-4 py-4 cursor-pointer first:pt-0 last:pb-0"
+          >
+            <button
+              type="button"
+              class="relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors mt-0.5"
+              :class="isEnabled(notifPrefs, entry.key) ? 'bg-brand-violet' : 'bg-ink/20'"
+              role="switch"
+              :aria-checked="isEnabled(notifPrefs, entry.key)"
+              @click.prevent="toggleNotif(entry.key)"
             >
-              <button
-                type="button"
-                class="relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors mt-0.5"
-                :class="isEnabled(notifPrefs, entry.key) ? 'bg-brand-violet' : 'bg-ink/20'"
-                role="switch"
-                :aria-checked="isEnabled(notifPrefs, entry.key)"
-                @click.prevent="toggleNotif(entry.key)"
-              >
-                <span
-                  class="inline-block h-5 w-5 rounded-full bg-surface shadow translate-y-0.5 transition-transform"
-                  :class="isEnabled(notifPrefs, entry.key) ? 'translate-x-5' : 'translate-x-0.5'"
-                />
-              </button>
-              <div class="flex-1 min-w-0">
-                <div class="text-sm font-medium text-ink">{{ entry.label }}</div>
-                <div class="text-xs text-ink/60 mt-0.5">{{ entry.description }}</div>
-              </div>
-            </label>
-          </div>
+              <span
+                class="inline-block h-5 w-5 rounded-full bg-surface shadow translate-y-0.5 transition-transform"
+                :class="isEnabled(notifPrefs, entry.key) ? 'translate-x-5' : 'translate-x-0.5'"
+              />
+            </button>
+            <div class="flex-1 min-w-0">
+              <div class="text-sm font-medium text-ink">{{ entry.label }}</div>
+              <div class="text-xs text-ink/60 mt-0.5">{{ entry.description }}</div>
+            </div>
+          </label>
+        </div>
 
-          <p v-if="notifMessage" class="text-sm text-emerald-700 mt-4">{{ notifMessage }}</p>
+        <p v-if="notifMessage" class="text-sm text-emerald-700 mt-4">{{ notifMessage }}</p>
 
-          <div class="pt-6">
-            <UiButton variant="primary" :disabled="!notifDirty || notifSaving" @click="saveNotifs">
-              <Icon v-if="notifSaving" icon="lucide:loader-2" width="14" class="animate-spin" />
-              {{ notifSaving ? 'Saving…' : 'Save preferences' }}
-            </UiButton>
-          </div>
+        <div class="pt-6">
+          <UiButton variant="primary" :disabled="!notifDirty || notifSaving" @click="saveNotifs">
+            <Icon v-if="notifSaving" icon="lucide:loader-2" width="14" class="animate-spin" />
+            {{ notifSaving ? 'Saving…' : 'Save preferences' }}
+          </UiButton>
+        </div>
       </section>
 
       <!-- Security -->
@@ -860,138 +855,138 @@ async function handleDelete() {
         <h2 class="lms-title mb-2">Sign-in &amp; sessions</h2>
         <Body class="text-ink/70 text-sm mb-6">Keep your account secure.</Body>
 
-          <div class="flex flex-col gap-6">
-            <!-- Email verification -->
-            <div class="flex items-start justify-between gap-4 pb-6 border-b hairline-ink">
+        <div class="flex flex-col gap-6">
+          <!-- Email verification -->
+          <div class="flex items-start justify-between gap-4 pb-6 border-b hairline-ink">
+            <div class="flex-1">
+              <div class="text-sm font-medium text-ink mb-1">Email verification</div>
+              <div class="text-xs text-ink/60">
+                <template v-if="user?.emailVerified">
+                  <Icon
+                    icon="lucide:badge-check"
+                    width="12"
+                    class="inline -mt-0.5 text-emerald-600"
+                  />
+                  Your email is verified.
+                </template>
+                <template v-else>Your email isn't verified yet.</template>
+              </div>
+              <p v-if="verificationMessage" class="text-xs text-emerald-700 mt-2">
+                {{ verificationMessage }}
+              </p>
+            </div>
+            <UiButton
+              v-if="!user?.emailVerified"
+              variant="secondary"
+              :disabled="sendingVerification"
+              @click="resendVerification"
+            >
+              <Icon
+                v-if="sendingVerification"
+                icon="lucide:loader-2"
+                width="14"
+                class="animate-spin"
+              />
+              {{ sendingVerification ? 'Sending…' : 'Send verification' }}
+            </UiButton>
+          </div>
+
+          <!-- Password change -->
+          <div v-if="hasPasswordProvider" class="pb-6 border-b hairline-ink">
+            <div class="flex items-start justify-between gap-4">
               <div class="flex-1">
-                <div class="text-sm font-medium text-ink mb-1">Email verification</div>
-                <div class="text-xs text-ink/60">
-                  <template v-if="user?.emailVerified">
-                    <Icon
-                      icon="lucide:badge-check"
-                      width="12"
-                      class="inline -mt-0.5 text-emerald-600"
-                    />
-                    Your email is verified.
-                  </template>
-                  <template v-else>Your email isn't verified yet.</template>
-                </div>
-                <p v-if="verificationMessage" class="text-xs text-emerald-700 mt-2">
-                  {{ verificationMessage }}
-                </p>
+                <div class="text-sm font-medium text-ink mb-1">Password</div>
+                <div class="text-xs text-ink/60">Change your sign-in password.</div>
               </div>
               <UiButton
-                v-if="!user?.emailVerified"
+                v-if="!showPwForm"
                 variant="secondary"
-                :disabled="sendingVerification"
-                @click="resendVerification"
+                @click="
+                  showPwForm = true;
+                  pwError = null;
+                "
               >
-                <Icon
-                  v-if="sendingVerification"
-                  icon="lucide:loader-2"
-                  width="14"
-                  class="animate-spin"
-                />
-                {{ sendingVerification ? 'Sending…' : 'Send verification' }}
+                Change password
               </UiButton>
             </div>
 
-            <!-- Password change -->
-            <div v-if="hasPasswordProvider" class="pb-6 border-b hairline-ink">
-              <div class="flex items-start justify-between gap-4">
-                <div class="flex-1">
-                  <div class="text-sm font-medium text-ink mb-1">Password</div>
-                  <div class="text-xs text-ink/60">Change your sign-in password.</div>
-                </div>
+            <div v-if="showPwForm" class="flex flex-col gap-3 mt-5">
+              <input
+                v-model="pwCurrent"
+                type="password"
+                placeholder="Current password"
+                autocomplete="current-password"
+                class="w-full px-3 py-2 rounded-md border hairline-ink bg-surface text-sm focus:outline-none focus:ring-2 focus:ring-brand-violet"
+              />
+              <input
+                v-model="pwNew"
+                type="password"
+                placeholder="New password (8+ characters)"
+                autocomplete="new-password"
+                class="w-full px-3 py-2 rounded-md border hairline-ink bg-surface text-sm focus:outline-none focus:ring-2 focus:ring-brand-violet"
+              />
+              <input
+                v-model="pwNewConfirm"
+                type="password"
+                placeholder="Confirm new password"
+                autocomplete="new-password"
+                class="w-full px-3 py-2 rounded-md border hairline-ink bg-surface text-sm focus:outline-none focus:ring-2 focus:ring-brand-violet"
+              />
+              <p v-if="pwError" class="text-sm text-red-700">{{ pwError }}</p>
+              <div class="flex gap-2 pt-1">
                 <UiButton
-                  v-if="!showPwForm"
+                  variant="primary"
+                  :disabled="!pwValid || pwSaving"
+                  @click="changePassword"
+                >
+                  <Icon v-if="pwSaving" icon="lucide:loader-2" width="14" class="animate-spin" />
+                  {{ pwSaving ? 'Saving…' : 'Update password' }}
+                </UiButton>
+                <UiButton
                   variant="secondary"
+                  :disabled="pwSaving"
                   @click="
-                    showPwForm = true;
+                    showPwForm = false;
+                    pwCurrent = '';
+                    pwNew = '';
+                    pwNewConfirm = '';
                     pwError = null;
                   "
                 >
-                  Change password
+                  Cancel
                 </UiButton>
               </div>
-
-              <div v-if="showPwForm" class="flex flex-col gap-3 mt-5">
-                <input
-                  v-model="pwCurrent"
-                  type="password"
-                  placeholder="Current password"
-                  autocomplete="current-password"
-                  class="w-full px-3 py-2 rounded-md border hairline-ink bg-surface text-sm focus:outline-none focus:ring-2 focus:ring-brand-violet"
-                />
-                <input
-                  v-model="pwNew"
-                  type="password"
-                  placeholder="New password (8+ characters)"
-                  autocomplete="new-password"
-                  class="w-full px-3 py-2 rounded-md border hairline-ink bg-surface text-sm focus:outline-none focus:ring-2 focus:ring-brand-violet"
-                />
-                <input
-                  v-model="pwNewConfirm"
-                  type="password"
-                  placeholder="Confirm new password"
-                  autocomplete="new-password"
-                  class="w-full px-3 py-2 rounded-md border hairline-ink bg-surface text-sm focus:outline-none focus:ring-2 focus:ring-brand-violet"
-                />
-                <p v-if="pwError" class="text-sm text-red-700">{{ pwError }}</p>
-                <div class="flex gap-2 pt-1">
-                  <UiButton
-                    variant="primary"
-                    :disabled="!pwValid || pwSaving"
-                    @click="changePassword"
-                  >
-                    <Icon v-if="pwSaving" icon="lucide:loader-2" width="14" class="animate-spin" />
-                    {{ pwSaving ? 'Saving…' : 'Update password' }}
-                  </UiButton>
-                  <UiButton
-                    variant="secondary"
-                    :disabled="pwSaving"
-                    @click="
-                      showPwForm = false;
-                      pwCurrent = '';
-                      pwNew = '';
-                      pwNewConfirm = '';
-                      pwError = null;
-                    "
-                  >
-                    Cancel
-                  </UiButton>
-                </div>
-              </div>
-              <p v-if="pwSuccess" class="text-sm text-emerald-700 mt-3">
-                <Icon icon="lucide:check" width="14" class="inline -mt-0.5" /> Password updated.
-              </p>
             </div>
-
-            <!-- Sign out everywhere -->
-            <div class="flex items-start justify-between gap-4">
-              <div class="flex-1">
-                <div class="text-sm font-medium text-ink mb-1">Sign out of all devices</div>
-                <div class="text-xs text-ink/60">
-                  Invalidates every signed-in browser, phone, or tab. Useful if you suspect someone
-                  else has access. Other devices will be asked to sign in again within an hour.
-                </div>
-                <p v-if="signOutMessage" class="text-xs text-red-700 mt-2">{{ signOutMessage }}</p>
-              </div>
-              <UiButton
-                variant="secondary"
-                :disabled="signingOutEverywhere"
-                @click="signOutEverywhere"
-              >
-                <Icon
-                  v-if="signingOutEverywhere"
-                  icon="lucide:loader-2"
-                  width="14"
-                  class="animate-spin"
-                />
-                {{ signingOutEverywhere ? 'Signing out…' : 'Sign out everywhere' }}
-              </UiButton>
-            </div>
+            <p v-if="pwSuccess" class="text-sm text-emerald-700 mt-3">
+              <Icon icon="lucide:check" width="14" class="inline -mt-0.5" /> Password updated.
+            </p>
           </div>
+
+          <!-- Sign out everywhere -->
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex-1">
+              <div class="text-sm font-medium text-ink mb-1">Sign out of all devices</div>
+              <div class="text-xs text-ink/60">
+                Invalidates every signed-in browser, phone, or tab. Useful if you suspect someone
+                else has access. Other devices will be asked to sign in again within an hour.
+              </div>
+              <p v-if="signOutMessage" class="text-xs text-red-700 mt-2">{{ signOutMessage }}</p>
+            </div>
+            <UiButton
+              variant="secondary"
+              :disabled="signingOutEverywhere"
+              @click="signOutEverywhere"
+            >
+              <Icon
+                v-if="signingOutEverywhere"
+                icon="lucide:loader-2"
+                width="14"
+                class="animate-spin"
+              />
+              {{ signingOutEverywhere ? 'Signing out…' : 'Sign out everywhere' }}
+            </UiButton>
+          </div>
+        </div>
       </section>
 
       <!-- Privacy -->
@@ -1001,126 +996,126 @@ async function handleDelete() {
           Control what's visible and download a copy of your data.
         </Body>
 
-          <div class="flex flex-col gap-6">
-            <!-- Directory visibility (alumni) -->
-            <label
-              v-if="showDirectoryToggle"
-              class="flex items-start justify-between gap-4 cursor-pointer pb-6 border-b hairline-ink"
-            >
-              <div class="flex-1">
-                <div class="text-sm font-medium text-ink mb-1">Show me in the alumni directory</div>
-                <div class="text-xs text-ink/60">
-                  When off, your profile is hidden from other alumni searching the directory. You
-                  can still send and receive connection requests directly.
-                </div>
+        <div class="flex flex-col gap-6">
+          <!-- Directory visibility (alumni) -->
+          <label
+            v-if="showDirectoryToggle"
+            class="flex items-start justify-between gap-4 cursor-pointer pb-6 border-b hairline-ink"
+          >
+            <div class="flex-1">
+              <div class="text-sm font-medium text-ink mb-1">Show me in the alumni directory</div>
+              <div class="text-xs text-ink/60">
+                When off, your profile is hidden from other alumni searching the directory. You can
+                still send and receive connection requests directly.
               </div>
-              <button
-                type="button"
-                class="relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors mt-0.5"
-                :class="!directoryHidden ? 'bg-brand-violet' : 'bg-ink/20'"
-                role="switch"
-                :aria-checked="!directoryHidden"
-                :disabled="directorySaving"
-                @click.prevent="toggleDirectory"
-              >
-                <span
-                  class="inline-block h-5 w-5 rounded-full bg-surface shadow translate-y-0.5 transition-transform"
-                  :class="!directoryHidden ? 'translate-x-5' : 'translate-x-0.5'"
-                />
-              </button>
-            </label>
-
-            <!-- Data export -->
-            <div class="flex items-start justify-between gap-4">
-              <div class="flex-1">
-                <div class="text-sm font-medium text-ink mb-1">Export your data</div>
-                <div class="text-xs text-ink/60">
-                  Download a JSON file containing every record we hold about you — profile,
-                  applications, donations, notifications, audit log, and signed download URLs for
-                  any files you've uploaded.
-                </div>
-                <p v-if="exportError" class="text-xs text-red-700 mt-2">{{ exportError }}</p>
-              </div>
-              <UiButton variant="secondary" :disabled="exporting" @click="exportData">
-                <Icon v-if="exporting" icon="lucide:loader-2" width="14" class="animate-spin" />
-                <Icon v-else icon="lucide:download" width="14" />
-                {{ exporting ? 'Preparing…' : 'Download' }}
-              </UiButton>
             </div>
+            <button
+              type="button"
+              class="relative inline-flex h-6 w-11 shrink-0 rounded-full transition-colors mt-0.5"
+              :class="!directoryHidden ? 'bg-brand-violet' : 'bg-ink/20'"
+              role="switch"
+              :aria-checked="!directoryHidden"
+              :disabled="directorySaving"
+              @click.prevent="toggleDirectory"
+            >
+              <span
+                class="inline-block h-5 w-5 rounded-full bg-surface shadow translate-y-0.5 transition-transform"
+                :class="!directoryHidden ? 'translate-x-5' : 'translate-x-0.5'"
+              />
+            </button>
+          </label>
+
+          <!-- Data export -->
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex-1">
+              <div class="text-sm font-medium text-ink mb-1">Export your data</div>
+              <div class="text-xs text-ink/60">
+                Download a JSON file containing every record we hold about you — profile,
+                applications, donations, notifications, audit log, and signed download URLs for any
+                files you've uploaded.
+              </div>
+              <p v-if="exportError" class="text-xs text-red-700 mt-2">{{ exportError }}</p>
+            </div>
+            <UiButton variant="secondary" :disabled="exporting" @click="exportData">
+              <Icon v-if="exporting" icon="lucide:loader-2" width="14" class="animate-spin" />
+              <Icon v-else icon="lucide:download" width="14" />
+              {{ exporting ? 'Preparing…' : 'Download' }}
+            </UiButton>
           </div>
+        </div>
       </section>
 
       <!-- Danger zone -->
       <section class="lms-panel">
         <h2 class="lms-title text-rose-400 mb-3">Delete your account</h2>
-          <Body class="text-ink/70 mb-2">
-            Permanently removes your profile, applications, uploaded files (transcripts, IDs), and
-            any connections you've made.
-          </Body>
-          <Body class="text-ink/60 text-sm mb-6">
-            We retain donation receipts (with your name removed) for tax and accounting, audit logs
-            for compliance, and any mentor feedback you wrote about students as program records.
-          </Body>
+        <Body class="text-ink/70 mb-2">
+          Permanently removes your profile, applications, uploaded files (transcripts, IDs), and any
+          connections you've made.
+        </Body>
+        <Body class="text-ink/60 text-sm mb-6">
+          We retain donation receipts (with your name removed) for tax and accounting, audit logs
+          for compliance, and any mentor feedback you wrote about students as program records.
+        </Body>
 
-          <template v-if="!canSelfDelete">
-            <Body class="text-ink/70 text-sm">
-              Staff and admin accounts must be deleted by another admin. Email
-              <a href="mailto:contact@staija.org" class="text-brand-violet underline"
-                >contact@staija.org</a
-              >
-              and we'll handle it.
-            </Body>
-          </template>
-          <template v-else-if="!showConfirm">
-            <UiButton
-              variant="secondary"
-              class="!border-red-300 !text-red-700 hover:!bg-red-50"
-              @click="showConfirm = true"
+        <template v-if="!canSelfDelete">
+          <Body class="text-ink/70 text-sm">
+            Staff and admin accounts must be deleted by another admin. Email
+            <a href="mailto:contact@staija.org" class="text-brand-violet underline"
+              >contact@staija.org</a
             >
-              <Icon icon="lucide:trash-2" width="16" />
-              Delete account
-            </UiButton>
-          </template>
-          <template v-else>
-            <div class="flex flex-col gap-4">
-              <Body class="text-ink text-sm">
-                This is permanent. Type <strong class="font-mono">DELETE</strong> below to confirm.
-              </Body>
-              <input
-                v-model="confirmText"
-                type="text"
-                placeholder="DELETE"
-                autocomplete="off"
-                spellcheck="false"
-                class="w-full px-4 py-3 rounded-md border hairline-ink bg-surface font-mono text-sm focus:outline-none focus:ring-2 focus:ring-brand-violet"
+            and we'll handle it.
+          </Body>
+        </template>
+        <template v-else-if="!showConfirm">
+          <UiButton
+            variant="secondary"
+            class="!border-red-300 !text-red-700 hover:!bg-red-50"
+            @click="showConfirm = true"
+          >
+            <Icon icon="lucide:trash-2" width="16" />
+            Delete account
+          </UiButton>
+        </template>
+        <template v-else>
+          <div class="flex flex-col gap-4">
+            <Body class="text-ink text-sm">
+              This is permanent. Type <strong class="font-mono">DELETE</strong> below to confirm.
+            </Body>
+            <input
+              v-model="confirmText"
+              type="text"
+              placeholder="DELETE"
+              autocomplete="off"
+              spellcheck="false"
+              class="w-full px-4 py-3 rounded-md border hairline-ink bg-surface font-mono text-sm focus:outline-none focus:ring-2 focus:ring-brand-violet"
+              :disabled="deleting"
+            />
+            <p v-if="deleteError" class="text-sm text-red-700">{{ deleteError }}</p>
+            <div class="flex flex-wrap gap-3">
+              <UiButton
+                variant="secondary"
+                class="!border-red-300 !text-red-700 hover:!bg-red-50"
+                :disabled="!confirmReady || deleting"
+                @click="handleDelete"
+              >
+                <Icon v-if="deleting" icon="lucide:loader-2" width="16" class="animate-spin" />
+                <Icon v-else icon="lucide:trash-2" width="16" />
+                {{ deleting ? 'Deleting…' : 'Permanently delete my account' }}
+              </UiButton>
+              <UiButton
+                variant="secondary"
                 :disabled="deleting"
-              />
-              <p v-if="deleteError" class="text-sm text-red-700">{{ deleteError }}</p>
-              <div class="flex flex-wrap gap-3">
-                <UiButton
-                  variant="secondary"
-                  class="!border-red-300 !text-red-700 hover:!bg-red-50"
-                  :disabled="!confirmReady || deleting"
-                  @click="handleDelete"
-                >
-                  <Icon v-if="deleting" icon="lucide:loader-2" width="16" class="animate-spin" />
-                  <Icon v-else icon="lucide:trash-2" width="16" />
-                  {{ deleting ? 'Deleting…' : 'Permanently delete my account' }}
-                </UiButton>
-                <UiButton
-                  variant="secondary"
-                  :disabled="deleting"
-                  @click="
-                    showConfirm = false;
-                    confirmText = '';
-                    deleteError = null;
-                  "
-                >
-                  Cancel
-                </UiButton>
-              </div>
+                @click="
+                  showConfirm = false;
+                  confirmText = '';
+                  deleteError = null;
+                "
+              >
+                Cancel
+              </UiButton>
             </div>
-          </template>
+          </div>
+        </template>
       </section>
     </div>
   </article>

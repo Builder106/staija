@@ -1,11 +1,7 @@
 <script setup lang="ts">
 import { Icon } from '@iconify/vue';
 import { computed, ref } from 'vue';
-import {
-  buildHtmlPreviewDocument,
-  runCode,
-  type RunnerPhase,
-} from '../../../services/codeRunner';
+import { buildHtmlPreviewDocument, runCode, type RunnerPhase } from '../../../services/codeRunner';
 import type { SubmissionWorkspacePayload } from '../../../services/types';
 import { CODE_LANGUAGE_LABELS } from '../../../services/workbenchTemplates';
 import JsxGraphViewer from '../JsxGraphViewer.vue';
@@ -65,7 +61,11 @@ const effectiveStdout = computed(() => liveStdout.value ?? props.payload.output 
 const effectiveStderr = computed(() => liveStderr.value ?? props.payload.stderr ?? '');
 
 async function handleRerun() {
-  if (props.payload.mode !== 'code' || !props.payload.language || props.payload.language === 'html') {
+  if (
+    props.payload.mode !== 'code' ||
+    !props.payload.language ||
+    props.payload.language === 'html'
+  ) {
     return;
   }
   if (rerunPhase.value !== 'idle') return;
@@ -93,12 +93,7 @@ async function handleRerun() {
           Code submission | {{ payload.language ? CODE_LANGUAGE_LABELS[payload.language] : 'Code' }}
         </span>
         <div class="wsv-actions">
-          <button
-            v-if="isHtml"
-            type="button"
-            class="wsv-btn"
-            @click="showPreview = !showPreview"
-          >
+          <button v-if="isHtml" type="button" class="wsv-btn" @click="showPreview = !showPreview">
             <Icon :icon="showPreview ? 'lucide:code-2' : 'lucide:eye'" width="14" />
             {{ showPreview ? 'Hide preview' : 'Show preview' }}
           </button>
@@ -209,7 +204,10 @@ async function handleRerun() {
         </button>
       </div>
 
-      <MermaidViewer v-if="payload.mode === 'diagram' && payload.diagramCode" :code="payload.diagramCode" />
+      <MermaidViewer
+        v-if="payload.mode === 'diagram' && payload.diagramCode"
+        :code="payload.diagramCode"
+      />
       <JsxGraphViewer
         v-else-if="payload.mode === 'geometry' && payload.geometrySpec"
         :spec="payload.geometrySpec"

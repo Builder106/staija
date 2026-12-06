@@ -42,7 +42,6 @@ import type {
   AssignmentSubmission,
   AssignmentWorkbenchConfig,
   CmsAssignmentSpec,
-  SubmissionWorkspacePayload,
   CmsCourse,
   CmsLesson,
   CmsModule,
@@ -53,6 +52,7 @@ import type {
   LiveSession,
   QuizAttempt,
   SessionRsvp,
+  SubmissionWorkspacePayload,
 } from './types';
 
 // --- CMS reads (Contentful mirror) ------------------------------------
@@ -394,9 +394,7 @@ export class WorkbenchService {
     }
   }
 
-  static async saveConfig(
-    config: Omit<AssignmentWorkbenchConfig, 'updatedAt'>,
-  ): Promise<void> {
+  static async saveConfig(config: Omit<AssignmentWorkbenchConfig, 'updatedAt'>): Promise<void> {
     const clean: Omit<AssignmentWorkbenchConfig, 'updatedAt'> & { updatedAt: FieldValue } = {
       assignmentSlug: config.assignmentSlug,
       defaultMode: config.defaultMode,

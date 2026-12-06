@@ -1,11 +1,7 @@
 <script setup lang="ts">
 import { Icon } from '@iconify/vue';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import {
-  buildHtmlPreviewDocument,
-  runCode,
-  type RunnerPhase,
-} from '../../../services/codeRunner';
+import { buildHtmlPreviewDocument, runCode, type RunnerPhase } from '../../../services/codeRunner';
 import type {
   CheckExecutionResult,
   CodeCheckCase,
@@ -108,9 +104,12 @@ function buildPayload(): SubmissionWorkspacePayload {
 }
 
 function handlePreviewMessage(event: MessageEvent) {
-  const data = event.data as
-    | { type?: string; runId?: string; level?: string; text?: string }
-    | null;
+  const data = event.data as {
+    type?: string;
+    runId?: string;
+    level?: string;
+    text?: string;
+  } | null;
   if (!data || data.type !== 'staija-preview-console' || data.runId !== previewRunId.value) {
     return;
   }
@@ -178,16 +177,11 @@ async function handleRun(runChecks: boolean) {
   }
 
   try {
-    const result = await runCode(
-      props.language,
-      props.code,
-      runChecks ? props.checks : [],
-      {
-        onStatus: (p) => {
-          phase.value = p;
-        },
+    const result = await runCode(props.language, props.code, runChecks ? props.checks : [], {
+      onStatus: (p) => {
+        phase.value = p;
       },
-    );
+    });
     stdout.value = result.stdout;
     stderr.value = result.stderr;
     durationMs.value = result.durationMs;
@@ -400,7 +394,12 @@ function askTutor() {
       </div>
 
       <!-- Console output -->
-      <div v-else-if="activeOutputTab === 'console'" class="ide-console" role="log" aria-live="polite">
+      <div
+        v-else-if="activeOutputTab === 'console'"
+        class="ide-console"
+        role="log"
+        aria-live="polite"
+      >
         <p v-if="phase === 'booting'" class="ide-console-hint">
           Downloading Python WebAssembly runtime on first run… subsequent runs execute locally.
         </p>
@@ -482,7 +481,10 @@ function askTutor() {
   font-size: 0.75rem;
   color: var(--l-ink-dim);
   cursor: pointer;
-  transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+  transition:
+    border-color 160ms ease,
+    color 160ms ease,
+    background-color 160ms ease;
 }
 
 .ide-tab:hover,
@@ -523,7 +525,10 @@ function askTutor() {
   font-size: 0.8125rem;
   font-weight: 500;
   cursor: pointer;
-  transition: opacity 150ms ease, border-color 150ms ease, background-color 150ms ease;
+  transition:
+    opacity 150ms ease,
+    border-color 150ms ease,
+    background-color 150ms ease;
 }
 
 .ide-ghost-btn {

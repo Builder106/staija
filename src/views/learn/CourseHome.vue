@@ -49,7 +49,8 @@ const completedSlugs = computed(
   () => new Set(progress.value.filter((p) => p.status === 'completed').map((p) => p.lessonSlug)),
 );
 const nextLesson = computed(
-  () => allLessons.value.find((l) => !completedSlugs.value.has(l.slug)) ?? allLessons.value[0] ?? null,
+  () =>
+    allLessons.value.find((l) => !completedSlugs.value.has(l.slug)) ?? allLessons.value[0] ?? null,
 );
 const programTheme = computed(() =>
   enrollment.value?.program === 'dynamerge' || course.value?.program === 'dynamerge'
@@ -271,7 +272,8 @@ onUnmounted(() => {
                     class="lesson-node"
                     :class="{
                       'is-done': lessonStatus(lesson) === 'completed',
-                      'is-next': nextLesson?.slug === lesson.slug && lessonStatus(lesson) !== 'completed',
+                      'is-next':
+                        nextLesson?.slug === lesson.slug && lessonStatus(lesson) !== 'completed',
                     }"
                     aria-hidden="true"
                   >

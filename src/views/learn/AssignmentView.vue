@@ -448,7 +448,11 @@ watch(user, (nextUser, prevUser) => {
           <template v-if="draftSavedLabel"> | Draft saved {{ draftSavedLabel }}</template>
         </p>
       </template>
-      <SkeletonGroup v-else-if="loading" label="Loading assignment" class="flex flex-col gap-4 mt-4">
+      <SkeletonGroup
+        v-else-if="loading"
+        label="Loading assignment"
+        class="flex flex-col gap-4 mt-4"
+      >
         <SkeletonText size="h1" width="58%" />
         <SkeletonText size="meta" width="28%" />
       </SkeletonGroup>
@@ -468,11 +472,7 @@ watch(user, (nextUser, prevUser) => {
 
     <template v-else-if="spec">
       <!-- Mode switcher bar -->
-      <nav
-        v-if="allowModeSwitch"
-        class="asg-mode-bar"
-        aria-label="Assignment workspace"
-      >
+      <nav v-if="allowModeSwitch" class="asg-mode-bar" aria-label="Assignment workspace">
         <button
           v-for="m in WORKSPACE_MODES"
           :key="m.id"
@@ -511,10 +511,7 @@ watch(user, (nextUser, prevUser) => {
                 >
                   <Icon icon="lucide:file-check-2" width="17" />
                   <span class="lms-row-title">Submitted {{ fmtDate(s.submittedAt) }}</span>
-                  <span
-                    class="lms-meta capitalize"
-                    :class="s.status === 'graded' ? 'lms-ok' : ''"
-                  >
+                  <span class="lms-meta capitalize" :class="s.status === 'graded' ? 'lms-ok' : ''">
                     {{ s.status }}
                   </span>
                 </RouterLink>
@@ -579,7 +576,11 @@ watch(user, (nextUser, prevUser) => {
                 class="lms-label"
                 for="assignment-response"
               >
-                {{ isWorkspaceMode ? 'Reflection or notes for your mentor (optional)' : 'Written response' }}
+                {{
+                  isWorkspaceMode
+                    ? 'Reflection or notes for your mentor (optional)'
+                    : 'Written response'
+                }}
                 <textarea
                   id="assignment-response"
                   v-model="text"
@@ -694,7 +695,9 @@ watch(user, (nextUser, prevUser) => {
   padding: 0.4rem 0.75rem;
   font-size: 0.8125rem;
   cursor: pointer;
-  transition: border-color 150ms ease, background-color 150ms ease;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
 }
 .asg-tutor-trigger:hover {
   border-color: var(--l-accent);
@@ -732,7 +735,10 @@ watch(user, (nextUser, prevUser) => {
   padding: 0.45rem 0.85rem;
   font-size: 0.875rem;
   cursor: pointer;
-  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+  transition:
+    border-color 150ms ease,
+    color 150ms ease,
+    background-color 150ms ease;
 }
 .asg-mode-tab:hover {
   color: var(--l-ink);

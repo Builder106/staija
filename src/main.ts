@@ -4,13 +4,13 @@ import { createApp } from 'vue';
 // for the dashboard tree; if loaded after Tailwind it would override
 // `lg:grid-cols-*` and break footer / hero / other responsive grids.
 import App from './App.vue';
+import './field/lms.css';
 import { currentLocale, i18n } from './i18n';
 import router from './router';
 import { installAnalyticsRouter } from './services/analytics';
 import { captureReferrerFromUrl } from './services/referrals';
 import { startVersionWatcher } from './services/versionCheck';
 import './style.css';
-import './field/lms.css';
 import './styles/legacy.css';
 import './styles/skeleton.css';
 
