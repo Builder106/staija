@@ -12,12 +12,7 @@ import { RouterLink, useRouter } from 'vue-router';
 import AnimatedAvatar from '../../components/avatars/AnimatedAvatar.vue';
 import AvatarPicker from '../../components/avatars/AvatarPicker.vue';
 import Body from '../../components/ui/Body.vue';
-import Container from '../../components/ui/Container.vue';
-import Eyebrow from '../../components/ui/Eyebrow.vue';
-import Heading from '../../components/ui/Heading.vue';
-import Section from '../../components/ui/Section.vue';
 import UiButton from '../../components/ui/UiButton.vue';
-import UiCard from '../../components/ui/UiCard.vue';
 import { useAuth } from '../../composables/useAuth';
 import { functions } from '../../config/firebase';
 import { AuthService } from '../../services/auth';
@@ -543,28 +538,19 @@ async function handleDelete() {
 </script>
 
 <template>
-  <div class="flex flex-col bg-paper min-h-screen">
-    <Section class="!pt-12 !pb-8 wash-violet-6 border-b hairline-ink">
-      <Container class="max-w-3xl">
-        <Eyebrow class="text-brand-violet mb-3 block">Account settings</Eyebrow>
-        <Heading :level="1" class="mb-3">
-          Your <span class="text-brand-violet">account</span>.
-        </Heading>
-        <Body class="text-ink/70"
-          >Manage your STAIJA profile, account info, and personal data.</Body
-        >
-      </Container>
-    </Section>
+  <article class="max-w-3xl mx-auto">
+    <header class="pb-8 border-b hairline-ink">
+      <h1 class="lms-display mb-3">Your account</h1>
+      <p class="lms-lede">Manage your STAIJA profile, account info, and personal data.</p>
+    </header>
 
-    <Section class="!py-12">
-      <Container class="max-w-3xl flex flex-col gap-8">
-        <!-- Profile editor -->
-        <UiCard class="p-6 md:p-10 bg-surface">
-          <Eyebrow class="text-brand-violet mb-3 block">Profile</Eyebrow>
-          <Heading :level="2" class="mb-2 text-xl">Public profile</Heading>
-          <Body class="text-ink/60 text-sm mb-8">
-            How you appear to mentors, peers, and the rest of the STAIJA community.
-          </Body>
+    <div class="flex flex-col">
+      <!-- Profile editor -->
+      <section class="lms-panel !mt-0 !pt-8 !border-t-0">
+        <h2 class="lms-title mb-2">Public profile</h2>
+        <Body class="text-ink/70 text-sm mb-8">
+          How you appear to mentors, peers, and the rest of the STAIJA community.
+        </Body>
 
           <div class="flex flex-col gap-6">
             <div class="flex items-center gap-5">
@@ -678,20 +664,14 @@ async function handleDelete() {
               >
             </div>
           </div>
-        </UiCard>
+      </section>
 
-        <!-- Mentor profile (mentors only). The bio + availability
-             fields were captured optionally on the /invite landing
-             page during onboarding; this is where mentors edit them
-             later. Both are visible to students viewing the
-             mentor-profile page, so this is "public to authenticated
-             users" in practice — the placeholder copy reflects that. -->
-        <UiCard v-if="userProfile?.role === 'mentor'" class="p-6 md:p-10 bg-surface">
-          <Eyebrow class="text-brand-violet mb-3 block">Mentor</Eyebrow>
-          <Heading :level="2" class="mb-2 text-xl">Mentor profile</Heading>
-          <Body class="text-ink/60 text-sm mb-6">
-            Visible to your assigned students and cohort coordinators on your mentor profile page.
-          </Body>
+      <!-- Mentor profile (mentors only). -->
+      <section v-if="userProfile?.role === 'mentor'" class="lms-panel">
+        <h2 class="lms-title mb-2">Mentor profile</h2>
+        <Body class="text-ink/70 text-sm mb-6">
+          Visible to your assigned students and cohort coordinators on your mentor profile page.
+        </Body>
           <div class="flex flex-col gap-5">
             <div class="flex flex-col gap-2">
               <label
@@ -799,15 +779,14 @@ async function handleDelete() {
               </UiButton>
             </div>
           </div>
-        </UiCard>
+      </section>
 
-        <!-- Account info (read-only) -->
-        <UiCard class="p-6 md:p-10 bg-surface">
-          <Eyebrow class="text-ink/60 mb-3 block">Account</Eyebrow>
-          <Heading :level="2" class="mb-2 text-xl">Account info</Heading>
-          <Body class="text-ink/60 text-sm mb-6"
-            >Read-only. Email and role are managed by an admin.</Body
-          >
+      <!-- Account info (read-only) -->
+      <section class="lms-panel">
+        <h2 class="lms-title mb-2">Account info</h2>
+        <Body class="text-ink/70 text-sm mb-6">
+          Read-only. Email and role are managed by an admin.
+        </Body>
           <dl class="flex flex-col gap-3 text-sm">
             <div class="flex justify-between gap-4">
               <dt class="text-ink/60">Email</dt>
@@ -830,16 +809,15 @@ async function handleDelete() {
               <dd class="text-ink">{{ formatDate(userProfile?.createdAt) }}</dd>
             </div>
           </dl>
-        </UiCard>
+      </section>
 
-        <!-- Notifications -->
-        <UiCard class="p-6 md:p-10 bg-surface">
-          <Eyebrow class="text-brand-violet mb-3 block">Notifications</Eyebrow>
-          <Heading :level="2" class="mb-2 text-xl">Email preferences</Heading>
-          <Body class="text-ink/60 text-sm mb-6">
-            Transactional emails (welcome, application status, password resets, reference invites)
-            are always sent — they're tied to your account.
-          </Body>
+      <!-- Notifications -->
+      <section class="lms-panel">
+        <h2 class="lms-title mb-2">Email preferences</h2>
+        <Body class="text-ink/70 text-sm mb-6">
+          Transactional emails (welcome, application status, password resets, reference invites) are
+          always sent because they are tied to your account.
+        </Body>
 
           <div class="flex flex-col divide-y divide-ink/10">
             <label
@@ -875,13 +853,12 @@ async function handleDelete() {
               {{ notifSaving ? 'Saving…' : 'Save preferences' }}
             </UiButton>
           </div>
-        </UiCard>
+      </section>
 
-        <!-- Security -->
-        <UiCard class="p-6 md:p-10 bg-surface">
-          <Eyebrow class="text-brand-violet mb-3 block">Security</Eyebrow>
-          <Heading :level="2" class="mb-2 text-xl">Sign-in & sessions</Heading>
-          <Body class="text-ink/60 text-sm mb-6">Keep your account secure.</Body>
+      <!-- Security -->
+      <section class="lms-panel">
+        <h2 class="lms-title mb-2">Sign-in &amp; sessions</h2>
+        <Body class="text-ink/70 text-sm mb-6">Keep your account secure.</Body>
 
           <div class="flex flex-col gap-6">
             <!-- Email verification -->
@@ -1015,15 +992,14 @@ async function handleDelete() {
               </UiButton>
             </div>
           </div>
-        </UiCard>
+      </section>
 
-        <!-- Privacy -->
-        <UiCard class="p-6 md:p-10 bg-surface">
-          <Eyebrow class="text-brand-violet mb-3 block">Privacy</Eyebrow>
-          <Heading :level="2" class="mb-2 text-xl">Visibility & data</Heading>
-          <Body class="text-ink/60 text-sm mb-6"
-            >Control what's visible and download a copy of your data.</Body
-          >
+      <!-- Privacy -->
+      <section class="lms-panel">
+        <h2 class="lms-title mb-2">Visibility &amp; data</h2>
+        <Body class="text-ink/70 text-sm mb-6">
+          Control what's visible and download a copy of your data.
+        </Body>
 
           <div class="flex flex-col gap-6">
             <!-- Directory visibility (alumni) -->
@@ -1072,12 +1048,11 @@ async function handleDelete() {
               </UiButton>
             </div>
           </div>
-        </UiCard>
+      </section>
 
-        <!-- Danger zone -->
-        <UiCard class="p-6 md:p-10 bg-surface border border-red-200">
-          <Eyebrow class="text-red-700 mb-3 block">Danger zone</Eyebrow>
-          <Heading :level="2" class="mb-3 text-xl">Delete your account</Heading>
+      <!-- Danger zone -->
+      <section class="lms-panel">
+        <h2 class="lms-title text-rose-400 mb-3">Delete your account</h2>
           <Body class="text-ink/70 mb-2">
             Permanently removes your profile, applications, uploaded files (transcripts, IDs), and
             any connections you've made.
@@ -1146,8 +1121,7 @@ async function handleDelete() {
               </div>
             </div>
           </template>
-        </UiCard>
-      </Container>
-    </Section>
-  </div>
+      </section>
+    </div>
+  </article>
 </template>

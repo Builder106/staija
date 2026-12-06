@@ -7,7 +7,6 @@ import ImageInput from '../../components/admin/ImageInput.vue';
 import ProgramPreview from '../../components/admin/ProgramPreview.vue';
 import Body from '../../components/ui/Body.vue';
 import Container from '../../components/ui/Container.vue';
-import Eyebrow from '../../components/ui/Eyebrow.vue';
 import Heading from '../../components/ui/Heading.vue';
 import Section from '../../components/ui/Section.vue';
 import UiButton from '../../components/ui/UiButton.vue';
@@ -574,12 +573,12 @@ const DYNAMERGE_SEED: SeedTemplate = {
     <Container>
       <!-- Greeting -->
       <div class="flex flex-col gap-3 mb-12">
-        <Eyebrow class="text-brand-violet">Admin | Program settings</Eyebrow>
         <Heading :level="1">Programs</Heading>
+        <p class="lms-meta m-0">Admin | Program settings</p>
         <Body class="text-ink/70 max-w-xl">
-          Edit everything that shows on the public program page — pitch, hero image, stats,
-          features, curriculum timeline, eligibility, and mentors — plus cohort dates and current
-          status. Save changes at the bottom of each program card.
+          Edit everything that shows on the public program page: pitch, hero image, stats, features,
+          curriculum timeline, eligibility, and mentors, plus cohort dates and current status. Save
+          changes at the bottom of each program card.
         </Body>
       </div>
 
@@ -676,7 +675,7 @@ const DYNAMERGE_SEED: SeedTemplate = {
               <summary
                 class="flex items-center justify-between gap-4 cursor-pointer list-none py-2"
               >
-                <Eyebrow class="text-brand-violet">Hero</Eyebrow>
+                <span class="lms-meta text-brand-violet">Hero</span>
                 <Icon
                   icon="lucide:chevron-down"
                   width="16"
@@ -719,7 +718,7 @@ const DYNAMERGE_SEED: SeedTemplate = {
               <summary
                 class="flex items-center justify-between gap-4 cursor-pointer list-none py-2"
               >
-                <Eyebrow class="text-brand-violet">Stats (hero strip)</Eyebrow>
+                <span class="lms-meta text-brand-violet">Stats (hero strip)</span>
                 <div class="flex items-center gap-3 text-ink/50 text-sm">
                   <span
                     >{{ drafts[p.id].stats.length }} item{{
@@ -788,7 +787,7 @@ const DYNAMERGE_SEED: SeedTemplate = {
               <summary
                 class="flex items-center justify-between gap-4 cursor-pointer list-none py-2"
               >
-                <Eyebrow class="text-brand-violet">Features ("Why join us")</Eyebrow>
+                <span class="lms-meta text-brand-violet">Features ("Why join us")</span>
                 <div class="flex items-center gap-3 text-ink/50 text-sm">
                   <span
                     >{{ drafts[p.id].features.length }} item{{
@@ -860,7 +859,7 @@ const DYNAMERGE_SEED: SeedTemplate = {
               <summary
                 class="flex items-center justify-between gap-4 cursor-pointer list-none py-2"
               >
-                <Eyebrow class="text-brand-violet">Timeline ("What you'll do")</Eyebrow>
+                <span class="lms-meta text-brand-violet">Timeline ("What you'll do")</span>
                 <div class="flex items-center gap-3 text-ink/50 text-sm">
                   <span
                     >{{ drafts[p.id].timeline.length }} step{{
@@ -926,7 +925,7 @@ const DYNAMERGE_SEED: SeedTemplate = {
               <summary
                 class="flex items-center justify-between gap-4 cursor-pointer list-none py-2"
               >
-                <Eyebrow class="text-brand-violet">Eligibility list ("Who it's for")</Eyebrow>
+                <span class="lms-meta text-brand-violet">Eligibility list ("Who it's for")</span>
                 <div class="flex items-center gap-3 text-ink/50 text-sm">
                   <span
                     >{{ drafts[p.id].eligibilityList.length }} item{{
@@ -984,7 +983,7 @@ const DYNAMERGE_SEED: SeedTemplate = {
               <summary
                 class="flex items-center justify-between gap-4 cursor-pointer list-none py-2"
               >
-                <Eyebrow class="text-brand-violet">Mentors</Eyebrow>
+                <span class="lms-meta text-brand-violet">Mentors</span>
                 <div class="flex items-center gap-3 text-ink/50 text-sm">
                   <span
                     >{{ drafts[p.id].mentors.length }} mentor{{
@@ -1067,7 +1066,7 @@ const DYNAMERGE_SEED: SeedTemplate = {
 
             <!-- Application window -->
             <div class="flex flex-col gap-3">
-              <Eyebrow class="text-brand-violet">Application window</Eyebrow>
+              <span class="lms-meta text-brand-violet">Application window</span>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <label class="flex flex-col gap-1.5">
                   <span class="text-sm font-semibold text-ink/80">Opens</span>
@@ -1202,7 +1201,7 @@ const DYNAMERGE_SEED: SeedTemplate = {
 
             <!-- Program dates -->
             <div class="flex flex-col gap-3">
-              <Eyebrow class="text-brand-violet">Program dates</Eyebrow>
+              <span class="lms-meta text-brand-violet">Program dates</span>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <label class="flex flex-col gap-1.5">
                   <span class="text-sm font-semibold text-ink/80">Starts</span>
@@ -1225,7 +1224,7 @@ const DYNAMERGE_SEED: SeedTemplate = {
 
             <!-- Status -->
             <div class="flex flex-col gap-3">
-              <Eyebrow class="text-brand-violet">Status</Eyebrow>
+              <span class="lms-meta text-brand-violet">Status</span>
               <div class="max-w-xs">
                 <UiSelect
                   v-model="drafts[p.id].status"

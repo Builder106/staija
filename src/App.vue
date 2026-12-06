@@ -2,11 +2,11 @@
 import { computed } from 'vue';
 import { useRoute } from 'vue-router';
 import FieldLayout from './field/FieldLayout.vue';
-import DefaultLayout from './layouts/DefaultLayout.vue';
+import LmsLayout from './layouts/LmsLayout.vue';
 
-// Public pages are places on the field; the app (dashboards, the LMS,
-// admin, the application form) keeps its own layout. Nothing renders
-// until the first route resolves, so neither layout flashes.
+// Public pages live on the globe field; every authenticated and utility page
+// uses the borderless Research Desk shell (no navbar or footer). Nothing
+// renders until the first route resolves, so no layout flashes.
 const route = useRoute();
 const ready = computed(() => route.matched.length > 0);
 const onField = computed(() => !!route.meta.field);
@@ -15,6 +15,6 @@ const onField = computed(() => !!route.meta.field);
 <template>
   <template v-if="ready">
     <FieldLayout v-if="onField" />
-    <DefaultLayout v-else />
+    <LmsLayout v-else />
   </template>
 </template>

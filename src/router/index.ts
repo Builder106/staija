@@ -16,6 +16,8 @@ declare module 'vue-router' {
     permissions?: Permission[];
     /** Public pages are places on the field (src/field/FieldLayout.vue). */
     field?: { place: FieldPlace; here: string };
+    /** LMS & mentor routes use the Research Desk shell (src/layouts/LmsLayout.vue). */
+    layout?: 'lms';
   }
 }
 
@@ -449,6 +451,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/learn/CourseHome.vue'),
     meta: {
       title: 'My course — STAIJA',
+      layout: 'lms',
       requiresAuth: true,
       permissions: ['participate_in_programs'],
     },
@@ -459,6 +462,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/learn/CourseHome.vue'),
     meta: {
       title: 'Course — STAIJA',
+      layout: 'lms',
       requiresAuth: true,
       permissions: ['participate_in_programs'],
     },
@@ -469,6 +473,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/learn/ModuleView.vue'),
     meta: {
       title: 'Module — STAIJA',
+      layout: 'lms',
       requiresAuth: true,
       permissions: ['participate_in_programs'],
     },
@@ -479,6 +484,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/learn/LessonView.vue'),
     meta: {
       title: 'Lesson — STAIJA',
+      layout: 'lms',
       requiresAuth: true,
       permissions: ['participate_in_programs'],
     },
@@ -489,6 +495,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/learn/AssignmentView.vue'),
     meta: {
       title: 'Assignment — STAIJA',
+      layout: 'lms',
       requiresAuth: true,
       permissions: ['participate_in_programs'],
     },
@@ -499,6 +506,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/learn/SubmissionDetail.vue'),
     meta: {
       title: 'Submission — STAIJA',
+      layout: 'lms',
       requiresAuth: true,
       permissions: ['participate_in_programs'],
     },
@@ -509,6 +517,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/learn/SessionsList.vue'),
     meta: {
       title: 'Sessions — STAIJA',
+      layout: 'lms',
       requiresAuth: true,
       permissions: ['participate_in_programs'],
     },
@@ -519,6 +528,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/learn/SessionDetail.vue'),
     meta: {
       title: 'Session — STAIJA',
+      layout: 'lms',
       requiresAuth: true,
       permissions: ['participate_in_programs', 'manage_sessions'],
     },
@@ -531,6 +541,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/learn/mentor/StudentDetail.vue'),
     meta: {
       title: 'Student — STAIJA',
+      layout: 'lms',
       requiresAuth: true,
       permissions: ['view_assigned_students'],
     },
@@ -541,6 +552,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/learn/mentor/SubmissionReview.vue'),
     meta: {
       title: 'Review submission — STAIJA',
+      layout: 'lms',
       requiresAuth: true,
       permissions: ['grade_submissions'],
     },
@@ -551,6 +563,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/learn/mentor/ScheduleSession.vue'),
     meta: {
       title: 'Schedule session — STAIJA',
+      layout: 'lms',
       requiresAuth: true,
       permissions: ['manage_sessions'],
     },
@@ -587,6 +600,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/mentor/MentorDashboard.vue'),
     meta: {
       title: 'Mentor portal — STAIJA',
+      layout: 'lms',
       requiresAuth: true,
       permissions: ['view_assigned_students'],
     },
@@ -597,6 +611,7 @@ const routes: RouteRecordRaw[] = [
     component: () => import('../views/mentor/MentorFeedback.vue'),
     meta: {
       title: 'Leave feedback — STAIJA',
+      layout: 'lms',
       requiresAuth: true,
       permissions: ['submit_mentor_feedback'],
     },

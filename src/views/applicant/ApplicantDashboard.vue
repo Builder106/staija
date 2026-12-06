@@ -4,7 +4,6 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import Body from '../../components/ui/Body.vue';
 import Container from '../../components/ui/Container.vue';
-import Eyebrow from '../../components/ui/Eyebrow.vue';
 import Heading from '../../components/ui/Heading.vue';
 import Section from '../../components/ui/Section.vue';
 import UiButton from '../../components/ui/UiButton.vue';
@@ -568,10 +567,10 @@ onBeforeUnmount(() => {
     <Container>
       <!-- Greeting -->
       <div class="flex flex-col gap-3 mb-12">
-        <Eyebrow class="text-brand-violet">Applicant dashboard</Eyebrow>
         <Heading :level="1"
           >Hi, <span class="text-brand-violet">{{ firstName }}</span>.</Heading
         >
+        <p class="lms-meta">Applicant dashboard</p>
         <Body
           v-if="!loading && !hasApplications && visibleDrafts.length === 0"
           class="text-ink/70 max-w-xl"
@@ -625,7 +624,7 @@ onBeforeUnmount(() => {
            reads as "empty" while the applicant's draft sits invisibly
            in browser storage. -->
       <div v-if="!loading && !error && visibleDrafts.length > 0" class="mb-10">
-        <Eyebrow class="text-brand-violet mb-4 block">Drafts in progress</Eyebrow>
+        <h2 class="lms-title mb-4">Drafts in progress</h2>
         <div class="flex flex-col gap-4">
           <div
             v-for="d in visibleDrafts"
@@ -758,8 +757,7 @@ onBeforeUnmount(() => {
         </div>
 
         <!-- What you'll need -->
-        <div class="rounded-2xl border hairline-ink p-6 md:p-8 max-w-3xl">
-          <Eyebrow class="text-brand-violet mb-3 block">Before you start</Eyebrow>
+        <div class="lms-panel max-w-3xl">
           <Heading :level="3" class="mb-4">What you'll need</Heading>
           <ul class="grid sm:grid-cols-2 gap-y-3 gap-x-8 list-none p-0 m-0">
             <li class="flex items-start gap-3">
@@ -791,7 +789,7 @@ onBeforeUnmount(() => {
       <!-- Has applications: list view -->
       <template v-else>
         <div class="flex items-center justify-between gap-4 mb-6">
-          <Eyebrow class="text-brand-violet">Your applications</Eyebrow>
+          <h2 class="lms-title">Your applications</h2>
           <!-- Apply-to-the-other-program button. Hidden once the
                applicant has covered every program (two-program system,
                so this means they're done applying). When shown,

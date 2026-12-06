@@ -3,10 +3,6 @@ import { Icon } from '@iconify/vue';
 import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import AddToCalendarMenu from '../../components/learn/AddToCalendarMenu.vue';
-import Body from '../../components/ui/Body.vue';
-import Container from '../../components/ui/Container.vue';
-import Section from '../../components/ui/Section.vue';
-import UiCard from '../../components/ui/UiCard.vue';
 import { useAuth } from '../../composables/useAuth';
 import { usePermissions } from '../../composables/usePermissions';
 import { SessionService, rsvpSession, toMillis, type TimestampLike } from '../../services/learn';
@@ -84,143 +80,170 @@ watch(user, (nextUser, prevUser) => {
 </script>
 
 <template>
-  <div class="flex flex-col bg-paper min-h-screen">
-    <Section class="!pt-10 !pb-8 border-b hairline-ink">
-      <Container class="max-w-3xl">
-        <RouterLink
-          :to="isMentor ? '/mentor' : { name: 'learn-sessions' }"
-          class="text-sm text-ink/60 hover:text-ink mb-4 inline-flex items-center gap-1.5 focus-ring-brand"
-        >
-          <Icon icon="lucide:arrow-left" width="14" />
-          {{ isMentor ? 'Mentor portal' : 'All sessions' }}
-        </RouterLink>
-        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+  <article class="session-desk">
+    <header class="session-head">
+      <RouterLink :to="isMentor ? '/mentor' : { name: 'learn-sessions' }" class="lms-back">
+        <Icon icon="lucide:arrow-left" width="15" />
+        {{ isMentor ? 'Mentor portal' : 'All sessions' }}
+      </RouterLink>
+
+      <div class="session-head-row">
+        <div>
+          <template v-if="session">
+            <h1 class="lms-display">{{ session.title }}</h1>
+            <p class="lms-meta session-meta">
+              {{ isPast ? 'Past session' : 'Live session' }} | {{ fmtFull(session.startsAt) }} |
+              {{ session.meetingProvider }}
+            </p>
+          </template>
+          <h1 v-else-if="loading" class="lms-display">Loading session…</h1>
+          <h1 v-else class="lms-display">Session unavailable</h1>
+        </div>
+        <div v-if="session && !isPast">
+          <AddToCalendarMenu :session="session" />
+        </div>
+      </div>
+    </header>
+
+    <div v-if="loading" class="session-state" role="status">
+      <Icon icon="lucide:loader-2" width="22" class="animate-spin" />
+      <span class="lms-meta">Loading session…</span>
+    </div>
+
+    <div v-else-if="error && !session" class="session-state lms-error" role="alert">
+      <Icon icon="lucide:alert-circle" width="18" />
+      <span>{{ error }}</span>
+    </div>
+
+    <template v-else-if="session">
+      <section v-if="session.description" class="lms-panel">
+        <h2 class="lms-title">Agenda</h2>
+        <p class="lms-prose session-agenda">{{ session.description }}</p>
+      </section>
+
+      <section v-if="!isMentor" class="lms-panel">
+        <div class="rsvp-row">
           <div>
-            <template v-if="session">
-              <h1
-                class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2"
-              >
-                {{ session.title }}
-              </h1>
-              <p class="font-mono text-xs text-ink/60 tabular-nums">
-                {{ isPast ? 'Past session' : 'Live session' }} | {{ fmtFull(session.startsAt) }} |
-                {{ session.meetingProvider }}
-              </p>
-            </template>
-            <h1
-              v-else-if="loading"
-              class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2"
-            >
-              Loading session…
-            </h1>
-            <h1
-              v-else
-              class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2"
-            >
-              Session unavailable
-            </h1>
+            <h2 class="lms-title">Will you attend?</h2>
+            <p v-if="myRsvp" class="lms-meta rsvp-status">
+              Your RSVP: <strong class="capitalize">{{ myRsvp.rsvped }}</strong>
+            </p>
           </div>
-          <div v-if="session && !isPast" class="sm:pt-1">
-            <AddToCalendarMenu :session="session" />
+          <div class="lms-tabs rsvp-tabs" role="group" aria-label="Session RSVP">
+            <button
+              v-for="option in ['yes', 'maybe', 'no'] as const"
+              :key="option"
+              type="button"
+              class="lms-tab capitalize"
+              :aria-pressed="myRsvp?.rsvped === option"
+              :disabled="updating || !!isPast"
+              @click="setRsvp(option)"
+            >
+              {{ option }}
+            </button>
           </div>
         </div>
-      </Container>
-    </Section>
 
-    <Section class="!py-10">
-      <Container class="max-w-3xl flex flex-col gap-6">
-        <UiCard v-if="loading" class="p-10 bg-surface text-center" role="status">
-          <Icon icon="lucide:loader-2" width="24" class="animate-spin text-brand-violet mx-auto" />
-        </UiCard>
+        <div
+          v-if="myRsvp && (myRsvp.rsvped === 'yes' || myRsvp.rsvped === 'maybe') && !isPast"
+          class="rsvp-cal"
+        >
+          <span class="lms-meta">RSVP confirmed. Sync this session to your calendar.</span>
+          <AddToCalendarMenu :session="session" size="sm" variant="ghost" label="Add to calendar" />
+        </div>
 
-        <UiCard v-else-if="error && !session" class="p-6 bg-surface" role="alert">
-          <Body class="text-rose-700 dark:text-rose-300 text-sm">{{ error }}</Body>
-        </UiCard>
+        <div v-if="isJoinable && session.meetingUrl" class="session-join">
+          <a
+            :href="session.meetingUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="lms-action"
+          >
+            Join session
+          </a>
+          <p class="lms-meta">Opens {{ session.meetingProvider }} in a new tab.</p>
+        </div>
+        <p v-else-if="!isPast" class="lms-meta session-note">
+          The join link will appear here 15 minutes before the session starts.
+        </p>
+        <p v-else class="lms-meta session-note">
+          <a
+            v-if="session.recordingUrl"
+            :href="session.recordingUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="lms-thread"
+          >
+            Watch recording
+          </a>
+          <span v-else>This session has ended.</span>
+        </p>
 
-        <template v-else-if="session">
-          <UiCard v-if="session.description" class="p-6 md:p-8 bg-surface">
-            <h2 class="font-display text-lg font-semibold text-ink mb-3">Agenda</h2>
-            <p class="text-sm text-ink/85 whitespace-pre-line leading-relaxed">
-              {{ session.description }}
-            </p>
-          </UiCard>
-
-          <UiCard v-if="!isMentor" class="p-6 md:p-8 bg-surface">
-            <div class="flex flex-wrap items-start justify-between gap-4 mb-5">
-              <div>
-                <h2 class="font-display text-lg font-semibold text-ink mb-1">Will you attend?</h2>
-                <p v-if="myRsvp" class="text-xs text-ink/65">
-                  Your RSVP: <strong class="capitalize text-ink">{{ myRsvp.rsvped }}</strong>
-                </p>
-              </div>
-              <div class="flex gap-2" role="group" aria-label="Session RSVP">
-                <button
-                  v-for="option in ['yes', 'maybe', 'no'] as const"
-                  :key="option"
-                  type="button"
-                  :aria-pressed="myRsvp?.rsvped === option"
-                  :disabled="updating || !!isPast"
-                  class="px-3.5 py-2 min-h-10 rounded-xl text-xs font-semibold border hairline-ink transition-colors capitalize focus-ring-brand"
-                  :class="
-                    myRsvp?.rsvped === option
-                      ? 'bg-brand-violet text-white border-brand-violet'
-                      : 'bg-paper text-ink/75 hover:bg-ink/5 hover:text-ink'
-                  "
-                  @click="setRsvp(option)"
-                >
-                  {{ option }}
-                </button>
-              </div>
-            </div>
-
-            <div
-              v-if="myRsvp && (myRsvp.rsvped === 'yes' || myRsvp.rsvped === 'maybe') && !isPast"
-              class="mb-5 p-3.5 rounded-xl wash-ink-6 border hairline-ink flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-ink/75"
-            >
-              <span>RSVP confirmed. Sync this session to your personal calendar.</span>
-              <AddToCalendarMenu
-                :session="session"
-                size="sm"
-                variant="ghost"
-                label="Add to calendar"
-              />
-            </div>
-
-            <div v-if="isJoinable && session.meetingUrl" class="flex flex-col gap-2">
-              <a
-                :href="session.meetingUrl"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 rounded-xl bg-brand-violet text-white text-sm font-semibold hover:opacity-90 transition-opacity w-fit focus-ring-brand"
-              >
-                <Icon icon="lucide:video" width="14" />
-                Join session
-              </a>
-              <p class="text-xs text-ink/55">Opens {{ session.meetingProvider }} in a new tab.</p>
-            </div>
-            <div v-else-if="!isPast" class="text-sm text-ink/65">
-              The join link will appear here 15 minutes before the session starts.
-            </div>
-            <div v-else class="text-sm text-ink/65">
-              <span v-if="session.recordingUrl">
-                <a
-                  :href="session.recordingUrl"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="text-brand-violet underline focus-ring-brand"
-                >
-                  Watch recording
-                </a>
-              </span>
-              <span v-else>This session has ended.</span>
-            </div>
-
-            <p v-if="error" class="text-sm text-rose-700 dark:text-rose-300 mt-3" role="alert">
-              {{ error }}
-            </p>
-          </UiCard>
-        </template>
-      </Container>
-    </Section>
-  </div>
+        <p v-if="error" class="lms-error session-note" role="alert">{{ error }}</p>
+      </section>
+    </template>
+  </article>
 </template>
+
+<style scoped>
+.session-desk {
+  max-width: 48rem;
+  margin: 0 auto;
+}
+.session-head {
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--l-line);
+}
+.session-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.25rem;
+}
+.session-meta {
+  margin-top: 1rem;
+}
+.session-state {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 3rem 0;
+}
+.session-agenda {
+  margin-top: 1rem;
+  white-space: pre-line;
+}
+.rsvp-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+.rsvp-status {
+  margin-top: 0.45rem;
+}
+.rsvp-tabs {
+  margin-top: 0;
+}
+.rsvp-cal {
+  margin-top: 1.5rem;
+  padding: 0.9rem 1.15rem;
+  border: 1px solid var(--l-line);
+  border-radius: 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.session-join {
+  margin-top: 1.75rem;
+  display: grid;
+  gap: 0.35rem;
+}
+.session-note {
+  margin-top: 1.5rem;
+}
+</style>

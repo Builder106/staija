@@ -17,7 +17,6 @@ import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import Body from '../../components/ui/Body.vue';
 import Container from '../../components/ui/Container.vue';
-import Eyebrow from '../../components/ui/Eyebrow.vue';
 import Heading from '../../components/ui/Heading.vue';
 import Section from '../../components/ui/Section.vue';
 import UiButton from '../../components/ui/UiButton.vue';
@@ -74,7 +73,6 @@ onMounted(load);
   <Section class="!pt-12 !pb-24">
     <Container class="max-w-4xl">
       <div class="flex flex-col gap-3 mb-10">
-        <Eyebrow class="text-brand-violet">Admin</Eyebrow>
         <Heading :level="1">Referral leaderboard.</Heading>
         <Body class="text-ink/70 max-w-2xl">
           Top referrers from the /stay-connected share links. Counts increment when a referred
@@ -86,24 +84,24 @@ onMounted(load);
       <!-- Stat strip -->
       <div v-if="!loading && !error && rows.length > 0" class="grid grid-cols-3 gap-4 mb-8">
         <UiCard class="p-5 flex flex-col gap-1.5">
-          <Eyebrow class="text-brand-violet">Referrers shown</Eyebrow>
           <div class="font-display text-3xl font-semibold tracking-tight text-ink">
             {{ rows.length }}
           </div>
+          <span class="lms-meta text-brand-violet">Referrers shown</span>
           <p class="text-xs text-ink/60 m-0">Top 25 by signup count</p>
         </UiCard>
         <UiCard class="p-5 flex flex-col gap-1.5">
-          <Eyebrow class="text-brand-violet">Signups attributed</Eyebrow>
           <div class="font-display text-3xl font-semibold tracking-tight text-ink">
             {{ totalSignups }}
           </div>
+          <span class="lms-meta text-brand-violet">Signups attributed</span>
           <p class="text-xs text-ink/60 m-0">From the visible rows</p>
         </UiCard>
         <UiCard class="p-5 flex flex-col gap-1.5">
-          <Eyebrow class="text-brand-violet">Named / anonymous</Eyebrow>
           <div class="font-display text-3xl font-semibold tracking-tight text-ink">
             {{ identifiedCount }} <span class="text-ink/40 text-xl">/ {{ anonymousCount }}</span>
           </div>
+          <span class="lms-meta text-brand-violet">Named / anonymous</span>
           <p class="text-xs text-ink/60 m-0">Signed-in vs. cold visitors</p>
         </UiCard>
       </div>

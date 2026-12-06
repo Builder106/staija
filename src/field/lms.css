@@ -1,0 +1,509 @@
+/* STAIJA LMS ("The Desk"): shares the equation redesign's deep violet space,
+   faint adire ground (opacity 0.05), Madimi One display type, IBM Plex Sans
+   reading body, and thread-underline interaction verb — with zero navbar,
+   zero footer, and zero SaaS card boxes. Built for long-form readability. */
+
+.lms-site {
+  --l-ground: #160a33;
+  --l-elevated: #1e1042;
+  --l-ink: #fbf8ff;
+  --l-prose: #ede7fb;
+  --l-muted: #cbbff2;
+  --l-line: rgba(251, 248, 255, 0.16);
+  --l-line-strong: rgba(251, 248, 255, 0.34);
+  --l-accent: #ffcf4a;
+  --l-accent-text: #ffd76b;
+  --l-stepup: #ffcf4a;
+  --l-dyn: #5edbe7;
+  --l-ok: #7fe0a0;
+  --l-danger: #ff9c94;
+  --l-display: 'Madimi One', 'Madimi One Fallback', system-ui, sans-serif;
+  --l-text: 'IBM Plex Sans', 'IBM Plex Sans Fallback', system-ui, sans-serif;
+  --l-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  --l-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --l-gutter: clamp(1.25rem, 0.8rem + 2.2vw, 3rem);
+
+  /* Bridge Tailwind theme tokens for shared sub-components (QuizRunner, TutorDrawer, etc.) */
+  --color-paper: #160a33;
+  --color-surface: #1e1042;
+  --color-ink: #fbf8ff;
+
+  color-scheme: dark;
+  position: relative;
+  min-height: 100svh;
+  background:
+    radial-gradient(
+      circle at 86% 12%,
+      rgba(91, 45, 196, 0.42) 0%,
+      rgba(34, 16, 79, 0.25) 36%,
+      transparent 66%
+    ),
+    var(--l-ground);
+  color: var(--l-ink);
+  font-family: var(--l-text);
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+.lms-site[data-program='dynamerge'] {
+  --l-accent: #5edbe7;
+  --l-accent-text: #7be5ef;
+}
+
+/* Faint adire ground matching FieldLayout (opacity 0.05 keeps text razor-sharp) */
+.lms-site::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: url('./adire.svg') 0 0 / 240px 240px;
+  opacity: 0.05;
+}
+
+.lms-site :where(h1, h2, h3, h4, h5, h6, p, li, dt, dd) {
+  color: inherit;
+  margin: 0;
+}
+
+.lms-site :focus-visible {
+  outline: 2px solid var(--l-accent);
+  outline-offset: 3px;
+}
+
+/* ---------- Typography ---------- */
+
+.lms-display {
+  font-family: var(--l-display);
+  font-weight: 400;
+  font-size: clamp(2.25rem, 1.35rem + 3.2vw, 4rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+  color: var(--l-ink);
+}
+
+.lms-title {
+  font-family: var(--l-display);
+  font-weight: 400;
+  font-size: clamp(1.5rem, 1.15rem + 1.2vw, 2.1rem);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+  color: var(--l-ink);
+}
+
+.lms-heading {
+  font-family: var(--l-display);
+  font-weight: 400;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  color: var(--l-ink);
+}
+
+.lms-lede {
+  margin-top: 1.1rem;
+  max-width: 40rem;
+  font-size: clamp(1.0625rem, 0.98rem + 0.35vw, 1.22rem);
+  line-height: 1.6;
+  color: var(--l-prose);
+}
+
+.lms-prose {
+  max-width: 65ch;
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: var(--l-prose);
+}
+
+.lms-meta {
+  font-family: var(--l-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  color: var(--l-muted);
+}
+
+.lms-num {
+  font-family: var(--l-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Thread links, tabs, actions ---------- */
+
+.lms-thread {
+  color: var(--l-ink);
+  text-decoration: none;
+  background: linear-gradient(var(--l-accent), var(--l-accent)) left bottom / 0% 2px no-repeat;
+  padding-bottom: 2px;
+  transition:
+    color 0.3s var(--l-ease),
+    background-size 0.42s var(--l-ease);
+}
+
+.lms-thread:hover,
+.lms-thread:focus-visible,
+.lms-thread[aria-current='page'] {
+  background-size: 100% 2px;
+}
+
+.lms-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--l-muted);
+  text-decoration: none;
+  background: linear-gradient(var(--l-accent), var(--l-accent)) left bottom / 0% 2px no-repeat;
+  padding-bottom: 2px;
+  transition:
+    color 0.3s var(--l-ease),
+    background-size 0.4s var(--l-ease);
+}
+
+.lms-back:hover,
+.lms-back:focus-visible {
+  color: var(--l-ink);
+  background-size: 100% 2px;
+}
+
+.lms-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin-top: 1.75rem;
+}
+
+.lms-tab {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.35rem 0;
+  border: 0;
+  background: linear-gradient(var(--l-accent), var(--l-accent)) left bottom / 0% 2px no-repeat;
+  color: var(--l-muted);
+  font: inherit;
+  font-size: 0.98rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    color 0.3s var(--l-ease),
+    background-size 0.42s var(--l-ease);
+}
+
+.lms-tab:hover,
+.lms-tab:focus-visible {
+  color: var(--l-ink);
+}
+
+.lms-tab[aria-current='page'],
+.lms-tab[aria-pressed='true'] {
+  color: var(--l-ink);
+  background-size: 100% 2px;
+}
+
+/* Primary action: Madimi One display type with an extending accent thread */
+.lms-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-height: 3rem;
+  padding: 0.35rem 0;
+  border: 0;
+  background: none;
+  color: var(--l-ink);
+  font-family: var(--l-display);
+  font-size: clamp(1.25rem, 1.05rem + 0.7vw, 1.65rem);
+  line-height: 1.1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.3s var(--l-ease);
+}
+
+.lms-action::after {
+  content: '';
+  width: 2.25rem;
+  height: 2px;
+  background: var(--l-accent);
+  transform-origin: left;
+  transition: scale 0.45s var(--l-ease);
+}
+
+.lms-action:hover,
+.lms-action:focus-visible {
+  color: var(--l-accent-text);
+}
+
+.lms-action:hover::after,
+.lms-action:focus-visible::after {
+  scale: 1.9 1;
+}
+
+.lms-action:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.lms-action.is-quiet {
+  font-family: var(--l-text);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* ---------- Hairline rows (replaces SaaS cards) ---------- */
+
+.lms-rows {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+}
+
+.lms-rows > li {
+  border-top: 1px solid var(--l-line);
+}
+
+.lms-rows > li:last-child {
+  border-bottom: 1px solid var(--l-line);
+}
+
+.lms-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.15rem 0.25rem;
+  color: var(--l-ink);
+  text-decoration: none;
+  transition: translate 0.32s var(--l-ease);
+}
+
+.lms-row:hover,
+.lms-row:focus-visible {
+  translate: 0.4rem 0;
+}
+
+.lms-row-title {
+  font-family: var(--l-display);
+  font-size: 1.22rem;
+  line-height: 1.25;
+  color: var(--l-ink);
+  display: inline;
+  background: linear-gradient(var(--l-accent), var(--l-accent)) left bottom / 0% 2px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 0.42s var(--l-ease);
+}
+
+.lms-row:hover .lms-row-title,
+.lms-row:focus-visible .lms-row-title {
+  background-size: 100% 2px;
+}
+
+/* ---------- Quiet surface panels & forms ---------- */
+
+.lms-panel {
+  border-top: 1px solid var(--l-line);
+  padding-top: 2rem;
+  margin-top: 2.5rem;
+}
+
+.lms-well {
+  background: rgba(30, 16, 66, 0.72);
+  border: 1px solid var(--l-line);
+  border-radius: 1rem;
+  padding: clamp(1.25rem, 1rem + 1vw, 2rem);
+}
+
+.lms-input {
+  width: 100%;
+  min-height: 2.85rem;
+  padding: 0.6rem 0;
+  border: 0;
+  border-bottom: 1.5px solid var(--l-line);
+  border-radius: 0;
+  background: linear-gradient(var(--l-accent), var(--l-accent)) left bottom / 0% 2px no-repeat;
+  color: var(--l-ink);
+  font: inherit;
+  font-size: 1rem;
+  transition:
+    border-color 0.25s var(--l-ease),
+    background-size 0.4s var(--l-ease);
+}
+
+.lms-input:hover {
+  border-bottom-color: var(--l-line-strong);
+}
+
+.lms-input:focus {
+  outline: none;
+  border-bottom-color: transparent;
+  background-size: 100% 2px;
+}
+
+.lms-input::placeholder {
+  color: rgba(203, 191, 242, 0.55);
+}
+
+textarea.lms-input {
+  min-height: 7.5rem;
+  resize: vertical;
+  line-height: 1.6;
+}
+
+.lms-label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--l-muted);
+}
+
+.lms-label:focus-within {
+  color: var(--l-accent-text);
+}
+
+.lms-error {
+  color: var(--l-danger);
+  font-size: 0.9375rem;
+}
+
+.lms-ok {
+  color: var(--l-ok);
+}
+
+/* High-contrast prose inside RichText on the dark desk */
+.lms-site .rich-text {
+  color: var(--l-prose);
+  font-size: 1.0625rem;
+  line-height: 1.78;
+}
+.lms-site .rich-text h1,
+.lms-site .rich-text h2,
+.lms-site .rich-text h3,
+.lms-site .rich-text h4 {
+  font-family: var(--l-display);
+  font-weight: 400;
+  color: var(--l-ink);
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+}
+.lms-site .rich-text p {
+  margin-bottom: 1.15rem;
+}
+.lms-site .rich-text a {
+  color: var(--l-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.lms-site .rich-text code {
+  background: rgba(251, 248, 255, 0.1);
+  color: var(--l-ink);
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.35rem;
+  font-family: var(--l-mono);
+  font-size: 0.9em;
+}
+.lms-site .rich-text pre {
+  background: rgba(14, 6, 36, 0.85);
+  border: 1px solid var(--l-line);
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  margin: 1.25rem 0;
+}
+.lms-site .rich-text blockquote {
+  border: 1px solid var(--l-line);
+  background: rgba(30, 16, 66, 0.55);
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  margin: 1.25rem 0;
+  color: var(--l-prose);
+}
+
+/* Harmonize shared Tailwind utility classes inside the dark violet desk so
+   remaining sub-views never flash white or drop contrast on dark violet. */
+.lms-site .bg-paper {
+  background-color: transparent;
+}
+.lms-site .bg-surface {
+  background-color: rgba(30, 16, 66, 0.64);
+  border-color: var(--l-line);
+}
+.lms-site .wash-violet-6 {
+  background-color: transparent;
+}
+.lms-site .hairline-ink {
+  border-color: var(--l-line);
+}
+.lms-site .text-brand-violet {
+  color: var(--l-accent-text);
+}
+.lms-site .text-red-700,
+.lms-site .text-rose-700 {
+  color: #ff9c94;
+}
+.lms-site .text-emerald-700,
+.lms-site .text-emerald-800 {
+  color: #7fe0a0;
+}
+.lms-site .text-amber-700,
+.lms-site .text-amber-800 {
+  color: #ffd76b;
+}
+.lms-site .bg-red-50,
+.lms-site .bg-rose-50,
+.lms-site .bg-red-50\/60 {
+  background-color: rgba(255, 110, 110, 0.12);
+  border-color: rgba(255, 156, 148, 0.35);
+}
+.lms-site .bg-emerald-50,
+.lms-site .bg-emerald-50\/40 {
+  background-color: rgba(127, 224, 160, 0.12);
+  border-color: rgba(127, 224, 160, 0.32);
+}
+.lms-site .bg-amber-50,
+.lms-site .bg-amber-50\/30 {
+  background-color: rgba(255, 207, 74, 0.12);
+  border-color: rgba(255, 207, 74, 0.32);
+}
+.lms-site .bg-blue-50 {
+  background-color: rgba(94, 219, 231, 0.12);
+  border-color: rgba(94, 219, 231, 0.32);
+  color: #7be5ef;
+}
+.lms-site h1,
+.lms-site h2 {
+  font-family: var(--l-display);
+  font-weight: 400;
+}
+.lms-site .bg-brand-violet {
+  background-color: var(--l-accent);
+  color: #160a33;
+}
+.lms-site .bg-brand-violet:hover {
+  background-color: var(--l-accent-text);
+}
+.lms-site input:not([type='checkbox']):not([type='radio']):not([type='file']),
+.lms-site textarea,
+.lms-site select {
+  background-color: var(--l-field, rgba(22, 10, 51, 0.72));
+  color: var(--l-ink);
+  border-color: var(--l-line);
+}
+.lms-site input::placeholder,
+.lms-site textarea::placeholder {
+  color: var(--l-placeholder, rgba(203, 191, 242, 0.55));
+}
+
+/* Signature Adire violet-amber thread for loading placeholders
+   (see src/styles/skeleton.css). */
+.lms-site {
+  --skel-fill: rgba(203, 191, 242, 0.05);
+  --skel-line: rgba(251, 248, 255, 0.09);
+  --skel-sheen-a: rgba(183, 156, 255, 0.14);
+  --skel-sheen-b: rgba(255, 207, 74, 0.14);
+}

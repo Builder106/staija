@@ -3,7 +3,6 @@ import { Icon } from '@iconify/vue';
 import { computed, onMounted, ref, watchEffect } from 'vue';
 import Body from '../components/ui/Body.vue';
 import Container from '../components/ui/Container.vue';
-import Eyebrow from '../components/ui/Eyebrow.vue';
 import Heading from '../components/ui/Heading.vue';
 import Section from '../components/ui/Section.vue';
 import UiCard from '../components/ui/UiCard.vue';
@@ -149,13 +148,13 @@ onMounted(loadData);
     <Container>
       <!-- Greeting -->
       <div class="flex flex-col gap-3 mb-12">
-        <Eyebrow class="text-brand-violet">{{ roleLabel }}</Eyebrow>
         <Heading :level="1"
           >Hi, <span class="text-brand-violet">{{ firstName }}</span>.</Heading
         >
+        <p class="lms-meta m-0">{{ roleLabel }}</p>
         <Body class="text-ink/70 max-w-xl">
           Review applications, manage users, set up mentor pairings. Editorial content lives in
-          Contentful — the link is below.
+          Contentful.
         </Body>
       </div>
 
@@ -186,24 +185,24 @@ onMounted(loadData);
         <!-- Stat cards -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-12">
           <UiCard class="p-6 flex flex-col gap-2">
-            <Eyebrow class="text-brand-violet">Needs review</Eyebrow>
             <div class="font-display text-4xl font-semibold tracking-tight text-ink">
               {{ submittedCount }}
             </div>
+            <span class="lms-meta text-brand-violet">Needs review</span>
             <p class="text-sm text-ink/60 m-0">Submitted, not yet opened</p>
           </UiCard>
           <UiCard class="p-6 flex flex-col gap-2">
-            <Eyebrow class="text-brand-violet">In review</Eyebrow>
             <div class="font-display text-4xl font-semibold tracking-tight text-ink">
               {{ underReviewCount }}
             </div>
+            <span class="lms-meta text-brand-violet">In review</span>
             <p class="text-sm text-ink/60 m-0">Decision pending</p>
           </UiCard>
           <UiCard class="p-6 flex flex-col gap-2">
-            <Eyebrow class="text-brand-violet">Accepted</Eyebrow>
             <div class="font-display text-4xl font-semibold tracking-tight text-ink">
               {{ acceptedCount }}
             </div>
+            <span class="lms-meta text-brand-violet">Accepted</span>
             <p class="text-sm text-ink/60 m-0">Across all cohorts</p>
           </UiCard>
           <!-- Deferred: surfaces the cycle-change re-offer queue at
@@ -218,10 +217,10 @@ onMounted(loadData);
               class="p-6 flex flex-col gap-2"
               :class="deferredCount > 0 ? '!border-amber-200 bg-amber-50/30' : ''"
             >
-              <Eyebrow class="text-amber-700">Deferred</Eyebrow>
               <div class="font-display text-4xl font-semibold tracking-tight text-ink">
                 {{ deferredCount }}
               </div>
+              <span class="lms-meta text-amber-700">Deferred</span>
               <p class="text-sm text-ink/60 m-0">
                 {{
                   deferredCount === 1 ? 'Awaiting re-offer' : 'Awaiting re-offer when cycle opens'

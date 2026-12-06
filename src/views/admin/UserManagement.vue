@@ -6,7 +6,6 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import Body from '../../components/ui/Body.vue';
 import Container from '../../components/ui/Container.vue';
-import Eyebrow from '../../components/ui/Eyebrow.vue';
 import Heading from '../../components/ui/Heading.vue';
 import Section from '../../components/ui/Section.vue';
 import UiButton from '../../components/ui/UiButton.vue';
@@ -428,11 +427,10 @@ onMounted(() => {
 
 <template>
   <div class="flex flex-col bg-paper min-h-screen">
-    <Section class="!pt-12 !pb-8 wash-violet-6 border-b hairline-ink">
+    <Section class="!pt-12 !pb-8 border-b hairline-ink">
       <Container>
         <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
           <div>
-            <Eyebrow class="text-brand-violet mb-3 block">Admin</Eyebrow>
             <Heading :level="1" class="mb-3">
               User <span class="text-brand-violet">management</span>.
             </Heading>
@@ -612,14 +610,12 @@ onMounted(() => {
                       v-if="user.disabled"
                       class="inline-flex items-center gap-1 text-xs font-medium text-red-700"
                     >
-                      <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
                       Disabled
                     </span>
                     <span
                       v-else
                       class="inline-flex items-center gap-1 text-xs font-medium text-emerald-700"
                     >
-                      <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                       Active
                     </span>
                   </td>
@@ -1007,7 +1003,7 @@ onMounted(() => {
               </dl>
 
               <div>
-                <Eyebrow class="text-brand-violet mb-2 block">Recent activity</Eyebrow>
+                <h3 class="lms-meta text-brand-violet mb-2">Recent activity</h3>
                 <div v-if="userAuditLogs.length === 0" class="text-ink/50 text-sm">
                   No recorded activity.
                 </div>

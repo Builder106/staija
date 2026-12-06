@@ -10,6 +10,7 @@ import { installAnalyticsRouter } from './services/analytics';
 import { captureReferrerFromUrl } from './services/referrals';
 import { startVersionWatcher } from './services/versionCheck';
 import './style.css';
+import './field/lms.css';
 import './styles/legacy.css';
 
 // Auto-reload long-lived tabs when a new deploy ships. Without this,

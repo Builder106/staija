@@ -83,7 +83,7 @@ watch(user, (nextUser, prevUser) => {
 </script>
 
 <template>
-  <div class="flex flex-col bg-paper min-h-screen">
+  <div class="flex flex-col min-h-screen">
     <Section class="!pt-10 !pb-8 border-b hairline-ink">
       <Container class="max-w-2xl">
         <RouterLink

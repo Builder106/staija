@@ -2,11 +2,6 @@
 import { Icon } from '@iconify/vue';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import Body from '../../components/ui/Body.vue';
-import Container from '../../components/ui/Container.vue';
-import Section from '../../components/ui/Section.vue';
-import UiButton from '../../components/ui/UiButton.vue';
-import UiCard from '../../components/ui/UiCard.vue';
 import { DatabaseService } from '../../services/database';
 import {
   AuthService,
@@ -165,136 +160,125 @@ watch(studentId, loadData);
 </script>
 
 <template>
-  <div class="flex flex-col bg-paper min-h-screen">
-    <Section class="!pt-10 !pb-8 border-b hairline-ink">
-      <Container class="max-w-3xl">
-        <RouterLink
-          to="/mentor"
-          class="inline-flex items-center gap-1.5 text-sm text-ink/60 hover:text-ink mb-4 focus-ring-brand"
-        >
-          <Icon icon="lucide:arrow-left" width="14" />
-          Back to your students
-        </RouterLink>
+  <article class="fb-desk">
+    <header class="fb-head">
+      <RouterLink to="/mentor" class="lms-back">
+        <Icon icon="lucide:arrow-left" width="15" />
+        Back to your students
+      </RouterLink>
 
-        <h1
-          v-if="loading"
-          class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2"
-        >
-          Loading feedback…
-        </h1>
-        <h1
-          v-else-if="notAssigned || error"
-          class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2"
-        >
-          Mentor feedback
-        </h1>
-        <template v-else>
-          <h1 class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2">
-            {{ studentName }}
-          </h1>
-          <p class="font-mono text-xs text-ink/60">
-            Mentor feedback<template v-if="programLabel"> | {{ programLabel }}</template
-            ><template v-if="studentProfile?.email"> | {{ studentProfile.email }}</template>
-          </p>
-        </template>
-      </Container>
-    </Section>
+      <h1 v-if="loading" class="lms-display">Loading feedback…</h1>
+      <h1 v-else-if="notAssigned || error" class="lms-display">Mentor feedback</h1>
+      <template v-else>
+        <h1 class="lms-display">{{ studentName }}</h1>
+        <p class="lms-meta fb-meta">
+          Mentor feedback<template v-if="programLabel"> | {{ programLabel }}</template
+          ><template v-if="studentProfile?.email"> | {{ studentProfile.email }}</template>
+        </p>
+      </template>
+    </header>
 
-    <Section class="!py-10">
-      <Container class="max-w-3xl flex flex-col gap-8">
-        <UiCard v-if="loading" class="p-10 bg-surface text-center" role="status">
-          <Icon icon="lucide:loader-2" width="24" class="animate-spin text-brand-violet mx-auto" />
-        </UiCard>
+    <div v-if="loading" class="fb-state" role="status">
+      <Icon icon="lucide:loader-2" width="22" class="animate-spin" />
+      <span class="lms-meta">Loading…</span>
+    </div>
 
-        <UiCard v-else-if="notAssigned" class="p-6 md:p-8 bg-surface">
-          <h2 class="font-display text-lg font-semibold text-ink mb-2">Not your student</h2>
-          <Body class="text-ink/75 text-sm">
-            You don't have an active mentor assignment for this student, so this feedback page isn't
-            available to you. If you think this is a mistake, email
-            <a
-              href="mailto:contact@staija.org"
-              class="text-brand-violet hover:underline focus-ring-brand"
-            >
-              contact@staija.org </a
-            >.
-          </Body>
-        </UiCard>
+    <section v-else-if="notAssigned" class="lms-panel">
+      <h2 class="lms-title">Not your student</h2>
+      <p class="lms-prose fb-note">
+        You don't have an active mentor assignment for this student, so this feedback page isn't
+        available to you. If you think this is a mistake, email
+        <a href="mailto:contact@staija.org" class="lms-thread">contact@staija.org</a>.
+      </p>
+    </section>
 
-        <UiCard
-          v-else-if="error"
-          class="flex flex-col gap-3 rounded-2xl border border-rose-200 bg-rose-50/70 dark:border-rose-800/50 dark:bg-rose-950/35 p-6"
-          role="alert"
-        >
-          <div class="flex items-center gap-3 text-rose-700 dark:text-rose-300">
-            <Icon icon="lucide:alert-circle" width="20" class="shrink-0" />
-            <span class="font-semibold">Couldn't load this page.</span>
+    <div v-else-if="error" class="fb-state lms-error" role="alert">
+      <Icon icon="lucide:alert-circle" width="18" />
+      <span>{{ error }}</span>
+    </div>
+
+    <template v-else>
+      <section class="lms-panel">
+        <h2 class="lms-title">Leave feedback</h2>
+        <p class="lms-prose fb-note">
+          Visible to you and to STAIJA staff. Don't include anything you wouldn't want the student
+          to read eventually, as they may see this in a future student view.
+        </p>
+        <form class="fb-form" @submit.prevent="handleSubmit">
+          <textarea
+            v-model="draft"
+            rows="6"
+            :disabled="submitting"
+            placeholder="What's going well? What needs attention? Any concerns to flag?"
+            class="lms-input"
+          />
+          <p v-if="submitError" role="alert" class="lms-error">{{ submitError }}</p>
+          <div class="fb-actions">
+            <span class="lms-meta">
+              {{ draft.trim().length }} character{{ draft.trim().length === 1 ? '' : 's' }}
+            </span>
+            <button type="submit" class="lms-action" :disabled="submitting || !draft.trim()">
+              {{ submitting ? 'Submitting…' : 'Submit feedback' }}
+            </button>
           </div>
-          <p class="text-sm text-ink/75 m-0">{{ error }}</p>
-        </UiCard>
+        </form>
+      </section>
 
-        <template v-else>
-          <!-- New feedback form -->
-          <UiCard class="p-6 md:p-8 bg-surface">
-            <h2 class="font-display text-lg font-semibold text-ink mb-2">Leave feedback</h2>
-            <Body class="text-ink/65 mb-5 text-sm">
-              Visible to you and to STAIJA staff. Don't include anything you wouldn't want the
-              student to read eventually, as they may see this in a future student view.
-            </Body>
-            <form class="flex flex-col gap-4" @submit.prevent="handleSubmit">
-              <textarea
-                v-model="draft"
-                rows="6"
-                :disabled="submitting"
-                placeholder="What's going well? What needs attention? Any concerns to flag?"
-                class="w-full rounded-xl border hairline-ink bg-paper px-4 py-3 text-base leading-relaxed font-sans text-ink placeholder:text-ink/45 focus:border-brand-violet focus-ring-brand disabled:opacity-60"
-              />
-              <p
-                v-if="submitError"
-                role="alert"
-                class="text-sm text-rose-700 dark:text-rose-300 m-0"
-              >
-                {{ submitError }}
-              </p>
-              <div class="flex items-center justify-between gap-4">
-                <span class="font-mono text-xs text-ink/55 tabular-nums">
-                  {{ draft.trim().length }} character{{ draft.trim().length === 1 ? '' : 's' }}
-                </span>
-                <UiButton variant="primary" type="submit" :disabled="submitting || !draft.trim()">
-                  <Icon
-                    v-if="submitting"
-                    icon="lucide:loader-2"
-                    width="16"
-                    class="animate-spin mr-1.5"
-                  />
-                  {{ submitting ? 'Submitting…' : 'Submit feedback' }}
-                </UiButton>
-              </div>
-            </form>
-          </UiCard>
-
-          <!-- Past feedback -->
-          <div>
-            <h2 class="font-display text-lg font-semibold text-ink mb-4">Your past feedback</h2>
-            <div v-if="pastFeedback.length === 0" class="text-sm text-ink/60">
-              You haven't left any feedback for this student yet.
-            </div>
-            <div v-else class="flex flex-col gap-4">
-              <UiCard
-                v-for="entry in pastFeedback"
-                :key="entry.id ?? entry.content"
-                class="p-5 bg-surface"
-              >
-                <p class="font-mono text-xs text-ink/55 tabular-nums mb-2">
-                  {{ timeAgo(entry.submittedAt) }}
-                </p>
-                <p class="text-base text-ink leading-relaxed whitespace-pre-wrap m-0">
-                  {{ entry.content }}
-                </p>
-              </UiCard>
-            </div>
-          </div>
-        </template>
-      </Container>
-    </Section>
-  </div>
+      <section class="lms-panel">
+        <h2 class="lms-title">Your past feedback</h2>
+        <p v-if="pastFeedback.length === 0" class="lms-meta fb-note">
+          You haven't left any feedback for this student yet.
+        </p>
+        <ul v-else class="lms-rows">
+          <li v-for="entry in pastFeedback" :key="entry.id ?? entry.content" class="fb-entry">
+            <p class="lms-meta">{{ timeAgo(entry.submittedAt) }}</p>
+            <p class="lms-prose fb-entry-body">{{ entry.content }}</p>
+          </li>
+        </ul>
+      </section>
+    </template>
+  </article>
 </template>
+
+<style scoped>
+.fb-desk {
+  max-width: 48rem;
+  margin: 0 auto;
+}
+.fb-head {
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--l-line);
+}
+.fb-meta {
+  margin-top: 1rem;
+}
+.fb-state {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 3rem 0;
+}
+.fb-note {
+  margin-top: 0.85rem;
+}
+.fb-form {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+.fb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.fb-entry {
+  padding: 1.25rem 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.fb-entry-body {
+  white-space: pre-wrap;
+}
+</style>
