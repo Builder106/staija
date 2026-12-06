@@ -1,0 +1,60 @@
+/* Loading placeholders ("Adire thread").
+   Blocks are still, quiet fabric. One sheen travels across the whole
+   page: every .skel paints the same viewport-sized gradient
+   (background-attachment: fixed), so the band lights blocks in reading
+   order instead of each block throbbing on its own. Themes override the
+   --skel-* tokens only. */
+:root {
+  --skel-fill: color-mix(in srgb, var(--color-ink) 6%, transparent);
+  --skel-line: color-mix(in srgb, var(--color-ink) 7%, transparent);
+  --skel-sheen-a: color-mix(in srgb, var(--color-brand-violet) 16%, transparent);
+  --skel-sheen-b: color-mix(in srgb, var(--color-brand-sky) 16%, transparent);
+  --skel-duration: 2.4s;
+}
+
+.skel-group {
+  animation: skel-in 220ms ease-out 150ms both;
+}
+
+.skel {
+  display: block;
+  border-radius: 0.375rem;
+  border: 1px solid var(--skel-line);
+  background-color: var(--skel-fill);
+  background-image: linear-gradient(
+    105deg,
+    transparent 38%,
+    var(--skel-sheen-a) 47%,
+    var(--skel-sheen-b) 53%,
+    transparent 62%
+  );
+  background-size: 250vw 100vh;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  animation: skel-thread var(--skel-duration) cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+.skel-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.skel-line {
+  border-radius: 0.25rem;
+}
+
+@keyframes skel-thread {
+  from {
+    background-position: 120vw 0;
+  }
+  to {
+    background-position: -150vw 0;
+  }
+}
+
+@keyframes skel-in {
+  from {
+    opacity: 0;
+  }
+}
+

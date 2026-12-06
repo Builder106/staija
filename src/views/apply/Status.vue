@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import SkeletonGroup from '../../components/ui/SkeletonGroup.vue';
+import SkeletonText from '../../components/ui/SkeletonText.vue';
 import { Icon } from '@iconify/vue';
 import { httpsCallable } from 'firebase/functions';
 import { computed, onMounted, ref } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import Body from '../../components/ui/Body.vue';
 import Container from '../../components/ui/Container.vue';
-import Eyebrow from '../../components/ui/Eyebrow.vue';
 import Heading from '../../components/ui/Heading.vue';
 import Section from '../../components/ui/Section.vue';
 import UiButton from '../../components/ui/UiButton.vue';
@@ -292,9 +293,16 @@ function refStatusClass(s: ReferenceWithStatus['status']) {
   <div class="flex flex-col bg-paper min-h-screen">
     <Section v-if="loading" class="!py-24">
       <Container class="max-w-3xl flex flex-col gap-6">
-        <div class="h-4 w-32 bg-ink/5 rounded animate-pulse" />
-        <div class="h-12 w-3/4 bg-ink/5 rounded animate-pulse" />
-        <div class="h-32 w-full bg-ink/5 rounded-2xl animate-pulse" />
+        <SkeletonGroup label="Loading application status" class="flex flex-col gap-6">
+          <SkeletonText size="meta" width="8rem" />
+          <SkeletonText size="h1" width="65%" />
+          <UiCard class="p-6 flex flex-col gap-5">
+            <div v-for="i in 4" :key="i" class="flex items-center gap-4">
+              <span class="skel !rounded-full w-6 h-6 shrink-0" />
+              <SkeletonText class="flex-1" :width="['40%', '55%', '35%', '48%'][i - 1]" />
+            </div>
+          </UiCard>
+        </SkeletonGroup>
       </Container>
     </Section>
 
@@ -309,7 +317,7 @@ function refStatusClass(s: ReferenceWithStatus['status']) {
     </Section>
 
     <template v-else-if="application">
-      <Section class="!pt-12 !pb-8 wash-violet-6 border-b hairline-ink">
+      <Section class="!pt-12 !pb-8 border-b hairline-ink">
         <Container class="max-w-3xl">
           <RouterLink
             to="/applicant"
@@ -318,10 +326,10 @@ function refStatusClass(s: ReferenceWithStatus['status']) {
             <Icon icon="lucide:arrow-left" width="16" /> All applications
           </RouterLink>
 
-          <Eyebrow class="text-brand-violet mb-3 block">{{ programLabel }} application</Eyebrow>
-          <Heading :level="1" class="mb-4">
+          <Heading :level="1" class="mb-2">
             {{ application.personalInfo?.firstName }} {{ application.personalInfo?.lastName }}
           </Heading>
+          <p class="lms-meta mb-4">{{ programLabel }} application</p>
 
           <div class="flex flex-wrap items-center gap-3">
             <span
@@ -370,10 +378,10 @@ function refStatusClass(s: ReferenceWithStatus['status']) {
                 <Icon :icon="decisionMeta.icon" width="22" />
               </div>
               <div class="flex-1 min-w-0">
-                <Eyebrow class="text-ink/55 mb-1 block">{{ decisionMeta.eyebrow }}</Eyebrow>
                 <h2 class="font-display text-xl md:text-2xl font-semibold m-0 text-ink">
                   {{ decisionMeta.headline }}
                 </h2>
+                <p class="lms-meta mt-1">{{ decisionMeta.eyebrow }}</p>
               </div>
             </div>
 

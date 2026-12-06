@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SkeletonGroup from '../../components/ui/SkeletonGroup.vue';
+import SkeletonText from '../../components/ui/SkeletonText.vue';
 import { Icon } from '@iconify/vue';
 import { httpsCallable } from 'firebase/functions';
 import { Motion } from 'motion-v';
@@ -7,7 +9,6 @@ import { RouterLink, useRoute, useRouter } from 'vue-router';
 import AudioRecorder from '../../components/ui/AudioRecorder.vue';
 import Body from '../../components/ui/Body.vue';
 import Container from '../../components/ui/Container.vue';
-import Eyebrow from '../../components/ui/Eyebrow.vue';
 import FileUpload from '../../components/ui/FileUpload.vue';
 import Heading from '../../components/ui/Heading.vue';
 import Section from '../../components/ui/Section.vue';
@@ -1323,35 +1324,46 @@ watch(
          card) so the layout doesn't jump when the real content
          replaces it. -->
     <template v-else-if="initializing">
-      <Section class="!pt-12 !pb-8 wash-violet-6 border-b hairline-ink">
+      <Section class="!pt-12 !pb-8 border-b hairline-ink">
         <Container class="max-w-3xl">
-          <div class="h-4 w-24 bg-ink/10 rounded animate-pulse mb-3" />
-          <div class="h-10 w-2/3 bg-ink/10 rounded animate-pulse mb-6" />
-          <div class="h-3 w-3/4 bg-ink/10 rounded animate-pulse" />
+          <SkeletonGroup label="Loading your application" class="flex flex-col gap-4">
+            <SkeletonText size="h1" width="60%" />
+            <SkeletonText size="meta" width="30%" />
+            <SkeletonText :lines="2" class="mb-4" />
+            <div class="flex items-center gap-2">
+              <template v-for="i in 7" :key="i">
+                <span class="skel !rounded-full w-7 h-7 shrink-0" />
+                <span v-if="i < 7" class="skel h-px w-6 shrink-0" />
+              </template>
+            </div>
+          </SkeletonGroup>
         </Container>
       </Section>
       <Section class="!py-12">
         <Container class="max-w-3xl">
-          <div class="rounded-2xl border hairline-ink bg-surface p-10">
-            <div class="h-6 w-1/3 bg-ink/10 rounded animate-pulse mb-4" />
-            <div class="h-3 w-full bg-ink/10 rounded animate-pulse mb-2" />
-            <div class="h-3 w-5/6 bg-ink/10 rounded animate-pulse mb-8" />
-            <div class="h-12 w-full bg-ink/5 rounded-xl animate-pulse mb-3" />
-            <div class="h-12 w-full bg-ink/5 rounded-xl animate-pulse mb-3" />
-            <div class="h-12 w-full bg-ink/5 rounded-xl animate-pulse" />
-          </div>
+          <SkeletonGroup
+            label="Loading form"
+            class="rounded-2xl border hairline-ink bg-surface p-10 flex flex-col gap-6"
+          >
+            <SkeletonText size="h2" width="40%" />
+            <SkeletonText :lines="2" />
+            <div v-for="i in 3" :key="i" class="flex flex-col gap-2">
+              <SkeletonText size="meta" :width="['22%', '30%', '18%'][i - 1]" />
+              <span class="skel h-12 w-full !rounded-xl" />
+            </div>
+          </SkeletonGroup>
         </Container>
       </Section>
     </template>
 
     <template v-else>
       <!-- Header band -->
-      <Section class="!pt-12 !pb-8 wash-violet-6 border-b hairline-ink">
+      <Section class="!pt-10 !pb-8 border-b hairline-ink">
         <Container class="max-w-3xl">
-          <Eyebrow class="text-brand-violet mb-3 block">Apply | {{ program.scope }}</Eyebrow>
-          <Heading :level="1" class="mb-3">
+          <Heading :level="1" class="mb-2">
             {{ program.name }}
           </Heading>
+          <p class="lms-meta mb-3">Apply | {{ program.scope }}</p>
           <Body class="text-ink/70 mb-8">
             {{ program.ageRange }}. Plan to spend ~15 minutes. Your progress auto-saves on this
             device — you can pick up where you left off.

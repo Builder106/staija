@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SkeletonGroup from '../components/ui/SkeletonGroup.vue';
+import SkeletonText from '../components/ui/SkeletonText.vue';
 /**
  * /mentors — public-within-auth grid of every active mentor.
  *
@@ -23,7 +25,6 @@ import { computed, onMounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import Body from '../components/ui/Body.vue';
 import Container from '../components/ui/Container.vue';
-import Eyebrow from '../components/ui/Eyebrow.vue';
 import Heading from '../components/ui/Heading.vue';
 import Section from '../components/ui/Section.vue';
 import UiCard from '../components/ui/UiCard.vue';
@@ -107,12 +108,12 @@ onMounted(load);
 
 <template>
   <div class="flex flex-col bg-paper min-h-screen">
-    <Section class="!pt-12 !pb-8 wash-violet-6 border-b hairline-ink">
+    <Section class="!pt-10 !pb-8 border-b hairline-ink">
       <Container class="max-w-5xl">
-        <Eyebrow class="text-brand-violet mb-3 block">Network</Eyebrow>
         <Heading :level="1" class="!text-3xl md:!text-4xl !m-0">
           The mentors behind STAIJA.
         </Heading>
+        <p class="lms-meta mt-2">Mentor network</p>
         <Body class="text-ink/70 mt-4 max-w-2xl">
           Scientists, engineers, and builders volunteering time to STAIJA students across StepUp
           Scholars and Dynamerge. Click any mentor to see their background and when they're
@@ -138,9 +139,16 @@ onMounted(load);
           />
         </div>
 
-        <div v-if="loading" class="grid sm:grid-cols-2 gap-4">
-          <div v-for="i in 4" :key="i" class="h-40 bg-ink/5 rounded-2xl animate-pulse" />
-        </div>
+        <SkeletonGroup v-if="loading" label="Loading mentors" class="grid sm:grid-cols-2 gap-4">
+          <UiCard v-for="i in 4" :key="i" class="p-5 flex items-start gap-4">
+            <span class="skel !rounded-full w-14 h-14 shrink-0" />
+            <div class="flex-1 flex flex-col gap-3 pt-1">
+              <SkeletonText size="h3" width="55%" />
+              <SkeletonText :lines="2" />
+              <SkeletonText size="meta" width="40%" />
+            </div>
+          </UiCard>
+        </SkeletonGroup>
 
         <div
           v-else-if="error"

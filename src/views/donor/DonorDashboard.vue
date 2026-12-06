@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import SkeletonGroup from '../../components/ui/SkeletonGroup.vue';
+import SkeletonText from '../../components/ui/SkeletonText.vue';
 import { Icon } from '@iconify/vue';
 import { onMounted, ref } from 'vue';
 import Body from '../../components/ui/Body.vue';
 import Container from '../../components/ui/Container.vue';
-import Eyebrow from '../../components/ui/Eyebrow.vue';
 import Heading from '../../components/ui/Heading.vue';
 import Section from '../../components/ui/Section.vue';
 import UiButton from '../../components/ui/UiButton.vue';
@@ -80,10 +81,10 @@ onMounted(load);
   <div class="flex flex-col bg-paper min-h-screen">
     <Section class="!pb-8 !pt-12 md:!pt-16">
       <Container class="max-w-4xl">
-        <Eyebrow class="text-brand-violet mb-4 block">My Donations</Eyebrow>
-        <Heading :level="1" class="mb-4"
+        <Heading :level="1" class="mb-2"
           >Thanks{{ displayName ? `, ${displayName}` : '' }}.</Heading
         >
+        <p class="lms-meta mb-4">My Donations</p>
         <Body large class="text-ink/70">
           Here's a record of your support. You can cancel any monthly donation at any time — we'll
           never charge you again after that.
@@ -101,17 +102,17 @@ onMounted(load);
           {{ error }}
         </div>
 
-        <template v-if="loading">
-          <UiCard v-for="i in 3" :key="i" class="p-6 animate-pulse">
+        <SkeletonGroup v-if="loading" label="Loading donations" class="flex flex-col gap-4">
+          <UiCard v-for="i in 3" :key="i" class="p-6">
             <div class="flex justify-between gap-4">
               <div class="flex flex-col gap-3 flex-1">
-                <div class="h-4 w-32 bg-ink/5 rounded" />
-                <div class="h-6 w-24 bg-ink/5 rounded" />
+                <SkeletonText size="meta" width="8rem" />
+                <SkeletonText size="h3" width="6rem" />
               </div>
-              <div class="h-6 w-20 bg-ink/5 rounded-full" />
+              <span class="skel h-6 w-20 !rounded-full" />
             </div>
           </UiCard>
-        </template>
+        </SkeletonGroup>
 
         <template v-else-if="donations.length === 0">
           <UiCard class="p-12 text-center flex flex-col items-center gap-4">

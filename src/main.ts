@@ -12,6 +12,7 @@ import { startVersionWatcher } from './services/versionCheck';
 import './style.css';
 import './field/lms.css';
 import './styles/legacy.css';
+import './styles/skeleton.css';
 
 // Auto-reload long-lived tabs when a new deploy ships. Without this,
 // a tab that loaded its HTML at 9 AM keeps referencing the 9-AM chunk
@@ -41,4 +42,21 @@ router.afterEach(() => {
   captureReferrerFromUrl();
 });
 
-app.mount('#app');
+// Mount Vue behind the pre-mount Adire overlay once the initial route
+// resolves, then dissolve the overlay smoothly so any mid-weave load
+// settles into the page without a hard cut.
+router.isReady().then(() => {
+  app.mount('#app');
+
+  const pre = document.getElementById('pre');
+  if (!pre) return;
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      pre.classList.add('pre--done');
+      const remove = () => pre.remove();
+      pre.addEventListener('transitionend', remove, { once: true });
+      window.setTimeout(remove, 500);
+    });
+  });
+});

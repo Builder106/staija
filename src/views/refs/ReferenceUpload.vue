@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import SkeletonGroup from '../../components/ui/SkeletonGroup.vue';
+import SkeletonText from '../../components/ui/SkeletonText.vue';
 import { Icon } from '@iconify/vue';
 import { httpsCallable } from 'firebase/functions';
 import { onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 import Body from '../../components/ui/Body.vue';
 import Container from '../../components/ui/Container.vue';
-import Eyebrow from '../../components/ui/Eyebrow.vue';
 import FileUpload from '../../components/ui/FileUpload.vue';
 import Heading from '../../components/ui/Heading.vue';
 import Section from '../../components/ui/Section.vue';
@@ -112,12 +113,12 @@ onMounted(load);
 
 <template>
   <div class="flex flex-col bg-paper min-h-screen">
-    <Section class="!pt-12 !pb-8 wash-violet-6 border-b hairline-ink">
+    <Section class="!pt-10 !pb-8 border-b hairline-ink">
       <Container class="max-w-2xl">
-        <Eyebrow class="text-brand-violet mb-3 block">Reference upload</Eyebrow>
-        <Heading :level="1" class="mb-3">
+        <Heading :level="1" class="mb-2">
           Recommend a STAIJA <span class="text-brand-violet">applicant</span>.
         </Heading>
+        <p class="lms-meta mb-3">Reference upload</p>
         <Body class="text-ink/70">
           Thanks for being someone's reference. Upload a short letter or note — whatever you'd send
           for any other program is fine.
@@ -128,12 +129,11 @@ onMounted(load);
     <Section class="!py-12">
       <Container class="max-w-2xl">
         <UiCard class="p-6 md:p-10 bg-surface">
-          <div v-if="loading" class="flex flex-col gap-4">
-            <div class="h-6 w-48 bg-ink/5 rounded animate-pulse" />
-            <div class="h-4 w-full bg-ink/5 rounded animate-pulse" />
-            <div class="h-4 w-5/6 bg-ink/5 rounded animate-pulse" />
-            <div class="h-32 w-full bg-ink/5 rounded-xl animate-pulse mt-4" />
-          </div>
+          <SkeletonGroup v-if="loading" label="Loading reference request" class="flex flex-col gap-4">
+            <SkeletonText size="h2" width="12rem" />
+            <SkeletonText :lines="3" />
+            <span class="skel h-32 w-full !rounded-xl mt-4" />
+          </SkeletonGroup>
 
           <div v-else-if="tokenError" role="alert" class="flex flex-col items-start gap-4">
             <div

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SkeletonGroup from '../../components/ui/SkeletonGroup.vue';
+import SkeletonText from '../../components/ui/SkeletonText.vue';
 /**
  * Staff review surface — turns a submitted application into something a
  * reviewer can actually scan and decide on. The legacy layout (bare HTML
@@ -24,7 +26,6 @@ import { computed, onMounted, ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import Body from '../../components/ui/Body.vue';
 import Container from '../../components/ui/Container.vue';
-import Eyebrow from '../../components/ui/Eyebrow.vue';
 import Heading from '../../components/ui/Heading.vue';
 import Section from '../../components/ui/Section.vue';
 import UiButton from '../../components/ui/UiButton.vue';
@@ -389,13 +390,36 @@ onMounted(loadApplication);
     <!-- Loading skeleton: anchors the page width so the first paint
          doesn't reflow when the application data lands. -->
     <Section v-if="loading" class="!py-16">
-      <Container class="max-w-6xl flex flex-col gap-6">
-        <div class="h-4 w-32 bg-ink/5 rounded animate-pulse" />
-        <div class="h-12 w-3/4 bg-ink/5 rounded animate-pulse" />
-        <div class="grid lg:grid-cols-3 gap-6 mt-6">
-          <div class="lg:col-span-2 h-96 bg-ink/5 rounded-2xl animate-pulse" />
-          <div class="h-64 bg-ink/5 rounded-2xl animate-pulse" />
-        </div>
+      <Container class="max-w-6xl">
+        <SkeletonGroup label="Loading application" class="flex flex-col gap-6">
+          <SkeletonText size="meta" width="8rem" />
+          <div class="flex items-center gap-5">
+            <span class="skel !rounded-full w-16 h-16 md:w-20 md:h-20 shrink-0" />
+            <div class="flex-1 flex flex-col gap-3">
+              <SkeletonText size="h1" width="45%" />
+              <SkeletonText size="meta" width="25%" />
+              <div class="flex gap-3">
+                <span class="skel !rounded-full h-6 w-24" />
+                <span class="skel !rounded-full h-6 w-20" />
+                <span class="skel h-3 w-40 self-center" />
+              </div>
+            </div>
+          </div>
+          <div class="grid lg:grid-cols-3 gap-6 mt-6">
+            <div class="lg:col-span-2 flex flex-col gap-6">
+              <UiCard v-for="i in 2" :key="i" class="p-6 flex flex-col gap-4">
+                <SkeletonText size="h3" width="30%" />
+                <SkeletonText :lines="4" />
+              </UiCard>
+            </div>
+            <UiCard class="p-6 flex flex-col gap-4 self-start">
+              <SkeletonText size="h3" width="50%" />
+              <span class="skel h-11 w-full !rounded-xl" />
+              <span class="skel h-11 w-full !rounded-xl" />
+              <SkeletonText :lines="2" />
+            </UiCard>
+          </div>
+        </SkeletonGroup>
       </Container>
     </Section>
 
@@ -414,7 +438,7 @@ onMounted(loadApplication);
       <!-- Hero band: applicant identity at a glance. Mirrors the
            applicant-facing Status.vue header so staff scanning many
            applications get a consistent visual anchor at the top. -->
-      <Section class="!pt-12 !pb-8 wash-violet-6 border-b hairline-ink">
+      <Section class="!pt-12 !pb-8 border-b hairline-ink">
         <Container class="max-w-6xl">
           <RouterLink
             :to="`${adminBase}/applications`"
@@ -422,8 +446,6 @@ onMounted(loadApplication);
           >
             <Icon icon="lucide:arrow-left" width="16" /> All applications
           </RouterLink>
-
-          <Eyebrow class="text-brand-violet mb-3 block"> {{ programLabel }} application </Eyebrow>
 
           <div class="flex flex-col md:flex-row md:items-center gap-5">
             <img
@@ -436,6 +458,7 @@ onMounted(loadApplication);
               <Heading :level="1" class="!text-3xl md:!text-4xl !m-0">
                 {{ application.personalInfo.firstName }} {{ application.personalInfo.lastName }}
               </Heading>
+              <p class="lms-meta m-0">{{ programLabel }} application</p>
               <div class="flex flex-wrap items-center gap-3">
                 <span
                   class="inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold border"

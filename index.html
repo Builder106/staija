@@ -115,92 +115,90 @@
         font-size: 0.75rem;
         color: rgba(241, 245, 249, 0.8);
       }
+      /* Pre-mount ground. Same surface as .lms-site so the hand-off to
+         Vue is invisible: no emblem, just the page waiting for its words,
+         and one thread drawing along the top edge. */
+      html,
+      body {
+        background: #160a33;
+      }
+      html:has(.pre:not(.pre--done)),
+      body:has(.pre:not(.pre--done)) {
+        margin: 0;
+        overflow: hidden;
+      }
+      .pre {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background:
+          radial-gradient(circle at 86% 12%, rgba(91, 45, 196, 0.42) 0%, rgba(34, 16, 79, 0.25) 36%, transparent 66%),
+          #160a33;
+        color: #fbf8ff;
+        overflow: hidden;
+        transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .pre--done {
+        opacity: 0;
+        pointer-events: none;
+      }
+      /* The Adire cloth is ruled, then each square is dyed in turn,
+         then it settles to the faint ground the real pages use. Tiles
+         are real DOM copies (an SVG <pattern> won't repaint while its
+         contents animate). */
+      .pre-cloth {
+        position: fixed;
+        inset: 0;
+        opacity: 0.16;
+        animation: pre-settle 0.6s ease-out 2.1s forwards;
+      }
+      .pre-cloth .d {
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation-name: pre-draw;
+        animation-timing-function: cubic-bezier(0.5, 0, 0.2, 1);
+        animation-fill-mode: forwards;
+      }
+      .pre-cloth .f {
+        opacity: 0;
+        animation-name: pre-dye;
+        animation-fill-mode: forwards;
+      }
+      @keyframes pre-draw {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      @keyframes pre-dye {
+        to {
+          opacity: 1;
+        }
+      }
+      @keyframes pre-settle {
+        to {
+          opacity: 0.05;
+        }
+      }
     </style>
   </head>
   <body>
-    <div id="app">
-      <!-- Static skeleton: Remove flex:1 from main to prevent flexbox two-pass layout.
-           Wrapper: min-height: 100vh, flex column.
-           Header: flex-shrink-0, 85px.
-           Main: fixed height 3017px (matches Vue final render), NO flex:1.
-           Footer: flex-shrink-0, 559px.
-           This prevents the initial flex:1 sizing (viewport-constrained) then
-           min-height expansion that causes the layout shift. -->
-      <div
-        style="
-          display: flex;
-          flex-direction: column;
-          min-height: 100vh;
-          background: #f1f5f9;
-          color: #0b0e12;
-        "
-      >
-        <!-- Header: flex-shrink-0, fixed 85px -->
-        <header
-          style="
-            flex: 0 0 85px;
-            padding: 20px 1.5rem;
-            background: #f1f5f9;
-            border-bottom: 1px solid #e2e8f0;
-          "
-          aria-hidden="true"
-        >
-          <div
-            style="
-              max-width: 80rem;
-              margin: 0 auto;
-              display: flex;
-              align-items: center;
-              justify-content: space-between;
-              height: 100%;
-            "
-          >
-            <div
-              style="width: 40px; height: 40px; background: #e2e8f0; border-radius: 0.375rem"
-            ></div>
-            <nav style="display: none" aria-hidden="true"></nav>
-            <div style="min-width: 260px"></div>
-          </div>
-        </header>
-        <!-- Main: FIXED height 3017px (matches Lighthouse Vue render). NO flex:1.
-             This prevents the flex container from initially sizing main to
-             viewport-remaining (256px) then expanding to min-height (3017px). -->
-        <main style="height: 3017px; display: flex; flex-direction: column">
-          <!-- Section placeholders: fixed heights matching Lighthouse-measured Vue render.
-               Sum = 951+1+245+1+516+1+707+1+598 = 3021px (4px rounding vs 3017px). -->
-          <div style="height: 951px"></div>
-          <div style="height: 1px; background: rgba(14, 18, 23, 0.08)"></div>
-          <div style="height: 245px"></div>
-          <div style="height: 1px; background: rgba(14, 18, 23, 0.08)"></div>
-          <div style="height: 516px"></div>
-          <div style="height: 1px; background: rgba(14, 18, 23, 0.08)"></div>
-          <div style="height: 707px"></div>
-          <div style="height: 1px; background: rgba(14, 18, 23, 0.08)"></div>
-          <div style="height: 598px"></div>
-        </main>
-        <!-- Footer: flex-shrink-0, fixed 559px (matches Lighthouse) -->
-        <footer
-          style="
-            flex: 0 0 559px;
-            background: #0b0e12;
-            color: #f1f5f9;
-            font-family: 'IBM Plex Sans Fallback', Arial, sans-serif;
-          "
-          aria-hidden="true"
-        >
-          <div
-            style="
-              position: absolute;
-              top: 0;
-              left: 0;
-              right: 0;
-              height: 2px;
-              background: linear-gradient(90deg, #7c3aed, #06b6d4);
-            "
-          ></div>
-          <div style="height: 100%"></div>
-        </footer>
-      </div>
+    <div id="app"></div>
+    <div id="pre" class="pre" aria-hidden="true">
+        <svg class="pre-cloth" width="100%" height="100%" aria-hidden="true"><defs><g id="pre-tile" fill="none" stroke="#b79cff" stroke-width="2.2" stroke-linecap="round"><path d="M80 0V240M160 0V240" stroke-width="3" pathLength="1" class="d" style="animation-delay:0.07s;animation-duration:0.41s"/><path d="M0 80H240M0 160H240" stroke-width="3" pathLength="1" class="d" style="animation-delay:0.20s;animation-duration:0.41s"/><circle cx="40" cy="40" r="28" pathLength="1" class="d" style="animation-delay:0.45s;animation-duration:0.27s"/><circle cx="40" cy="40" r="18" pathLength="1" class="d" style="animation-delay:0.53s;animation-duration:0.27s"/><circle cx="40" cy="40" r="8" pathLength="1" class="d" style="animation-delay:0.60s;animation-duration:0.27s"/><circle cx="40" cy="40" r="2" fill="#b79cff" stroke="none" class="f" style="animation-delay:0.72s;animation-duration:0.11s"/><circle cx="94" cy="14" r="3" fill="#b79cff" stroke="none" class="f" style="animation-delay:0.59s;animation-duration:0.11s"/><circle cx="110" cy="14" r="3" fill="#b79cff" stroke="none" class="f" style="animation-delay:0.61s;animation-duration:0.11s"/><circle cx="126" cy="14" r="3" fill="#b79cff" stroke="none" class="f" style="animation-delay:0.63s;animation-duration:0.11s"/><circle cx="142" cy="14" r="3" fill="#b79cff" stroke="none" class="f" style="animation-delay:0.65s;animation-duration:0.11s"/><circle cx="94" cy="32" r="3" fill="#b79cff" stroke="none" class="f" style="animation-delay:0.67s;animation-duration:0.11s"/><circle cx="110" cy="32" r="3" fill="#b79cff" stroke="none" class="f" style="animation-delay:0.68s;animation-duration:0.11s"/><circle cx="126" cy="32" r="3" fill="#b79cff" stroke="none" class="f" style="animation-delay:0.70s;animation-duration:0.11s"/><circle cx="142" cy="32" r="3" fill="#b79cff" stroke="none" class="f" style="animation-delay:0.72s;animation-duration:0.11s"/><circle cx="94" cy="50" r="3" fill="#b79cff" stroke="none" class="f" style="animation-delay:0.74s;animation-duration:0.11s"/><circle cx="110" cy="50" r="3" fill="#b79cff" stroke="none" class="f" style="animation-delay:0.76s;animation-duration:0.11s"/><circle cx="126" cy="50" r="3" fill="#b79cff" stroke="none" class="f" style="animation-delay:0.77s;animation-duration:0.11s"/><circle cx="142" cy="50" r="3" fill="#b79cff" stroke="none" class="f" style="animation-delay:0.79s;animation-duration:0.11s"/><circle cx="94" cy="68" r="3" fill="#b79cff" stroke="none" class="f" style="animation-delay:0.81s;animation-duration:0.11s"/><circle cx="110" cy="68" r="3" fill="#b79cff" stroke="none" class="f" style="animation-delay:0.83s;animation-duration:0.11s"/><circle cx="126" cy="68" r="3" fill="#b79cff" stroke="none" class="f" style="animation-delay:0.85s;animation-duration:0.11s"/><circle cx="142" cy="68" r="3" fill="#b79cff" stroke="none" class="f" style="animation-delay:0.86s;animation-duration:0.11s"/><path d="M168 18L178 30L188 18L198 30L208 18L218 30L228 18M168 40L178 52L188 40L198 52L208 40L218 52L228 40M168 62L178 74L188 62L198 74L208 62L218 74L228 62" pathLength="1" class="d" style="animation-delay:0.74s;animation-duration:0.41s"/><path d="M40 120m0 -4a4 4 0 1 1 -4 4a8 8 0 1 1 8 8a12 12 0 1 1 -12 -12a16 16 0 1 1 16 16a20 20 0 1 1 -20 -20a24 24 0 1 1 24 24" pathLength="1" class="d" style="animation-delay:0.88s;animation-duration:0.41s"/><path d="M120 88V152M88 120H152" pathLength="1" class="d" style="animation-delay:1.03s;animation-duration:0.23s"/><path d="M97 97L143 143M143 97L97 143" stroke-width="1.6" pathLength="1" class="d" style="animation-delay:1.12s;animation-duration:0.23s"/><circle cx="120" cy="120" r="10" fill="#b79cff" stroke="none" class="f" style="animation-delay:1.25s;animation-duration:0.11s"/><path d="M200 92C186 108 186 132 200 148C214 132 214 108 200 92Z" pathLength="1" class="d" style="animation-delay:1.17s;animation-duration:0.32s"/><path d="M200 98V142M200 108L192 102M200 118L190 111M200 128L191 122M200 108L208 102M200 118L210 111M200 128L209 122" stroke-width="1.6" pathLength="1" class="d" style="animation-delay:1.30s;animation-duration:0.27s"/><path d="M10 172H70" stroke-dasharray="2 7" stroke-width="3" class="f" style="animation-delay:1.31s;animation-duration:0.14s"/><path d="M10 186H70" stroke-dasharray="2 7" stroke-width="3" class="f" style="animation-delay:1.35s;animation-duration:0.14s"/><path d="M10 200H70" stroke-dasharray="2 7" stroke-width="3" class="f" style="animation-delay:1.39s;animation-duration:0.14s"/><path d="M10 214H70" stroke-dasharray="2 7" stroke-width="3" class="f" style="animation-delay:1.42s;animation-duration:0.14s"/><path d="M10 228H70" stroke-dasharray="2 7" stroke-width="3" class="f" style="animation-delay:1.46s;animation-duration:0.14s"/><path d="M96 176L120 168L144 176L144 224L120 232L96 224Z" pathLength="1" class="d" style="animation-delay:1.46s;animation-duration:0.32s"/><circle cx="120" cy="200" r="6" pathLength="1" class="d" style="animation-delay:1.59s;animation-duration:0.18s"/><circle cx="108" cy="186" r="2" fill="#b79cff" stroke="none" class="f" style="animation-delay:1.68s;animation-duration:0.11s"/><circle cx="132" cy="186" r="2" fill="#b79cff" stroke="none" class="f" style="animation-delay:1.71s;animation-duration:0.11s"/><circle cx="108" cy="214" r="2" fill="#b79cff" stroke="none" class="f" style="animation-delay:1.73s;animation-duration:0.11s"/><circle cx="132" cy="214" r="2" fill="#b79cff" stroke="none" class="f" style="animation-delay:1.75s;animation-duration:0.11s"/><path d="M172 172A28 28 0 0 1 228 172M172 186A28 28 0 0 1 228 186M172 200A28 28 0 0 1 228 200M172 214A28 28 0 0 1 228 214M172 228A28 28 0 0 1 228 228" pathLength="1" class="d" style="animation-delay:1.60s;animation-duration:0.41s"/></g></defs></svg>
+        <script>
+          (function () {
+            var svg = document.querySelector('.pre-cloth');
+            var tile = document.getElementById('pre-tile');
+            var cols = Math.ceil(innerWidth / 240), rows = Math.ceil(innerHeight / 240);
+            for (var y = 0; y < rows; y++)
+              for (var x = 0; x < cols; x++) {
+                var g = tile.cloneNode(true);
+                g.removeAttribute('id');
+                g.setAttribute('transform', 'translate(' + x * 240 + ' ' + y * 240 + ')');
+                svg.appendChild(g);
+              }
+          })();
+        </script>
     </div>
     <script type="module" src="/src/main.ts"></script>
   </body>

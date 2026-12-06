@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SkeletonGroup from '../components/ui/SkeletonGroup.vue';
+import SkeletonText from '../components/ui/SkeletonText.vue';
 /**
  * /mentors/:uid — public-within-auth view of a mentor's profile.
  *
@@ -24,7 +26,6 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import Body from '../components/ui/Body.vue';
 import Container from '../components/ui/Container.vue';
-import Eyebrow from '../components/ui/Eyebrow.vue';
 import Heading from '../components/ui/Heading.vue';
 import Section from '../components/ui/Section.vue';
 import UiButton from '../components/ui/UiButton.vue';
@@ -107,9 +108,14 @@ onMounted(load);
   <div class="flex flex-col bg-paper min-h-screen">
     <Section v-if="loading" class="!py-24">
       <Container class="max-w-3xl flex flex-col gap-6">
-        <div class="h-4 w-24 bg-ink/5 rounded animate-pulse" />
-        <div class="h-12 w-3/4 bg-ink/5 rounded animate-pulse" />
-        <div class="h-32 w-full bg-ink/5 rounded-2xl animate-pulse" />
+        <SkeletonGroup label="Loading mentor profile" class="flex flex-col gap-6">
+          <SkeletonText size="meta" width="6rem" />
+          <div class="flex items-center gap-5">
+            <span class="skel !rounded-full w-20 h-20 shrink-0" />
+            <SkeletonText size="h1" width="60%" class="flex-1" />
+          </div>
+          <SkeletonText :lines="5" size="lead" />
+        </SkeletonGroup>
       </Container>
     </Section>
 
@@ -146,7 +152,7 @@ onMounted(load);
       <!-- Hero band: avatar + name + program affiliation (the
            program field exists on UserProfile for students; mentors
            may not have one set, in which case we just omit it). -->
-      <Section class="!pt-12 !pb-8 wash-violet-6 border-b hairline-ink">
+      <Section class="!pt-12 !pb-8 border-b hairline-ink">
         <Container class="max-w-3xl">
           <RouterLink
             to="/"
@@ -155,7 +161,6 @@ onMounted(load);
             <Icon icon="lucide:arrow-left" width="16" /> Back to STAIJA
           </RouterLink>
 
-          <Eyebrow class="text-brand-violet mb-3 block">Mentor</Eyebrow>
           <div class="flex flex-col md:flex-row md:items-center gap-5">
             <img
               :src="avatarSrc"

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SkeletonGroup from '../ui/SkeletonGroup.vue';
+import SkeletonText from '../ui/SkeletonText.vue';
 /**
  * Anonymous read-only mentor grid for /stay-connected.
  *
@@ -58,9 +60,16 @@ onMounted(async () => {
       you'd like to join them, add yourself to the notify-me list above.
     </Body>
 
-    <div v-if="loading" class="grid sm:grid-cols-2 gap-4">
-      <div v-for="i in 4" :key="i" class="h-32 bg-ink/5 rounded-2xl animate-pulse" />
-    </div>
+    <SkeletonGroup v-if="loading" label="Loading mentors" class="grid sm:grid-cols-2 gap-4">
+      <UiCard v-for="i in 4" :key="i" class="p-5 flex items-start gap-4">
+            <span class="skel !rounded-full w-14 h-14 shrink-0" />
+            <div class="flex-1 flex flex-col gap-3 pt-1">
+              <SkeletonText size="h3" width="55%" />
+              <SkeletonText :lines="2" />
+              <SkeletonText size="meta" width="40%" />
+            </div>
+          </UiCard>
+    </SkeletonGroup>
 
     <UiCard
       v-else-if="mentors.length === 0"

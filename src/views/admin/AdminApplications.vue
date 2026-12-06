@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SkeletonGroup from '../../components/ui/SkeletonGroup.vue';
+import SkeletonText from '../../components/ui/SkeletonText.vue';
 /**
  * Admin application triage surface — the queue staff scan before
  * drilling into individual reviews.
@@ -20,7 +22,6 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import Body from '../../components/ui/Body.vue';
 import Container from '../../components/ui/Container.vue';
-import Eyebrow from '../../components/ui/Eyebrow.vue';
 import Heading from '../../components/ui/Heading.vue';
 import Section from '../../components/ui/Section.vue';
 import UiButton from '../../components/ui/UiButton.vue';
@@ -437,9 +438,8 @@ onMounted(loadApplications);
     <!-- Hero band. Mirrors the unified ReviewApplication.vue header
          so jumping between the queue and an open review stays
          visually coherent. -->
-    <Section class="!pt-12 !pb-8 wash-violet-6 border-b hairline-ink">
+    <Section class="!pt-12 !pb-8 border-b hairline-ink">
       <Container class="max-w-6xl">
-        <Eyebrow class="text-brand-violet mb-3 block">Admin</Eyebrow>
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div class="flex flex-col gap-2">
             <Heading :level="1" class="!text-3xl md:!text-4xl !m-0"> Applications </Heading>
@@ -632,9 +632,27 @@ onMounted(loadApplications);
 
         <!-- Loading skeleton. Holds the page shape so the first paint
              doesn't reflow when applications land. -->
-        <div v-if="loading" class="flex flex-col gap-3">
-          <div v-for="i in 4" :key="i" class="h-20 bg-ink/5 rounded-2xl animate-pulse" />
-        </div>
+        <SkeletonGroup v-if="loading" label="Loading applications">
+          <UiCard class="bg-surface overflow-hidden p-0">
+            <div class="hidden md:flex items-center gap-6 px-4 py-4 bg-ink/[0.025]">
+              <span class="skel w-4 h-4" />
+              <span v-for="w in ['6rem', '4rem', '3.5rem', '5rem', '4.5rem']" :key="w" class="skel h-2 flex-1" :style="{ maxWidth: w }" />
+            </div>
+            <div
+              v-for="i in 6"
+              :key="i"
+              class="flex items-center gap-6 px-4 py-4 border-t hairline-ink"
+            >
+              <span class="skel w-4 h-4 hidden md:block" />
+              <span class="skel !rounded-full w-9 h-9 shrink-0" />
+              <SkeletonText class="flex-[2]" :width="['70%', '55%', '80%', '62%', '74%', '50%'][i - 1]" />
+              <SkeletonText class="flex-1 hidden md:flex" width="60%" />
+              <span class="skel !rounded-full h-6 w-20 shrink-0" />
+              <SkeletonText class="flex-1 hidden md:flex" width="50%" />
+              <SkeletonText class="flex-1 hidden lg:flex" width="75%" />
+            </div>
+          </UiCard>
+        </SkeletonGroup>
 
         <!-- Empty state -->
         <UiCard

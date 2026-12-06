@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import SkeletonGroup from '../components/ui/SkeletonGroup.vue';
+import SkeletonText from '../components/ui/SkeletonText.vue';
 /**
  * /invite/:token — landing page for staff-minted mentor invites.
  *
@@ -23,7 +25,6 @@ import { computed, onMounted, ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import Body from '../components/ui/Body.vue';
 import Container from '../components/ui/Container.vue';
-import Eyebrow from '../components/ui/Eyebrow.vue';
 import Heading from '../components/ui/Heading.vue';
 import Section from '../components/ui/Section.vue';
 import UiButton from '../components/ui/UiButton.vue';
@@ -162,9 +163,12 @@ onMounted(loadInvite);
       <Container class="max-w-xl flex flex-col items-center text-center gap-6">
         <!-- Loading skeleton -->
         <template v-if="loading">
-          <div class="h-4 w-24 bg-ink/5 rounded animate-pulse" />
-          <div class="h-10 w-3/4 bg-ink/5 rounded animate-pulse" />
-          <div class="h-24 w-full bg-ink/5 rounded-2xl animate-pulse" />
+          <SkeletonGroup label="Loading invitation" class="w-full flex flex-col items-center gap-6">
+            <SkeletonText size="h1" width="80%" class="w-full items-center" />
+            <SkeletonText size="meta" width="8rem" class="w-full items-center" />
+            <SkeletonText :lines="2" class="w-full items-center" />
+            <span class="skel h-12 w-48 !rounded-xl" />
+          </SkeletonGroup>
         </template>
 
         <!-- Not signed in: invite-aware login CTA. We don't try to
@@ -173,10 +177,10 @@ onMounted(loadInvite);
              "Someone invited you" without naming the issuer would be
              worse than asking them to sign in first. -->
         <template v-else-if="!isAuthenticated">
-          <Eyebrow class="text-brand-violet">Mentor invitation</Eyebrow>
           <Heading :level="1" class="!text-3xl md:!text-4xl">
             You've been invited to mentor at STAIJA.
           </Heading>
+          <p class="lms-meta">Mentor invitation</p>
           <Body class="text-ink/70">
             Sign in or create an account to see who invited you and accept your spot.
           </Body>
@@ -266,10 +270,10 @@ onMounted(loadInvite);
 
         <!-- Happy path: ready to consume -->
         <template v-else>
-          <Eyebrow class="text-brand-violet">Mentor invitation</Eyebrow>
           <Heading :level="1" class="!text-3xl md:!text-4xl">
             {{ invite.createdByName }} invited you to mentor at STAIJA.
           </Heading>
+          <p class="lms-meta">Mentor invitation</p>
           <UiCard class="p-6 md:p-8 bg-surface text-left w-full flex flex-col gap-4">
             <div class="flex items-start gap-3">
               <Icon icon="lucide:user-plus" width="22" class="text-brand-violet mt-0.5 shrink-0" />
