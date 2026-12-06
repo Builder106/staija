@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Icon } from '@iconify/vue';
-import katex from 'katex';
 import 'katex/dist/katex.min.css';
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import {
@@ -15,6 +14,7 @@ import {
   type TutorSessionRecord,
   type TutorStreamEvent,
 } from '../../services/learn';
+import { renderTutorMarkdown } from '../../utils/tutorMarkdown';
 import JsxGraphViewer from './JsxGraphViewer.vue';
 import MermaidViewer from './MermaidViewer.vue';
 import SankoreSigil, { type SankoreLens } from './SankoreSigil.vue';
@@ -672,34 +672,6 @@ function parseContentBlocks(text: string) {
   return blocks;
 }
 
-function formatFormattedText(text: string): string {
-  if (!text) return '';
-
-  let formatted = text.replace(/\$\$([\s\S]*?)\$\$/g, (_, math) => {
-    try {
-      return katex.renderToString(math.trim(), { displayMode: true, throwOnError: false });
-    } catch {
-      return math;
-    }
-  });
-
-  formatted = formatted.replace(/\\\(([\s\S]*?)\\\)/g, (_, math) => {
-    try {
-      return katex.renderToString(math.trim(), { displayMode: false, throwOnError: false });
-    } catch {
-      return math;
-    }
-  });
-
-  formatted = formatted
-    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-    .replace(/`([^`]+)`/g, '<code class="sankore-code">$1</code>')
-    .replace(/\n\n/g, '<br/><br/>')
-    .replace(/^\* (.*$)/gim, '<li class="ml-4 list-disc">$1</li>');
-
-  return formatted;
-}
-
 function fmtTime(ms: number) {
   if (!ms) return '';
   return new Date(ms).toLocaleDateString('en-US', {
@@ -858,7 +830,7 @@ function fmtTime(ms: number) {
                   <div v-else-if="block.type === 'geometry'" class="stage-plate">
                     <JsxGraphViewer :spec="block.content" />
                   </div>
-                  <div v-else class="stage-prose" v-html="formatFormattedText(block.content)" />
+                  <div v-else class="stage-prose" v-html="renderTutorMarkdown(block.content)" />
                 </div>
               </div>
 
@@ -995,7 +967,7 @@ function fmtTime(ms: number) {
                 <div v-for="(block, bIdx) in parseContentBlocks(plate.content)" :key="bIdx">
                   <MermaidViewer v-if="block.type === 'mermaid'" :code="block.content" />
                   <JsxGraphViewer v-else-if="block.type === 'geometry'" :spec="block.content" />
-                  <div v-else class="stage-prose" v-html="formatFormattedText(block.content)" />
+                  <div v-else class="stage-prose" v-html="renderTutorMarkdown(block.content)" />
                 </div>
               </div>
 
@@ -1556,8 +1528,55 @@ function fmtTime(ms: number) {
   font-size: 0.94rem;
   line-height: 1.72;
   color: var(--l-prose);
-  white-space: pre-wrap;
-  word-break: break-word;
+  overflow-wrap: break-word;
+}
+
+.stage-prose :deep(:is(p, ul, ol, pre, blockquote, table, .katex-display)) {
+  margin: 0 0 0.85em;
+}
+
+.stage-prose > :deep(:last-child) {
+  margin-bottom: 0;
+}
+
+.stage-prose :deep(:is(h1, h2, h3, h4)) {
+  margin: 1.1em 0 0.4em;
+  font-family: var(--l-text);
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--sk-ink);
+}
+
+.stage-prose > :deep(:is(h1, h2, h3, h4):first-child) {
+  margin-top: 0;
+}
+
+.stage-prose :deep(:is(h1, h2)) {
+  font-size: 1.05rem;
+}
+
+.stage-prose :deep(:is(h3, h4)) {
+  font-size: 0.97rem;
+}
+
+.stage-prose :deep(:is(ul, ol)) {
+  padding-left: 1.2rem;
+}
+
+.stage-prose :deep(ul) {
+  list-style: disc;
+}
+
+.stage-prose :deep(ol) {
+  list-style: decimal;
+}
+
+.stage-prose :deep(li) {
+  margin-bottom: 0.3em;
+}
+
+.stage-prose :deep(li::marker) {
+  color: var(--sk-muted);
 }
 
 /* Key terms in red ink, as in the manuscripts. */
@@ -1566,13 +1585,57 @@ function fmtTime(ms: number) {
   font-weight: 600;
 }
 
-.stage-prose :deep(.sankore-code) {
+.stage-prose :deep(code) {
   padding: 0.1rem 0.35rem;
   border-radius: 0.25rem;
   background: rgba(255, 255, 255, 0.08);
-  color: var(--l-accent-text);
+  color: var(--sk-ink);
   font-family: var(--l-mono);
   font-size: 0.84em;
+}
+
+.stage-prose :deep(pre) {
+  overflow-x: auto;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--sk-line);
+  border-radius: 0.45rem;
+  background: var(--sk-raised);
+  line-height: 1.55;
+}
+
+.stage-prose :deep(pre code) {
+  padding: 0;
+  background: none;
+}
+
+.stage-prose :deep(blockquote) {
+  padding-left: 0.8rem;
+  border-left: 2px solid var(--sk-line-strong);
+  color: var(--sk-muted);
+}
+
+.stage-prose :deep(a) {
+  color: var(--sk-accent-text);
+  text-decoration: underline;
+}
+
+.stage-prose :deep(table) {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.stage-prose :deep(:is(th, td)) {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--sk-line);
+  text-align: left;
+}
+
+.stage-prose :deep(hr) {
+  margin: 1em 0;
+  border: 0;
+  border-top: 1px solid var(--sk-line);
 }
 
 .stage-reframe,

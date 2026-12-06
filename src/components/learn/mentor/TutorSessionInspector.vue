@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { Icon } from '@iconify/vue';
-import katex from 'katex';
 import { computed, ref, watch } from 'vue';
 import {
   getTutorSession,
   saveTutorAnnotation,
   type TutorSessionDetail,
 } from '../../../services/learn';
+import { renderTutorMarkdown } from '../../../utils/tutorMarkdown';
 import UiButton from '../../ui/UiButton.vue';
 import JsxGraphViewer from '../JsxGraphViewer.vue';
 import MermaidViewer from '../MermaidViewer.vue';
@@ -117,43 +117,6 @@ function parseContentBlocks(text: string) {
   }
 
   return blocks;
-}
-
-function formatFormattedText(text: string): string {
-  if (!text) return '';
-
-  let formatted = text.replace(/\$\$([\s\S]*?)\$\$/g, (_, math) => {
-    try {
-      return katex.renderToString(math.trim(), {
-        displayMode: true,
-        throwOnError: false,
-      });
-    } catch {
-      return math;
-    }
-  });
-
-  formatted = formatted.replace(/\\\(([\s\S]*?)\\\)/g, (_, math) => {
-    try {
-      return katex.renderToString(math.trim(), {
-        displayMode: false,
-        throwOnError: false,
-      });
-    } catch {
-      return math;
-    }
-  });
-
-  formatted = formatted
-    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-    .replace(
-      /`([^`]+)`/g,
-      '<code class="px-1 py-0.5 bg-ink/10 rounded text-brand-violet font-mono text-xs">$1</code>',
-    )
-    .replace(/\n\n/g, '<br/><br/>')
-    .replace(/^\* (.*$)/gim, '<li class="ml-4 list-disc">$1</li>');
-
-  return formatted;
 }
 
 function fmtDate(ms: number) {
@@ -357,7 +320,7 @@ function handleKeydown(e: KeyboardEvent) {
                   <div v-for="(block, bIdx) in parseContentBlocks(card.content)" :key="bIdx">
                     <MermaidViewer v-if="block.type === 'mermaid'" :code="block.content" />
                     <JsxGraphViewer v-else-if="block.type === 'geometry'" :spec="block.content" />
-                    <div v-else v-html="formatFormattedText(block.content)" />
+                    <div v-else class="tutor-md" v-html="renderTutorMarkdown(block.content)" />
                   </div>
                 </div>
 
@@ -479,7 +442,7 @@ function handleKeydown(e: KeyboardEvent) {
                     <div v-for="(block, bIdx) in parseContentBlocks(msg.content)" :key="bIdx">
                       <MermaidViewer v-if="block.type === 'mermaid'" :code="block.content" />
                       <JsxGraphViewer v-else-if="block.type === 'geometry'" :spec="block.content" />
-                      <div v-else v-html="formatFormattedText(block.content)" />
+                      <div v-else class="tutor-md" v-html="renderTutorMarkdown(block.content)" />
                     </div>
                   </div>
                 </div>
@@ -499,3 +462,36 @@ function handleKeydown(e: KeyboardEvent) {
     </div>
   </Teleport>
 </template>
+
+<style scoped>
+.tutor-md :deep(:is(p, ul, ol, pre, blockquote, table, h1, h2, h3, h4)) {
+  margin: 0 0 0.6em;
+}
+.tutor-md :deep(:is(h1, h2, h3, h4)) {
+  font-weight: 600;
+}
+.tutor-md :deep(ul) {
+  padding-left: 1.1rem;
+  list-style: disc;
+}
+.tutor-md :deep(ol) {
+  padding-left: 1.1rem;
+  list-style: decimal;
+}
+.tutor-md :deep(code) {
+  padding: 0.1rem 0.25rem;
+  border-radius: 0.25rem;
+  background: rgb(0 0 0 / 0.08);
+  font-family: ui-monospace, monospace;
+}
+.tutor-md :deep(pre) {
+  overflow-x: auto;
+  padding: 0.5rem;
+  border-radius: 0.35rem;
+  background: rgb(0 0 0 / 0.08);
+}
+.tutor-md :deep(pre code) {
+  padding: 0;
+  background: none;
+}
+</style>
