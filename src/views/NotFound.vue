@@ -6,13 +6,10 @@ import { RouterLink } from 'vue-router';
 
 <template>
   <div class="lost">
-    <h1 class="field-display">This place isn't on the map.</h1>
-    <p class="field-lede">
-      The link may be old, or the page may have moved. Everything that is on the map is one step
-      away.
-    </p>
+    <h1 class="field-display">This page isn't here.</h1>
+    <p class="field-lede">The link may be old, or the page may have moved.</p>
     <p class="act">
-      <RouterLink to="/" class="field-action">Back to the whole field</RouterLink>
+      <RouterLink to="/" class="field-action">Back home</RouterLink>
       <RouterLink to="/index" class="thread-link">Open the Index</RouterLink>
     </p>
   </div>

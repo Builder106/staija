@@ -10,6 +10,7 @@ const router = useRouter();
 const route = useRoute();
 const email = ref('');
 const password = ref('');
+const showPassword = ref(false);
 const submitting = ref(false);
 const error = ref<string | null>(null);
 const resetSent = ref(false);
@@ -76,13 +77,23 @@ async function onReset() {
       </label>
       <label class="field-label">
         Password
-        <input
-          v-model="password"
-          class="field-input"
-          type="password"
-          required
-          autocomplete="current-password"
-        />
+        <span class="pw-wrap">
+          <input
+            v-model="password"
+            class="field-input"
+            :type="showPassword ? 'text' : 'password'"
+            required
+            autocomplete="current-password"
+          />
+          <button
+            type="button"
+            class="pw-toggle"
+            :aria-pressed="showPassword"
+            @click="showPassword = !showPassword"
+          >
+            {{ showPassword ? 'Hide' : 'Show' }}
+          </button>
+        </span>
       </label>
       <p v-if="error" class="field-error" role="alert">{{ error }}</p>
       <p v-if="resetSent" class="field-meta" role="status">
@@ -92,9 +103,7 @@ async function onReset() {
         <button type="submit" class="field-action" :disabled="submitting">
           {{ submitting ? 'Signing in' : 'Sign in' }}
         </button>
-        <button type="button" class="link-button thread-link" @click="onReset">
-          Forgot your password?
-        </button>
+        <button type="button" class="link-button" @click="onReset">Forgot your password?</button>
       </p>
     </form>
 
@@ -114,6 +123,31 @@ async function onReset() {
 .auth {
   padding-top: clamp(2rem, 1rem + 5vh, 5rem);
 }
+.pw-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.pw-wrap .field-input {
+  padding-right: 3.5rem;
+}
+.pw-toggle {
+  position: absolute;
+  right: 0;
+  min-height: 2.5rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--f-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pw-toggle:hover,
+.pw-toggle:focus-visible {
+  color: var(--f-stepup-text);
+}
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -123,19 +157,5 @@ async function onReset() {
 }
 .alt {
   margin: 2rem 0 0.75rem;
-}
-.link-button {
-  all: unset;
-  cursor: pointer;
-  background: linear-gradient(var(--f-stepup), var(--f-stepup)) left bottom / 0% 2px no-repeat;
-  transition: background-size 0.45s var(--f-ease);
-}
-.link-button:hover,
-.link-button:focus-visible {
-  background-size: 100% 2px;
-}
-.link-button:focus-visible {
-  outline: 2px solid var(--f-stepup);
-  outline-offset: 3px;
 }
 </style>

@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import { useProgram } from '../composables/useProgram';
+import { countryFlag } from '../field/globe';
 import {
   COUNTRIES_BY_NAME,
   WORLD_RD,
@@ -52,6 +53,7 @@ function submit(e: Event) {
 
 function forget() {
   field.visitor = null;
+  field.previewCountry = null;
   returning.value = false;
   try {
     localStorage.removeItem(STORE);
@@ -59,6 +61,18 @@ function forget() {
     // Nothing stored.
   }
 }
+
+watch(code, (c) => {
+  field.previewCountry = c || null;
+});
+watch(
+  () => field.previewCountry,
+  (c) => {
+    if (c && c !== code.value && countryByCode.has(c)) {
+      code.value = c;
+    }
+  },
+);
 
 onMounted(() => {
   const q = typeof route.query.country === 'string' ? route.query.country : '';
@@ -159,6 +173,17 @@ const researchSentence = computed(() => {
   return `Where you live, there are ${c.rd.toLocaleString('en')} researchers for every million people (UNESCO, ${c.rdYear}).${world}`;
 });
 
+const rdPercent = computed(() => {
+  const c = country.value;
+  if (!c || c.rd === null || !WORLD_RD) return 0;
+  return Math.min(100, Math.round((c.rd / Math.max(WORLD_RD.value, c.rd)) * 100));
+});
+const worldPercent = computed(() => {
+  const c = country.value;
+  if (!c || c.rd === null || !WORLD_RD) return 100;
+  return Math.min(100, Math.round((WORLD_RD.value / Math.max(WORLD_RD.value, c.rd)) * 100));
+});
+
 function target(o: Offer) {
   return o.open ? `/apply/${o.slug}` : `/stay-connected?from=${o.slug}&reason=${o.reason}`;
 }
@@ -175,29 +200,35 @@ function onAct(o: Offer) {
   <div class="find">
     <h1 class="field-display">Find your dot</h1>
     <p class="field-lede">
-      Tell the map where you live and how old you are. Your answer stays in this browser.
+      Pick your country below or tap it on the globe, then enter your age. Nothing you enter leaves
+      this browser.
     </p>
 
     <form class="field-form" @submit="submit">
-      <label class="field-label">
-        Country
-        <select v-model="code" class="field-input" required>
-          <option value="" disabled>Choose your country</option>
-          <option v-for="c in COUNTRIES_BY_NAME" :key="c.code" :value="c.code">{{ c.name }}</option>
-        </select>
-      </label>
-      <label class="field-label">
-        Age
-        <input
-          v-model.number="age"
-          class="field-input age"
-          type="number"
-          inputmode="numeric"
-          min="10"
-          max="99"
-          required
-        />
-      </label>
+      <div class="find-fields">
+        <label class="field-label">
+          Country
+          <select v-model="code" class="field-input" required>
+            <option value="" disabled>Choose your country</option>
+            <option v-for="c in COUNTRIES_BY_NAME" :key="c.code" :value="c.code">
+              {{ countryFlag(c.code) }} {{ c.name }}
+            </option>
+          </select>
+        </label>
+        <label class="field-label">
+          Age
+          <input
+            v-model.number="age"
+            class="field-input age field-num"
+            type="number"
+            inputmode="numeric"
+            min="10"
+            max="99"
+            placeholder="16"
+            required
+          />
+        </label>
+      </div>
       <p><button type="submit" class="field-action">Light my dot</button></p>
     </form>
 
@@ -205,6 +236,23 @@ function onAct(o: Offer) {
       <p v-if="returning" class="field-meta">Welcome back. Your dot is still lit.</p>
       <h2 class="field-title">{{ youLine }}</h2>
       <p class="field-lede">{{ researchSentence }}</p>
+
+      <div v-if="country.rd !== null && WORLD_RD" class="meter" aria-hidden="true">
+        <div class="meter-row">
+          <span class="meter-label">{{ countryFlag(country.code) }} {{ country.name }}</span>
+          <span class="meter-track">
+            <span class="meter-fill is-country" :style="{ width: `${Math.max(2, rdPercent)}%` }" />
+          </span>
+          <span class="meter-val field-num">{{ country.rd.toLocaleString('en') }}</span>
+        </div>
+        <div class="meter-row">
+          <span class="meter-label">World average</span>
+          <span class="meter-track">
+            <span class="meter-fill is-world" :style="{ width: `${worldPercent}%` }" />
+          </span>
+          <span class="meter-val field-num">{{ WORLD_RD.value.toLocaleString('en') }}</span>
+        </div>
+      </div>
 
       <ul v-if="offers.length" class="offers">
         <li v-for="o in offers" :key="o.slug">
@@ -240,8 +288,16 @@ function onAct(o: Offer) {
 .find {
   padding-top: clamp(2rem, 1rem + 5vh, 5rem);
 }
+.find-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6.5rem;
+  gap: 1.5rem;
+  align-items: end;
+}
 .age {
-  max-width: 8rem;
+  font-family: var(--f-display);
+  font-size: 1.65rem;
+  line-height: 1.1;
 }
 .field-form p {
   margin: 0.25rem 0 0;
@@ -253,6 +309,44 @@ function onAct(o: Offer) {
 }
 .answer .field-title {
   margin-top: 0.75rem;
+}
+.meter {
+  margin-top: 1.5rem;
+  max-width: 30rem;
+  display: grid;
+  gap: 0.65rem;
+}
+.meter-row {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.875rem;
+}
+.meter-label {
+  color: var(--f-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.meter-track {
+  height: 3px;
+  background: var(--f-line);
+  position: relative;
+}
+.meter-fill {
+  display: block;
+  height: 100%;
+  transition: width 0.8s var(--f-ease);
+}
+.meter-fill.is-country {
+  background: var(--f-stepup);
+}
+.meter-fill.is-world {
+  background: rgba(251, 248, 255, 0.55);
+}
+.meter-val {
+  color: var(--f-ink);
 }
 .offers {
   list-style: none;

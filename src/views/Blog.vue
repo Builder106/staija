@@ -77,28 +77,51 @@ onMounted(load);
 <template>
   <div class="stories">
     <h1 class="field-display">Stories</h1>
-    <p class="field-lede">Written by and about the students, mentors and teams on the map.</p>
+    <p class="field-lede">Written by and about STAIJA's students and mentors.</p>
 
-    <div class="filters" role="group" aria-label="Filter stories">
-      <button
-        v-for="f in filters"
-        :key="f.label"
-        type="button"
-        class="tab"
-        :aria-pressed="active.label === f.label"
-        @click="active = f"
-      >
-        {{ f.label }}
-      </button>
-    </div>
-    <label class="field-label search">
-      Search stories
-      <input v-model="search" class="field-input" type="search" />
-    </label>
+    <template v-if="items.length || search || active.label !== 'All'">
+      <div class="thread-tabs" role="group" aria-label="Filter stories">
+        <button
+          v-for="f in filters"
+          :key="f.label"
+          type="button"
+          class="thread-tab"
+          :aria-pressed="active.label === f.label"
+          @click="active = f"
+        >
+          {{ f.label }}
+        </button>
+      </div>
+      <search class="search">
+        <label class="field-label">
+          Search stories
+          <input
+            v-model="search"
+            class="field-input"
+            type="search"
+            placeholder="Type a title or topic"
+          />
+        </label>
+      </search>
+    </template>
 
     <p v-if="loading" class="field-meta" role="status">Loading stories.</p>
     <p v-else-if="error" class="field-error" role="alert">{{ error }}</p>
-    <p v-else-if="!items.length" class="field-body">No stories match yet.</p>
+    <div v-else-if="!items.length" class="empty">
+      <p class="field-body">
+        {{
+          search || active.label !== 'All'
+            ? 'No stories match that filter.'
+            : 'No stories yet. Our current cohorts are writing theirs.'
+        }}
+      </p>
+      <p v-if="!search && active.label === 'All'" class="empty-act">
+        <RouterLink to="/programs/stepup-scholars" class="field-action">
+          See StepUp Scholars
+        </RouterLink>
+        <RouterLink to="/stay-connected" class="thread-link">Stay connected</RouterLink>
+      </p>
+    </div>
     <ul v-else class="field-rows">
       <li v-for="p in items" :key="p.slug">
         <RouterLink :to="`/blog/${p.slug}`" class="field-row">
@@ -110,9 +133,9 @@ onMounted(load);
     </ul>
 
     <nav v-if="totalPages > 1" class="pages" aria-label="Story pages">
-      <button type="button" class="tab" :disabled="page <= 1" @click="page--">Newer</button>
+      <button type="button" class="thread-tab" :disabled="page <= 1" @click="page--">Newer</button>
       <span class="field-meta field-num">Page {{ page }} of {{ totalPages }}</span>
-      <button type="button" class="tab" :disabled="page >= totalPages" @click="page++">
+      <button type="button" class="thread-tab" :disabled="page >= totalPages" @click="page++">
         Older
       </button>
     </nav>
@@ -124,38 +147,21 @@ onMounted(load);
 .stories {
   padding-top: clamp(2rem, 1rem + 5vh, 5rem);
 }
-.filters {
+.search {
+  display: block;
+  max-width: 24rem;
+  margin-top: 1rem;
+  margin-bottom: 0.75rem;
+}
+.empty {
+  margin-top: 1.5rem;
+}
+.empty-act {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 2rem 0 1rem;
-}
-.tab {
-  min-height: 2.5rem;
-  padding: 0.4rem 0.9rem;
-  border: 1.5px solid var(--f-line);
-  background: transparent;
-  color: var(--f-ink);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color 0.3s var(--f-ease);
-}
-.tab:hover:not(:disabled) {
-  border-color: var(--f-ink);
-}
-.tab[aria-pressed='true'] {
-  background: var(--f-ink);
-  border-color: var(--f-ink);
-  color: var(--f-ground);
-}
-.tab:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-.search {
-  max-width: 24rem;
-  margin-bottom: 0.5rem;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin: 1.5rem 0 0;
 }
 .field-row .field-meta {
   margin: 0;
@@ -166,7 +172,7 @@ onMounted(load);
 .pages {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 1.25rem;
   margin-top: 1.5rem;
 }
 .pages .field-meta {

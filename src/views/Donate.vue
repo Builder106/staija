@@ -18,10 +18,10 @@ const DonateCheckout = defineAsyncComponent(
       We are finishing the compliance work needed to accept donations responsibly. This page will
       take donations as soon as that is done.
     </p>
-    <p class="field-body">
-      Until then, the most useful thing you can give is time.
-      <RouterLink to="/get-involved">Mentor a scholar</RouterLink>, or
-      <RouterLink to="/stay-connected">stay connected</RouterLink> to hear when donations open.
+    <p class="field-body">Until then, the most useful thing you can give is time.</p>
+    <p class="act">
+      <RouterLink to="/get-involved" class="field-action">Mentor a scholar</RouterLink>
+      <RouterLink to="/stay-connected" class="thread-link">Stay connected</RouterLink>
     </p>
   </div>
 </template>
@@ -30,5 +30,12 @@ const DonateCheckout = defineAsyncComponent(
 /* design-system: REDESIGN.md 2026-11-27 | donate */
 .donate {
   padding-top: clamp(2rem, 1rem + 5vh, 5rem);
+}
+.act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin: 1.75rem 0 0;
 }
 </style>

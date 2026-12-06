@@ -152,3 +152,25 @@ onUnmounted(clearCopyFeedbackTimer);
     </p>
   </section>
 </template>
+
+<style scoped>
+.link-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1.25rem;
+  max-width: 30rem;
+}
+.link-row .field-input {
+  flex: 1 1 15rem;
+  font-size: 0.9375rem;
+  color: var(--f-muted);
+}
+.share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin: 1.25rem 0 0;
+}
+</style>

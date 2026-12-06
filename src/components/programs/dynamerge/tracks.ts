@@ -1,12 +1,12 @@
 // Week-2 tracks. Copy is prototype content: editable claims only, no
 // numbers; it belongs on the Program doc if the section survives review.
-// `color` tints the track's dots on the continent map: brand violet,
-// brand sky, and a Pan-African green lightened to read on ink.
+// `color` tints the track's dots on the continent map: mustard, cyan,
+// and green, matching `--f-track-0..2` in `src/field/field.css`.
 export const TRACKS = [
   {
     name: 'Artificial Intelligence',
     icon: 'lucide:brain-circuit',
-    color: '#8b55ff',
+    color: '#ffd25a',
     copy: 'Go from first principles to working models, and look hard at where AI is already changing industries across the continent.',
   },
   {

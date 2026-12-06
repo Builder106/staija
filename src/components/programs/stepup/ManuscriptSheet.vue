@@ -171,18 +171,22 @@ const WEEKS = 13;
 .manuscript {
   container-type: inline-size;
   margin: 0;
-  background: #fff;
-  color: #0e1217;
-  box-shadow:
-    0 1px 0 rgba(14, 18, 23, 0.06),
-    0 18px 40px -24px rgba(14, 18, 23, 0.45);
+  /* Printed on pale lilac cloth with a faint adire weave, so the page
+     belongs to the violet scene instead of glaring white. */
+  background:
+    linear-gradient(rgb(239 232 251 / 0.93), rgb(239 232 251 / 0.93)),
+    url('../../../field/adire.svg') 0 0 / 180px 180px,
+    #efe8fb;
+  color: #1d0f45;
+  border-radius: 0.35em;
+  box-shadow: 0 24px 60px -28px rgb(10 4 30 / 0.85);
   user-select: none;
 }
 .sheet {
   font-family: 'IBM Plex Sans', 'IBM Plex Sans Fallback', system-ui, sans-serif;
-  font-size: clamp(11px, 3.2cqw, 14px);
-  line-height: 1.5;
-  padding: 2.2em 7% 2.4em;
+  font-size: clamp(10.5px, 3cqw, 13.5px);
+  line-height: 1.45;
+  padding: 1.75em 6.5% 1.85em;
 }
 p {
   margin: 0;
@@ -194,7 +198,7 @@ p {
   border-bottom: 1px solid #0e1217;
   font-size: 0.82em;
   letter-spacing: 0.02em;
-  color: #4b5563;
+  color: #4e3f7a;
 }
 .title {
   margin-top: 1.4em;
@@ -205,7 +209,7 @@ p {
 .authors {
   margin-top: 0.5em;
   font-size: 1.05em;
-  color: #374151;
+  color: #3b2c69;
 }
 sup {
   font-size: 0.7em;
@@ -235,14 +239,14 @@ sup {
 }
 /* Empty ruled lines show where each section will be written. */
 .ruled {
-  margin-top: 0.25em;
-  min-height: 4.5em;
+  margin-top: 0.2em;
+  min-height: 3.4em;
   background: repeating-linear-gradient(
     to bottom,
-    transparent 0 calc(1.5em - 1px),
-    rgba(14, 18, 23, 0.1) calc(1.5em - 1px) 1.5em
+    transparent 0 calc(1.45em - 1px),
+    rgba(29, 15, 69, 0.14) calc(1.45em - 1px) 1.45em
   );
-  color: #1f2937;
+  color: #1d0f45;
 }
 .ticks {
   display: block;
@@ -253,13 +257,13 @@ sup {
 .note,
 .caption {
   font-size: 0.85em;
-  color: #4b5563;
+  color: #4e3f7a;
 }
 .plot {
   display: block;
   width: 100%;
   overflow: visible;
-  color: #0e1217;
+  color: #1d0f45;
 }
 .caption {
   margin-top: 0.4em;
@@ -299,7 +303,7 @@ sup {
 }
 .notes {
   font-size: 0.82em;
-  color: #4b5563;
+  color: #4e3f7a;
   max-width: 64%;
 }
 .stamp {

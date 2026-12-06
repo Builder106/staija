@@ -35,10 +35,6 @@ const FAQS = [
     a: 'Accepted students receive a monthly stipend to cover internet, transportation, and basic needs during the program.',
   },
   { q: 'Is there an application fee?', a: 'No, applying to STAIJA programs is completely free.' },
-  {
-    q: 'Can I apply to both programs?',
-    a: 'Yes, but you can only participate in one program per calendar year if accepted to both.',
-  },
 ];
 
 // Step 0 is the blank page before Month 1; steps 1 on are the timeline.
@@ -85,7 +81,13 @@ function goTo(i: number) {
   window.scrollTo({ top: y, behavior: reduce ? 'auto' : 'smooth' });
 }
 
-const facts = computed(() => program.value?.stats.map((s) => plain(s.value)).join(' | ') ?? '');
+// The facts a student needs, as one plain sentence instead of a list.
+const facts = computed(() => {
+  const v = (program.value?.stats ?? []).map((s) => plain(s.value));
+  const [cohort, months, stipend] = v;
+  if (!cohort) return '';
+  return `For students aged 15 to 19 in Nigeria. ${cohort} a cohort, ${months}, paid ${(stipend ?? '').replace(' / mo', ' a month')}.`;
+});
 const statusLine = computed(() => {
   if (!isStatusResolved.value) return '';
   if (isApplyOpen.value) return 'Applications are open.';
@@ -118,7 +120,7 @@ function onApply(source: string) {
         Six months on one research question, from your own laptop, with a mentor and a monthly
         stipend. It ends with a manuscript sent to a youth science journal.
       </p>
-      <p class="field-meta field-num">Nigeria | ages 15 to 19 | {{ facts }}</p>
+      <p class="field-meta field-num">{{ facts }}</p>
       <p v-if="isStatusResolved" class="act">
         <RouterLink :to="ctaTarget" class="field-action" @click="onApply('program_hero')">
           {{ ctaLabel }}
@@ -214,12 +216,11 @@ function onApply(source: string) {
   position: relative;
   height: calc(var(--steps) * 70svh + 100svh);
   margin-top: clamp(2.5rem, 2rem + 3vh, 4rem);
-  border-top: 1px solid var(--f-line);
 }
 .pin {
   position: sticky;
-  top: var(--f-frame-h);
-  height: calc(100svh - var(--f-frame-h));
+  top: 3.5rem;
+  height: calc(100svh - 3.5rem);
   display: flex;
   flex-direction: column;
   gap: 0.6rem;
@@ -227,21 +228,36 @@ function onApply(source: string) {
 }
 
 .markers {
+  position: relative;
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   gap: 0.35rem;
 }
+/* The months are beads on one mustard thread. */
+.markers::before {
+  content: '';
+  position: absolute;
+  left: 0.45rem;
+  right: 0;
+  top: 0.95rem;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--f-stepup),
+    color-mix(in oklab, var(--f-stepup) 25%, transparent)
+  );
+}
 .markers li {
   flex: 1;
 }
 .marker {
+  position: relative;
   width: 100%;
-  min-height: 2.25rem;
-  padding: 0.5rem 0 0.25rem;
+  min-height: 2.75rem;
+  padding: 1.6rem 0 0.25rem;
   border: 0;
-  border-top: 3px solid var(--f-line);
   background: none;
   color: var(--f-muted);
   font: inherit;
@@ -253,35 +269,52 @@ function onApply(source: string) {
     border-color 0.4s var(--f-ease),
     color 0.4s var(--f-ease);
 }
-.marker.is-past {
-  border-top-color: color-mix(in oklab, var(--f-stepup) 45%, transparent);
+.marker::before {
+  content: '';
+  position: absolute;
+  left: 0.1rem;
+  top: 0.6rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  border: 2px solid var(--f-stepup);
+  background: var(--f-ground);
+  transition:
+    background 0.4s var(--f-ease),
+    scale 0.4s var(--f-ease);
+}
+.marker.is-past::before {
+  background: color-mix(in oklab, var(--f-stepup) 55%, var(--f-ground));
 }
 .marker[aria-current='step'] {
-  border-top-color: var(--f-stepup);
   color: var(--f-ink);
+}
+.marker[aria-current='step']::before {
+  background: var(--f-stepup);
+  scale: 1.35;
+  box-shadow: 0 0 0.8rem rgb(255 207 74 / 0.6);
 }
 .marker:hover {
   color: var(--f-ink);
 }
 
-/* Steps share one spot: the current one slides in, the last slides out. */
+/* Steps share one grid cell so the container sizes to the tallest step
+   and never collides with the manuscript below. */
 .steps {
-  position: relative;
+  display: grid;
   flex: none;
-  height: 8rem;
 }
 .step {
-  position: absolute;
-  inset: 0;
+  grid-area: 1 / 1;
   opacity: 0;
-  translate: 0 1.5rem;
+  translate: 0 1.25rem;
   pointer-events: none;
   transition:
     opacity 0.45s var(--f-ease),
     translate 0.6s var(--f-ease);
 }
 .step.is-past {
-  translate: 0 -1.5rem;
+  translate: 0 -1.25rem;
 }
 .step.is-on {
   opacity: 1;
@@ -289,20 +322,20 @@ function onApply(source: string) {
   pointer-events: auto;
 }
 .step-text {
-  margin-top: 0.6rem;
-  font-size: 1.125rem;
-  line-height: 1.5;
+  margin-top: 0.45rem;
+  font-size: 1.0625rem;
+  line-height: 1.48;
 }
 .output {
-  margin-top: 0.5rem;
+  margin-top: 0.4rem;
   font-weight: 600;
   color: var(--f-stepup-text);
 }
 .reqs {
-  margin: 0.6rem 0 0;
+  margin: 0.45rem 0 0;
   padding-left: 1.1rem;
   display: grid;
-  gap: 0.2rem;
+  gap: 0.15rem;
   font-size: 0.9375rem;
 }
 
@@ -313,22 +346,16 @@ function onApply(source: string) {
   display: flex;
   justify-content: center;
   align-items: flex-start;
-}
-/* The page is sized by the room actually left, so it always fits. */
-.paper {
   container-type: size;
-  padding-top: 0.4rem;
+  padding-top: 0.35rem;
 }
 .paper > * {
-  width: min(100cqw, calc(100cqh / 1.22));
+  width: min(100cqw, calc(100cqh / 1.16));
 }
 @media (max-width: 1023px) {
   .paper > * {
     width: 27rem;
     zoom: 0.55;
-  }
-  .steps {
-    height: 9rem;
   }
 }
 

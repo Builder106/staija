@@ -26,7 +26,11 @@ const applyDeadline = computed<string | null>(() => {
   const end = programDoc.value?.dates?.applicationEnd;
   return end ? ProgramService.formatDate(end) : null;
 });
-const facts = computed(() => program.value?.stats.map((s) => s.value).join(' | ') ?? '');
+// The facts a student needs, as one plain sentence.
+const facts = computed(() => {
+  const weeks = program.value?.stats.find((s) => /week/i.test(s.value))?.value ?? '4 weeks';
+  return `For students aged 15 to 20 from any African country. ${weeks} online, fully funded and free to apply.`;
+});
 
 // Timeline entries arrive as "Kicker: rest of sentence."
 function splitStep(desc: string): { kicker: string | null; body: string } {
@@ -37,10 +41,6 @@ function splitStep(desc: string): { kicker: string | null; body: string } {
 }
 
 const FAQS = {
-  cost: {
-    q: 'How much does Dynamerge cost?',
-    a: 'Nothing. The bootcamp is fully funded, and applying is completely free.',
-  },
   internet: {
     q: 'What if my internet connection is unreliable?',
     a: "Data stipends are available based on need, so connectivity should never be the reason you don't apply.",
@@ -48,10 +48,6 @@ const FAQS = {
   code: {
     q: 'Do I have to know how to code already?',
     a: 'No. Week one starts at foundations: an introduction to programming and data analysis.',
-  },
-  both: {
-    q: 'Can I apply to both programs?',
-    a: 'Yes, but you can only participate in one program per calendar year if accepted to both.',
   },
 };
 const FAQ_BY_STEP: Record<number, { q: string; a: string }[]> = {
@@ -82,6 +78,13 @@ function onApply(source: string) {
 function toggleTrack(i: number) {
   field.track = field.track === i ? null : i;
 }
+function jumpWeek(i: number) {
+  const target = root.value?.querySelectorAll<HTMLElement>('[data-step]')[i];
+  if (!target) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+}
+const weekLabels = ['1 Foundations', '2 Tracks', '3 Teams', '4 Demo day'];
 </script>
 
 <template>
@@ -93,7 +96,7 @@ function toggleTrack(i: number) {
         Four weeks online with students from across Africa. You learn the foundations, pick a track,
         build with a team from other countries, and present on demo day.
       </p>
-      <p class="field-meta field-num">Ages 15 to 20 | {{ facts }}</p>
+      <p class="field-meta field-num">{{ facts }}</p>
       <p v-if="isStatusResolved" class="act">
         <RouterLink :to="ctaTarget" class="field-action" @click="onApply('program_hero')">
           {{ ctaLabel }}
@@ -101,11 +104,23 @@ function toggleTrack(i: number) {
         <a href="#weeks" class="thread-link">See the four weeks</a>
       </p>
       <p v-if="applyDeadline" class="field-meta">Apply by {{ applyDeadline }}.</p>
-      <div class="faq">
-        <p class="faq-q">{{ FAQS.cost.q }}</p>
-        <p class="faq-a">{{ FAQS.cost.a }}</p>
-      </div>
     </header>
+
+    <nav class="week-rail" aria-label="Jump to a week">
+      <ol class="week-beads">
+        <li v-for="(label, i) in weekLabels" :key="label">
+          <button
+            type="button"
+            class="week-bead"
+            :class="{ 'is-past': stage > i + 1 }"
+            :aria-current="stage === i + 1 ? 'step' : undefined"
+            @click="jumpWeek(i)"
+          >
+            {{ label }}
+          </button>
+        </li>
+      </ol>
+    </nav>
 
     <ol id="weeks" class="weeks">
       <li v-for="(step, i) in program.timeline" :key="i" data-step class="field-part week">
@@ -125,14 +140,18 @@ function toggleTrack(i: number) {
               type="button"
               class="track"
               :aria-pressed="field.track === t"
+              :style="{ '--track': `var(--f-track-${t})` }"
               @click="toggleTrack(t)"
             >
-              <span
-                class="swatch"
-                :style="{ background: `var(--f-track-${t})` }"
-                aria-hidden="true"
-              />
               {{ track.name }}
+            </button>
+            <button
+              v-if="field.track !== null"
+              type="button"
+              class="link-button track-reset"
+              @click="field.track = null"
+            >
+              Show all
             </button>
           </div>
           <p
@@ -163,10 +182,6 @@ function toggleTrack(i: number) {
         </RouterLink>
         <RouterLink to="/find" class="thread-link">Check with Find your dot</RouterLink>
       </p>
-      <div class="faq">
-        <p class="faq-q">{{ FAQS.both.q }}</p>
-        <p class="faq-a">{{ FAQS.both.a }}</p>
-      </div>
     </section>
   </div>
 </template>
@@ -191,6 +206,84 @@ function toggleTrack(i: number) {
   margin: 0;
   padding: 0;
 }
+.week-rail {
+  position: sticky;
+  top: 3.5rem;
+  z-index: 6;
+  margin-top: clamp(2.5rem, 2rem + 3vh, 3.5rem);
+  padding: 0.75rem 0 0.5rem;
+  background: linear-gradient(var(--f-ground) 72%, transparent);
+}
+.week-beads {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  gap: 0.35rem;
+}
+.week-beads::before {
+  content: '';
+  position: absolute;
+  left: 0.45rem;
+  right: 0;
+  top: 0.95rem;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--f-dyn),
+    color-mix(in oklab, var(--f-dyn) 25%, transparent)
+  );
+}
+.week-beads li {
+  flex: 1;
+}
+.week-bead {
+  position: relative;
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 1.55rem 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--f-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.35s var(--f-ease);
+}
+.week-bead::before {
+  content: '';
+  position: absolute;
+  left: 0.1rem;
+  top: 0.6rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  border: 2px solid var(--f-dyn);
+  background: var(--f-ground);
+  transition:
+    background 0.35s var(--f-ease),
+    scale 0.35s var(--f-ease);
+}
+.week-bead.is-past::before {
+  background: color-mix(in oklab, var(--f-dyn) 55%, var(--f-ground));
+}
+.week-bead[aria-current='step'] {
+  color: var(--f-ink);
+}
+.week-bead[aria-current='step']::before {
+  background: var(--f-dyn);
+  scale: 1.35;
+  box-shadow: 0 0 0.8rem rgb(94 219 231 / 0.55);
+}
+.week-bead:hover {
+  color: var(--f-ink);
+}
+.track-reset {
+  font-size: 0.875rem;
+}
 .week {
   min-height: 70svh;
 }
@@ -200,15 +293,15 @@ function toggleTrack(i: number) {
 .track-buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 0.6rem 1.75rem;
 }
 .track {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
   min-height: 2.5rem;
-  padding: 0.4rem 0.85rem;
-  border: 1.5px solid var(--f-line);
+  padding: 0.4rem 0;
+  border: 0;
   background: transparent;
   color: var(--f-ink);
   font: inherit;
@@ -220,18 +313,7 @@ function toggleTrack(i: number) {
     translate 0.3s var(--f-ease);
 }
 .track:hover {
-  border-color: var(--f-ink);
   translate: 0 -2px;
-}
-.track[aria-pressed='true'] {
-  border-color: var(--f-ink);
-  background: var(--f-ink);
-  color: var(--f-ground);
-}
-.swatch {
-  width: 0.7rem;
-  height: 0.7rem;
-  border-radius: 50%;
 }
 .reqs {
   margin: 1rem 0 0;
@@ -261,5 +343,11 @@ function toggleTrack(i: number) {
   .track {
     transition: none;
   }
+}
+.track {
+  border-bottom: 2px solid var(--track);
+}
+.track[aria-pressed='true'] {
+  color: var(--track);
 }
 </style>

@@ -1,19 +1,16 @@
 <script setup lang="ts">
-import { computed, nextTick, watch } from 'vue';
+import { gsap } from 'gsap';
+import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { RouterLink, RouterView, useRoute } from 'vue-router';
-import { useAuth } from '../composables/useAuth';
-import { usePermissions } from '../composables/usePermissions';
 import { field, type Place } from './field';
 import './field.css';
-import FieldLegend from './FieldLegend.vue';
-import FieldMark from './FieldMark.vue';
-import FieldStage from './FieldStage.vue';
+import GlobeStage from './GlobeStage.vue';
 
-// Every public page is a place on one field. The field stays mounted while
-// the route changes; each route renders as a sheet beside it and names its
-// place in `meta.field`. There is no navbar: the places on the field, the
-// margin, Find your dot and the Index are the way around, and the legend
-// at the end of each sheet holds the key, the sources and everything else.
+// Every public page is a place on one globe. The globe stays mounted while
+// the route changes; each route names its place in `meta.field` and its
+// text is set straight over the space. There is no navbar, sheet or
+// footer: programs are pinned to the ground, other places orbit, and the
+// Index (top right) lists everything with the sources.
 
 interface FieldMeta {
   place: Place;
@@ -26,17 +23,6 @@ const meta = computed<FieldMeta>(
   () => (route.meta.field as FieldMeta | undefined) ?? { place: 'legend', here: 'STAIJA' },
 );
 
-const { isAuthenticated } = useAuth();
-const { isAdmin, isStaff, isMentor, isStudent, isAlumni } = usePermissions();
-const dashboardPath = computed(() => {
-  if (isAdmin.value) return '/admin';
-  if (isStaff.value) return '/staff';
-  if (isStudent.value) return '/learn';
-  if (isAlumni.value) return '/alumni';
-  if (isMentor.value) return '/mentor';
-  return '/applicant';
-});
-
 watch(
   () => meta.value.place,
   (place) => {
@@ -45,9 +31,60 @@ watch(
     field.track = null;
     if (place !== 'rest') field.clause = 3;
     if (place !== 'find') field.visitor = null;
+    field.previewCountry = null;
   },
   { immediate: true },
 );
+
+// Entrance, once per visit, home only: the page starts as undyed adire
+// cloth with the headline as the wax resist. Violet dye floods in from
+// the edges and runs around the letters; the last undyed circle becomes
+// the globe's sea, the dots ripple out from Nigeria, then the rest
+// arrives. Reduced motion and every later visit skip straight to the end.
+const SEEN = 'staija-intro-seen';
+function seen() {
+  try {
+    return sessionStorage.getItem(SEEN) === '1';
+  } catch {
+    return true;
+  }
+}
+if (
+  location.pathname === '/' &&
+  !seen() &&
+  !matchMedia('(prefers-reduced-motion: reduce)').matches
+) {
+  field.intro = 'cloth';
+}
+const cloth = ref<HTMLElement | null>(null);
+onMounted(() => {
+  const el = cloth.value;
+  if (field.intro === 'done' || !el) return;
+  const desk = innerWidth >= 1024;
+  const cx = desk ? innerWidth * 0.7 : innerWidth * 0.5;
+  const cy = desk ? innerHeight * 0.5 : innerHeight * 0.27;
+  const far = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)) + 80;
+  const globeR = desk ? Math.min(innerHeight * 0.34, innerWidth * 0.215) : innerWidth * 0.28;
+  gsap.set(el, { '--cx': `${cx}px`, '--cy': `${cy}px`, '--r': `${far}px` });
+  gsap
+    .timeline()
+    .call(() => void (field.intro = 'dye'), [], 0.6)
+    .to(el, { '--r': `${globeR}px`, duration: 0.9, ease: 'power2.in' }, 0.6)
+    .call(() => void (field.intro = 'dots'), [], 1.45)
+    .to(el, { '--r': '0px', opacity: 0, duration: 0.5, ease: 'power2.in' }, 1.5)
+    .call(
+      () => {
+        field.intro = 'done';
+        try {
+          sessionStorage.setItem(SEEN, '1');
+        } catch {
+          /* a blocked store only means the entrance may play again */
+        }
+      },
+      [],
+      2.55,
+    );
+});
 
 // Moving between places keeps the field and starts the sheet at its top,
 // with focus on the sheet so keyboard and screen-reader users land there.
@@ -58,88 +95,83 @@ watch(
     nextTick(() => document.getElementById('sheet')?.focus({ preventScroll: true }));
   },
 );
-
-// The field fills the stage where it is the subject; elsewhere it is a
-// smaller locator above the sheet on phones.
-const fieldLed = computed(() =>
-  ['rest', 'find', 'stepup', 'dynamerge', 'lost', 'about'].includes(meta.value.place),
-);
-
-const caption = computed(() => {
-  switch (meta.value.place) {
-    case 'rest':
-      return field.clause >= 3
-        ? 'Threads show how mentors reach students; which dots they reach is an illustration.'
-        : field.clause === 2
-          ? 'Amber halos: researchers per million people in each country. No halo means no figure since 2012.'
-          : null;
-    case 'about':
-    case 'index':
-    case 'legend':
-    case 'find':
-      return 'Amber halos: researchers per million people. No halo means no figure since 2012.';
-    case 'stepup':
-      return 'One cohort is 30 scholars in Nigeria. Which dots, and which mentors, is an illustration.';
-    case 'dynamerge':
-      return 'Students from any African country can apply. Tracks and teams shown are an illustration.';
-    case 'talks':
-    case 'stories':
-    case 'involved':
-      return 'Threads from the margin are an illustration of reach, not records.';
-    default:
-      return null;
-  }
-});
 </script>
 
 <template>
-  <div class="field-site" :data-place="meta.place" :data-led="fieldLed || undefined">
+  <div class="field-site" :data-place="meta.place" :data-intro="field.intro">
     <a href="#sheet" class="skip-link">Skip to content</a>
 
-    <header class="frame">
-      <RouterLink to="/" class="wordmark" aria-label="STAIJA, the whole field">
-        <FieldMark class="wordmark-mark" />
-        <span>STAIJA</span>
-      </RouterLink>
-      <p class="here"><span class="sr-only">You are here: </span>{{ meta.here }}</p>
-      <nav aria-label="Field" class="frame-nav">
-        <RouterLink to="/find" class="thread-link">Find your dot</RouterLink>
-        <RouterLink to="/index" class="thread-link">Index</RouterLink>
-        <RouterLink v-if="isAuthenticated" :to="dashboardPath" class="thread-link frame-account">
-          Dashboard
-        </RouterLink>
-        <RouterLink v-else to="/login" class="thread-link frame-account">Sign in</RouterLink>
-      </nav>
-    </header>
+    <GlobeStage />
 
-    <div class="field-grid">
-      <aside class="stage" aria-label="The field: one dot for every million people in Africa">
-        <div class="stage-map">
-          <FieldStage />
-        </div>
-        <p class="stage-caption">
-          <span class="caption-key"
-            >One dot for every million people, placed at random inside each country.</span
-          >
-          <span v-if="caption" class="caption-place">{{ caption }}</span>
-        </p>
-      </aside>
-
-      <main id="sheet" class="sheet" tabindex="-1">
-        <RouterView />
-        <FieldLegend />
-      </main>
+    <div v-if="field.intro !== 'done'" class="cloth" aria-hidden="true">
+      <div ref="cloth" class="cloth-weave" />
+      <svg width="0" height="0" class="cloth-defs">
+        <filter id="dye-edge" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.011" numOctaves="3" seed="7" />
+          <feDisplacementMap
+            in="SourceGraphic"
+            scale="90"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+      </svg>
     </div>
+
+    <RouterLink to="/" class="corner corner-home" aria-label="STAIJA, the whole Earth"
+      >STAIJA</RouterLink
+    >
+    <RouterLink to="/index" class="corner corner-index">Index</RouterLink>
+
+    <main id="sheet" class="sheet" tabindex="-1" :aria-label="meta.here">
+      <RouterView />
+    </main>
   </div>
 </template>
 
 <style scoped>
-/* design-system: REDESIGN.md 2026-11-27 | the field's frame and stage */
+/* design-system: DESIGN.md 2026-11-30 | no frame: text in space */
 .field-site {
+  position: relative;
   min-height: 100svh;
 }
-.skip-link {
+/* The undyed cloth: pale ground printed with the adire tile in wax
+   lines. The weave is cut to a circle that the dye closes in on; the
+   ragged edge comes from the turbulence filter on its parent. */
+.cloth {
+  position: fixed;
+  inset: -5%;
+  z-index: 3;
+  pointer-events: none;
+  filter: url(#dye-edge);
+}
+.cloth-weave {
   position: absolute;
+  inset: 0;
+  background:
+    url('./adire.svg') 0 0 / 240px 240px,
+    #ece5f8;
+  background-blend-mode: soft-light;
+  mask-image: radial-gradient(
+    circle at calc(var(--cx) + 5vw) calc(var(--cy) + 5vh),
+    #000 var(--r),
+    transparent calc(var(--r) + 1px)
+  );
+}
+.cloth-defs {
+  position: absolute;
+}
+/* Everything but the headline waits for the dye. */
+.field-site:not([data-intro='done']) .corner {
+  opacity: 0;
+}
+.corner {
+  transition:
+    opacity 0.6s var(--f-ease),
+    background-size 0.45s var(--f-ease);
+}
+.skip-link {
+  position: fixed;
   left: var(--f-gutter);
   top: -4rem;
   z-index: 60;
@@ -152,169 +184,75 @@ const caption = computed(() => {
 .skip-link:focus {
   top: 0.75rem;
 }
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
 
-.frame {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  height: var(--f-frame-h);
-  padding-inline: var(--f-gutter);
-  background: var(--f-ground);
-}
-.wordmark {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
+.corner {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 1rem);
+  z-index: 10;
   color: var(--f-ink);
   text-decoration: none;
+  background: linear-gradient(var(--f-stepup), var(--f-stepup)) left bottom / 0% 2px no-repeat;
+  padding-bottom: 2px;
+}
+.corner:hover,
+.corner:focus-visible,
+.corner[aria-current='page'] {
+  background-size: 100% 2px;
+}
+.corner-home {
+  left: var(--f-gutter);
   font-family: var(--f-display);
-  font-size: 1.45rem;
-  letter-spacing: 0.01em;
+  font-size: 1.35rem;
+  line-height: 1;
 }
-.wordmark-mark {
-  width: 2rem;
-  height: 2rem;
-  transition: rotate 0.6s var(--f-ease);
-}
-.wordmark:hover .wordmark-mark,
-.wordmark:focus-visible .wordmark-mark {
-  rotate: -12deg;
-}
-.here {
-  margin: 0;
-  font-size: 0.9375rem;
-  color: var(--f-muted);
-}
-.frame-nav {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
+.corner-index {
+  right: var(--f-gutter);
   font-weight: 500;
 }
 
+/* The text scrolls over the space. A scrim on its side keeps it readable
+   where the globe or a stalk passes behind. */
 .sheet {
-  padding: 0 var(--f-gutter) 0;
-  outline: none;
-  min-width: 0;
-}
-.stage {
-  padding-inline: var(--f-gutter);
-}
-.stage-map {
   position: relative;
-  height: 100%;
+  z-index: 4;
+  outline: none;
+  pointer-events: none;
+  padding: clamp(5rem, 4rem + 6vh, 8rem) var(--f-gutter) 30vh;
 }
-.stage-caption {
-  display: grid;
-  margin: 0.5rem 0 0;
-  font-size: 0.8125rem;
-  line-height: 1.4;
-  color: var(--f-muted);
+.sheet > :deep(*) {
+  pointer-events: auto;
 }
-
-/* Phones: the field comes first. Where it carries the page it holds the
-   top of the screen while the sheet scrolls under it. */
-@media (max-width: 1023px) {
-  .here,
-  .frame-account {
-    display: none;
-  }
-  .frame {
-    gap: 1rem;
-  }
-  .frame-nav {
-    gap: 1rem;
-    font-size: 0.9375rem;
-  }
-  .stage {
-    padding-bottom: 0.75rem;
-    background: var(--f-ground);
-  }
-  .stage-map {
-    height: 30svh;
-  }
-  [data-led] .stage {
-    position: sticky;
-    top: var(--f-frame-h);
-    z-index: 20;
-    border-bottom: 1px solid var(--f-line);
-  }
-  [data-led] .stage-map {
-    height: 34svh;
-  }
-  /* StepUp pins its own scene; its map scrolls away instead. */
-  [data-place='stepup'] .stage {
-    position: static;
-  }
-  .stage-caption {
-    font-size: 0.75rem;
-  }
-  /* The key is in the legend; under a held map, only the place's own
-     caption shows. */
-  [data-led] .caption-key {
-    display: none;
-  }
+.field-site::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    var(--f-ground) 0%,
+    color-mix(in srgb, var(--f-ground) 88%, transparent) 30%,
+    color-mix(in srgb, var(--f-ground) 45%, transparent) 44%,
+    transparent 58%
+  );
 }
 
-@media (max-width: 380px) {
-  .frame-nav {
-    gap: 0.75rem;
-    font-size: 0.875rem;
-  }
-  .wordmark {
-    font-size: 1.25rem;
-  }
-}
-
-/* Desktop: the sheet hangs from the left; the field holds the right of the
-   screen while the sheet scrolls. */
 @media (min-width: 1024px) {
-  .field-grid {
-    display: grid;
-    grid-template-columns: minmax(24rem, 5fr) 7fr;
-    column-gap: clamp(1.5rem, 1rem + 2vw, 3.5rem);
-    padding-inline: var(--f-gutter);
+  .sheet {
+    width: min(40rem, 46vw);
   }
-  .sheet,
-  .stage {
-    padding-inline: 0;
+}
+
+/* Phones: the globe holds the top of the screen; the text rises over it
+   on solid ground. */
+@media (max-width: 1023px) {
+  .field-site::before {
+    display: none;
   }
   .sheet {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .stage {
-    grid-column: 2;
-    grid-row: 1;
-    position: sticky;
-    top: var(--f-frame-h);
-    align-self: start;
-    height: calc(100svh - var(--f-frame-h));
-    display: flex;
-    flex-direction: column;
-    padding-bottom: 1rem;
-  }
-  .stage-map {
-    flex: 1;
-    min-height: 0;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .wordmark-mark {
-    transition: none;
+    margin-top: 52svh;
+    padding-top: 1.5rem;
+    min-height: 48svh;
   }
 }
 </style>

@@ -2,18 +2,26 @@
 
 Companion to `design-tokens.json` (W3C DTCG format). The JSON holds values; this file holds intent — read both before generating or reviewing UI.
 
-## Public site: the field
+## Public site: the equation
 
-Every public page is a place on one map of Africa, drawn in `src/field/`. Each dot is a million people, placed at random inside their country. Amber halos show each country's researchers per million people. Threads show mentors and programs reaching students where they live.
+Concept card (2026-11-30, replaces the flat field):
 
-- There is no navbar, hero, section stack or footer on public pages. A route names its place in `meta.field`, and `FieldLayout` renders it as a sheet beside the map. The Index (`/index`) lists every place and every country's figures as plain links and a table.
-- Figures come only from `tools/field-data/build.mjs`, which fetches World Bank data (UN population, UNESCO researchers) and Natural Earth borders. Never type a figure by hand. Show the year beside every research figure, and cite the source where the figure appears.
-- People dots are never dimmed. A missing research figure is shown as missing, not as zero.
-- STAIJA has no labs. StepUp scholars work from their own laptops, so no copy or drawing may promise lab access.
-- Display type is Madimi One. Text is IBM Plex Sans. Tokens are the `--f-*` variables in `src/field/field.css`, with a dark set under `[data-theme='dark']`.
+- Idea: every person on Earth as a dot, and every country's researchers rising from its people as amber stalks. Africa stays nearly flat under a shell at the world figure. STAIJA exists to close that gap.
+- Metaphor: one globe in space. The site is the globe; pages are places on it or in orbit around it.
+- Signature: clause two of the home sentence. Stalks grow in a wave from the tallest countries outward and the world shell fades in. Europe, East Asia and North America bristle while Africa stays almost flat.
+- Motion verb: orbit and rise. The camera flies on `expo.inOut`; stalks rise; threads draw.
+- Structure: no navbar, sheet, card or footer. Programs are pinned to the ground where their students live (StepUp over Nigeria, Dynamerge over the continent). Every other page is a satellite on a steep orbit. Text is set straight into the space on the left (desktop) or scrolls up under a globe window (phone). Two corner links stay: STAIJA (home) and Index.
+- Escape hatch: `/index` lists every place, every African country's figures and the full sources. Without WebGL, the places render as a plain link list.
+
+Rules:
+
+- Figures come only from `tools/field-data/build.mjs` (Africa, the Index table) and `tools/field-data/globe.mjs` (the globe, every country). Never type a figure by hand. Stalk height is linear in researchers per million, so the gap is drawn as it is.
+- People dots are never dimmed and never change; research is a separate layer (the stalks). No stalk means no figure since 2012.
+- Cohort dots, mentor threads and Dynamerge teams are illustrations, and the readout says so on each place.
+- STAIJA has no labs. No thread or caption may end at a lab.
+- Art direction (2026-11-30, second pass): the flat-vector language of the StepUp hero Lottie and the avatar portraits. Ground is deep brand violet with a faint adire tile (`src/field/adire.svg`, Yoruba indigo resist-dye motifs: circles, dot rows, zigzags, spirals). The sea is a flat-shaded sphere in three blocked violet planes printed with the same tile. People are warm white dots; research stalks and threads are mustard and fade in from the base so short stalks never tint a country. In clause three and on StepUp, ten portraits rise on threads from cohort dots. The public site is dark violet only. Display type is Madimi One, text is IBM Plex Sans. Tokens are the `--f-*` variables in `src/field/field.css`.
+- Engine: `src/field/globe.ts` (three.js on GSAP's ticker, no own rAF). Vue binding and places: `src/field/GlobeStage.vue`. Reduced motion: no spin, no drag return, and every move jumps.
 - Dashboards, the LMS, admin and the application form keep `DefaultLayout` and the tokens below.
-
-The gradient hero described in earlier versions of this file is retired. Headings in the app still use `typography.font-display` (IBM Plex Sans).
 
 ## Theming model
 

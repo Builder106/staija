@@ -4,6 +4,11 @@
 > things happen — retrospectives need this raw material to land.
 > Reverse-chronological; one paragraph max per entry.
 
+
+## 2026-11-30: The equation replaces the flat field #pivot #decision
+
+The 2026-11-27 field still read as a normal website: a top bar, a map beside a scrolling sheet, hairline sections and a legend footer. The public site is now one three.js globe of 8,198 dots (one per million people, 175 countries, from the same World Bank and Natural Earth sources via the new `tools/field-data/globe.mjs`). Each dot carries an amber stalk as tall as its country's researchers per million, under a shell at the world figure (1,652, 2020). Heights are linear, so Nigeria (22) barely leaves the surface and South Korea (9,472) towers. People and research stay separate layers, so no person dot is ever dimmed. Navigation is the globe itself: programs pinned to the ground, other pages on a steep orbit, and an Index corner link as the escape hatch. FieldStage, FieldLegend and FieldMark are deleted; sources moved to the Index. Inner views (StepUp's manuscript, Dynamerge tracks, Find, forms) still carry their old components and are the next pass.
+
 ## 2026-11-27: Rebuilt the public site as one field of people #decision
 
 Every public page now sits beside one map of Africa where each dot is a million people, from World Bank population totals, placed at random inside each country. Amber halos show UNESCO's researchers per million for the 32 member states with a figure since 2012, and the founding sentence on the home page switches the layers on clause by clause. The first field (2026-10-29) used an even grid of land dots and was lost before it was committed; an aso-oke cloth concept was rejected as too close to the MicroMatch quilt. Decisions from the founder side: STAIJA has no labs and scholars use their own laptops, so every lab claim was removed; research figures are shown with citations; dots use country totals rather than gridded population. Three pages only pretended to work and were changed: the event RSVP showed success without saving, and the Contact and Get involved forms promised replies while sending nothing. They now offer calendar export or an email to contact@staija.org. Work is on the `redesign/field` branch.

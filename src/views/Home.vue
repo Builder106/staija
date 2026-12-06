@@ -1,17 +1,19 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { gsap, ScrollTrigger } from '../components/programs/programMotion';
 import { useProgram } from '../composables/useProgram';
-import { countryByCode, field, WORLD_RD } from '../field/field';
+import { field } from '../field/field';
+import { GLOBE } from '../field/globe';
 
 // The home sheet is About's founding sentence, one clause at a time.
 // Each clause switches on one layer of the field: people, then the
-// research halos, then the threads. Scrolling a clause past the middle of
+// research stalks, then the threads. Scrolling a clause past the middle of
 // the screen (or pressing it) advances the field.
 const root = ref<HTMLElement | null>(null);
-const nigeria = countryByCode.get('NGA')!;
-const total = computed(() => Array.from(countryByCode.values()).reduce((s, c) => s + c.dots, 0));
+const byCode = (code: string) => GLOBE.countries.find((c) => c.code === code)!;
+const nigeria = byCode('NGA');
+const WORLD_RD = GLOBE.meta.worldRd;
 
 const stepup = useProgram('stepup-scholars');
 const dynamerge = useProgram('dynamerge');
@@ -34,8 +36,8 @@ onMounted(() => {
       const n = Number(el.dataset.clause);
       ScrollTrigger.create({
         trigger: el,
-        start: 'top 60%',
-        end: 'bottom 40%',
+        start: innerWidth < 1024 ? 'top 80%' : 'top 60%',
+        end: innerWidth < 1024 ? 'bottom 70%' : 'bottom 40%',
         onEnter: () => setClause(n),
         onEnterBack: () => setClause(n),
         onLeaveBack: () => setClause(Math.max(1, n - 1)),
@@ -54,9 +56,8 @@ onUnmounted(() => ctx?.revert());
           Talent is evenly distributed across the continent.
         </button>
       </h1>
-      <p class="field-lede">
-        Each dot on the map is a million people, about {{ total.toLocaleString('en') }} in all.
-        Every one is drawn the same, because talent comes with people, wherever they live.
+      <p class="field-lede lede-intro" :data-intro="field.intro">
+        Research mentorship for African students aged 15 to 20, wherever they live.
       </p>
     </section>
 
@@ -67,19 +68,11 @@ onUnmounted(() => ctx?.revert());
         </button>
       </h2>
       <p class="field-lede">
-        The amber halos count researchers for every million people. In Nigeria the latest figure is
-        <span class="field-num">{{ nigeria.rd }}</span> ({{ nigeria.rdYear }}).
-        <template v-if="WORLD_RD">
-          The world's is
-          <span class="field-num">{{ WORLD_RD.value.toLocaleString('en') }}</span> ({{
-            WORLD_RD.year
-          }}).
-        </template>
+        Nigeria has <span class="field-num">{{ nigeria.rd }}</span> researchers for every million
+        people. The world average is
+        <span class="field-num">{{ WORLD_RD?.value.toLocaleString('en') }}</span>.
       </p>
-      <p class="field-meta">
-        Source: UNESCO Institute for Statistics, via the World Bank. Latest year available for each
-        country.
-      </p>
+      <p class="field-meta">Source: UNESCO, via the World Bank.</p>
     </section>
 
     <section class="clause" data-clause="3" :data-on="field.clause >= 3 || undefined">
@@ -121,7 +114,8 @@ onUnmounted(() => ctx?.revert());
         <RouterLink to="/find" class="field-action">Find your dot</RouterLink>
       </p>
       <p class="field-meta">
-        Pick your country and age. The map shows where you are and which program takes you.
+        Pick your country and age. The globe turns to where you live and shows which program takes
+        you.
       </p>
     </section>
   </div>
@@ -130,14 +124,31 @@ onUnmounted(() => ctx?.revert());
 <style scoped>
 /* design-system: REDESIGN.md 2026-11-27 | home: the founding sentence */
 .clause {
-  min-height: 72svh;
+  min-height: 100svh;
   display: flex;
   flex-direction: column;
   justify-content: center;
   padding-block: 2rem;
 }
 .clause:first-child {
-  min-height: calc(100svh - var(--f-frame-h) - 2rem);
+  min-height: calc(100svh - 8rem);
+  justify-content: flex-start;
+  padding-top: 10vh;
+}
+/* Entrance: the lede waits for the dye, then is pressed on like a
+   block print as the students land. */
+.lede-intro:not([data-intro='done']) {
+  opacity: 0;
+}
+.lede-intro[data-intro='done'] {
+  animation: stamp 0.45s cubic-bezier(0.3, 1.6, 0.6, 1) both;
+}
+@keyframes stamp {
+  from {
+    opacity: 0;
+    translate: 0 -2px;
+    scale: 1.03;
+  }
 }
 .clause-text {
   all: unset;
@@ -161,11 +172,8 @@ onUnmounted(() => ctx?.revert());
   padding: 0;
   max-width: 34rem;
 }
-.programs li {
-  border-top: 1px solid var(--f-line);
-}
-.programs li:last-child {
-  border-bottom: 1px solid var(--f-line);
+.programs li + li {
+  margin-top: 0.25rem;
 }
 .act {
   margin: 2rem 0 0;
@@ -175,6 +183,7 @@ onUnmounted(() => ctx?.revert());
   .clause,
   .clause:first-child {
     min-height: 55svh;
+    padding-top: 0;
   }
   .clause:last-child {
     min-height: auto;

@@ -80,26 +80,7 @@ export const PROGRAM_FALLBACKS: Record<ProgramSlug, ProgramView> = {
       'Demonstrated interest in STEM subjects',
       'Able to commit 10 hours per week for 6 months',
     ],
-    mentors: [
-      {
-        name: 'Dr. Amina Yusuf',
-        title: 'Postdoctoral Researcher',
-        institution: 'MIT',
-        img: 'https://images.unsplash.com/photo-1611432579699-484f7990b127?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
-      },
-      {
-        name: 'Prof. David Okafor',
-        title: 'Principal Investigator',
-        institution: 'University of Lagos',
-        img: 'https://images.unsplash.com/photo-1614023342667-6f060e9d1e04?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
-      },
-      {
-        name: 'Sarah Nwachukwu',
-        title: 'PhD Candidate',
-        institution: 'Stanford',
-        img: 'https://images.unsplash.com/photo-1618355776464-8666794d2520?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
-      },
-    ],
+    mentors: [],
   },
   dynamerge: {
     name: 'Dynamerge',
@@ -142,26 +123,7 @@ export const PROGRAM_FALLBACKS: Record<ProgramSlug, ProgramView> = {
       'Reliable internet access (data stipends available based on need)',
       'Passionate about leveraging technology for impact',
     ],
-    mentors: [
-      {
-        name: 'Dr. Amina Yusuf',
-        title: 'Postdoctoral Researcher',
-        institution: 'MIT',
-        img: 'https://images.unsplash.com/photo-1611432579699-484f7990b127?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
-      },
-      {
-        name: 'Prof. David Okafor',
-        title: 'Principal Investigator',
-        institution: 'University of Lagos',
-        img: 'https://images.unsplash.com/photo-1614023342667-6f060e9d1e04?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
-      },
-      {
-        name: 'Sarah Nwachukwu',
-        title: 'PhD Candidate',
-        institution: 'Stanford',
-        img: 'https://images.unsplash.com/photo-1618355776464-8666794d2520?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080',
-      },
-    ],
+    mentors: [],
   },
 };
 

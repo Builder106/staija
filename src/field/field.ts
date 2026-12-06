@@ -95,8 +95,15 @@ export const field = reactive({
   /** Dynamerge Week 2: one track picked, or null for all. */
   track: null as number | null,
   visitor: null as Visitor | null,
+  /** Country highlighted from Find or the Index ledger before submit. */
+  previewCountry: null as string | null,
   /** Country under the pointer, for the tooltip. */
   hover: null as string | null,
+  /**
+   * Home entrance, once per visit: undyed cloth, the dye flood, the dots
+   * rippling in, then done. Every other visit starts at 'done'.
+   */
+  intro: 'done' as 'cloth' | 'dye' | 'dots' | 'done',
 });
 
 // Seeded pick so illustrative cohorts and teams are stable between visits.

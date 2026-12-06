@@ -1,9 +1,10 @@
 <script setup lang="ts">
+import { onUnmounted, ref } from 'vue';
 import { RouterLink } from 'vue-router';
 import { trackInquirySubmit } from '../services/analytics';
 
 // Contact, in the legend. One real address, with the subject filled in
-// for the common reasons people write.
+// for the common reasons people write, plus a direct copy button.
 const CONTACT = 'contact@staija.org';
 const topics = [
   { label: 'A question about StepUp or Dynamerge', subject: 'Program question' },
@@ -11,6 +12,22 @@ const topics = [
   { label: 'Something else', subject: 'Hello' },
 ];
 const mailto = (subject: string) => `mailto:${CONTACT}?subject=${encodeURIComponent(subject)}`;
+
+const copied = ref(false);
+let timer: ReturnType<typeof setTimeout> | undefined;
+async function copyAddress() {
+  try {
+    await navigator.clipboard.writeText(CONTACT);
+    copied.value = true;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => (copied.value = false), 2000);
+  } catch {
+    // Clipboard unavailable; the address remains visible.
+  }
+}
+onUnmounted(() => {
+  if (timer) clearTimeout(timer);
+});
 </script>
 
 <template>
@@ -18,6 +35,11 @@ const mailto = (subject: string) => `mailto:${CONTACT}?subject=${encodeURICompon
     <h1 class="field-display">Contact</h1>
     <p class="field-lede">
       Write to <a :href="`mailto:${CONTACT}`">{{ CONTACT }}</a>.
+    </p>
+    <p class="copy-act">
+      <button type="button" class="link-button" @click="copyAddress">
+        {{ copied ? 'Copied address' : `Copy ${CONTACT}` }}
+      </button>
     </p>
 
     <ul class="field-rows">
@@ -28,7 +50,6 @@ const mailto = (subject: string) => `mailto:${CONTACT}?subject=${encodeURICompon
           @click="trackInquirySubmit({ type: 'contact' })"
         >
           <span class="field-row-title">{{ t.label }}</span>
-          <span class="field-meta">Opens an email with the subject filled in.</span>
         </a>
       </li>
     </ul>
@@ -45,8 +66,8 @@ const mailto = (subject: string) => `mailto:${CONTACT}?subject=${encodeURICompon
 .contact {
   padding-top: clamp(2rem, 1rem + 5vh, 5rem);
 }
-.field-row .field-meta {
-  margin: 0;
+.copy-act {
+  margin: 0.75rem 0 0;
 }
 .contact > .field-body {
   margin-top: 1.75rem;

@@ -10,6 +10,7 @@ const firstName = ref('');
 const lastName = ref('');
 const email = ref('');
 const password = ref('');
+const showPassword = ref(false);
 const submitting = ref(false);
 const error = ref<string | null>(null);
 
@@ -74,14 +75,24 @@ async function onGoogle() {
       </label>
       <label class="field-label">
         Password
-        <input
-          v-model="password"
-          class="field-input"
-          type="password"
-          required
-          minlength="6"
-          autocomplete="new-password"
-        />
+        <span class="pw-wrap">
+          <input
+            v-model="password"
+            class="field-input"
+            :type="showPassword ? 'text' : 'password'"
+            required
+            minlength="6"
+            autocomplete="new-password"
+          />
+          <button
+            type="button"
+            class="pw-toggle"
+            :aria-pressed="showPassword"
+            @click="showPassword = !showPassword"
+          >
+            {{ showPassword ? 'Hide' : 'Show' }}
+          </button>
+        </span>
       </label>
       <p v-if="error" class="field-error" role="alert">{{ error }}</p>
       <p class="row">
@@ -106,6 +117,31 @@ async function onGoogle() {
 /* design-system: REDESIGN.md 2026-11-27 | create an account */
 .auth {
   padding-top: clamp(2rem, 1rem + 5vh, 5rem);
+}
+.pw-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.pw-wrap .field-input {
+  padding-right: 3.5rem;
+}
+.pw-toggle {
+  position: absolute;
+  right: 0;
+  min-height: 2.5rem;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: var(--f-muted);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.pw-toggle:hover,
+.pw-toggle:focus-visible {
+  color: var(--f-stepup-text);
 }
 .names {
   display: grid;

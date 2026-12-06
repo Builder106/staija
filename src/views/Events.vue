@@ -44,29 +44,46 @@ function when(e: EventItem) {
       far.
     </p>
 
-    <div class="tabs" role="group" aria-label="Which events">
+    <div class="thread-tabs" role="group" aria-label="Which events">
       <button
         type="button"
-        class="tab"
+        class="thread-tab"
         :aria-pressed="tab === 'upcoming'"
         @click="tab = 'upcoming'"
       >
         Coming up
       </button>
-      <button type="button" class="tab" :aria-pressed="tab === 'past'" @click="tab = 'past'">
+      <button type="button" class="thread-tab" :aria-pressed="tab === 'past'" @click="tab = 'past'">
         Past
       </button>
     </div>
 
     <p v-if="loading" class="field-meta" role="status">Loading events.</p>
     <p v-else-if="error" class="field-error" role="alert">{{ error }}</p>
-    <p v-else-if="!displayed.length" class="field-body">
-      <template v-if="tab === 'upcoming'">
-        Nothing is scheduled right now.
-        <RouterLink to="/stay-connected">Stay connected</RouterLink> to hear about the next Talk.
-      </template>
-      <template v-else>No past events are listed yet.</template>
-    </p>
+    <div v-else-if="!displayed.length" class="empty">
+      <p class="field-body">
+        <template v-if="tab === 'upcoming'">
+          Nothing is scheduled right now. Leave your email and we will write before the next Talk.
+        </template>
+        <template v-else>No past events are listed yet.</template>
+      </p>
+      <p class="empty-act">
+        <RouterLink v-if="tab === 'upcoming'" to="/stay-connected" class="field-action">
+          Stay connected
+        </RouterLink>
+        <button
+          v-if="tab === 'upcoming'"
+          type="button"
+          class="thread-link link-button"
+          @click="tab = 'past'"
+        >
+          See past talks
+        </button>
+        <RouterLink v-else to="/programs/dynamerge" class="field-action">
+          See Dynamerge
+        </RouterLink>
+      </p>
+    </div>
     <ul v-else class="field-rows">
       <li v-for="e in displayed" :key="e.slug">
         <RouterLink :to="`/events/${e.slug}`" class="field-row">
@@ -84,29 +101,15 @@ function when(e: EventItem) {
 .events {
   padding-top: clamp(2rem, 1rem + 5vh, 5rem);
 }
-.tabs {
+.empty {
+  margin-top: 1.5rem;
+}
+.empty-act {
   display: flex;
-  gap: 0.5rem;
-  margin: 2rem 0 0.5rem;
-}
-.tab {
-  min-height: 2.5rem;
-  padding: 0.4rem 0.9rem;
-  border: 1.5px solid var(--f-line);
-  background: transparent;
-  color: var(--f-ink);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color 0.3s var(--f-ease);
-}
-.tab:hover {
-  border-color: var(--f-ink);
-}
-.tab[aria-pressed='true'] {
-  background: var(--f-ink);
-  border-color: var(--f-ink);
-  color: var(--f-ground);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin: 1.5rem 0 0;
 }
 .field-row .field-meta {
   margin: 0;

@@ -96,9 +96,9 @@ onMounted(load);
         </div>
       </dl>
 
-      <p v-if="!isPast && calendarEvent" class="act">
-        <AddToCalendarMenu :event="calendarEvent" size="sm" variant="outline" />
-      </p>
+      <div v-if="!isPast && calendarEvent" class="act">
+        <AddToCalendarMenu :event="calendarEvent" size="sm" variant="outline" align="left" />
+      </div>
       <p class="field-body">
         Questions about this event? Email
         <a href="mailto:contact@staija.org?subject=Event%20question">contact@staija.org</a>.
@@ -131,11 +131,39 @@ onMounted(load);
 }
 .facts dt {
   font-weight: 600;
+  color: var(--f-muted);
 }
 .facts dd {
   margin: 0;
 }
 .act {
   margin: 1.75rem 0 0;
+}
+.act :deep(button[aria-haspopup='menu']) {
+  border: 0;
+  border-bottom: 2px solid var(--f-stepup);
+  border-radius: 0;
+  background: transparent;
+  color: var(--f-ink);
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 0.5rem 0.25rem;
+}
+.act :deep(button[aria-haspopup='menu']:hover) {
+  color: var(--f-stepup-text);
+  background: transparent;
+}
+.act :deep([role='menu']) {
+  background: #1c0e40;
+  border: 1px solid var(--f-line);
+  border-radius: 0;
+  box-shadow: 0 18px 42px rgb(8 3 22 / 0.75);
+}
+.act :deep([role='menuitem']) {
+  color: var(--f-ink);
+}
+.act :deep([role='menuitem']:hover) {
+  background: rgba(255, 207, 74, 0.12);
+  color: var(--f-stepup-text);
 }
 </style>

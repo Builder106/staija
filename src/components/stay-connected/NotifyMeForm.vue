@@ -154,3 +154,20 @@ async function handleSubmit(e: Event) {
     </div>
   </section>
 </template>
+
+<style scoped>
+.notify-act {
+  margin: 0.25rem 0 0;
+}
+.done {
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--f-line);
+  max-width: 30rem;
+}
+.done-title {
+  font-family: var(--f-display);
+  font-size: 1.5rem;
+  color: var(--f-stepup-text);
+}
+</style>
