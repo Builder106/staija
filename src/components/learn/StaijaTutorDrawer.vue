@@ -697,7 +697,7 @@ function fmtTime(ms: number) {
             aria-hidden="true"
           >
             <path d="M0 0H100L50 10Z" />
-            <path class="tooling" d="M3 0L50 7.6L97 0" />
+            <path class="tooling" d="M22 2.9L50 8.5L78 2.9" />
           </svg>
           <div class="sankore-brand-row">
             <div class="sankore-brand">
@@ -1155,7 +1155,7 @@ function fmtTime(ms: number) {
   left: 0;
   top: calc(100% - 1px);
   width: 100%;
-  height: 1.5rem;
+  height: 2.5rem;
   overflow: visible;
   filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.35));
 }
@@ -1287,9 +1287,9 @@ function fmtTime(ms: number) {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 2.4rem 1.25rem 1.25rem;
+  padding: 3.3rem 1.25rem 1.25rem;
   /* Content scrolling up fades out before it reaches the flap's point. */
-  mask-image: linear-gradient(to bottom, transparent 0, #000 2.1rem);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 3rem);
   display: flex;
   flex-direction: column;
   gap: 1.2rem;
@@ -1310,7 +1310,7 @@ function fmtTime(ms: number) {
 }
 
 .start-lead strong {
-  color: var(--sk-accent-text);
+  color: var(--sk-ink);
   font-weight: 600;
 }
 
@@ -1349,7 +1349,9 @@ function fmtTime(ms: number) {
 }
 
 .way-row:hover:not(:disabled) .way-label {
-  color: var(--sk-accent-text);
+  text-decoration: underline;
+  text-decoration-color: var(--sk-accent);
+  text-underline-offset: 0.2em;
 }
 
 .way-row:disabled {
@@ -1378,7 +1380,6 @@ function fmtTime(ms: number) {
 }
 
 .style-btn:hover:not(:disabled) {
-  color: var(--l-accent-text);
   border-color: var(--l-accent);
 }
 
@@ -1447,7 +1448,7 @@ function fmtTime(ms: number) {
 }
 
 .stage-save:hover:not(:disabled) {
-  color: var(--sk-accent-text);
+  color: var(--l-ink);
 }
 
 .stage-save:disabled {
@@ -1507,7 +1508,7 @@ function fmtTime(ms: number) {
   padding: 0.85rem;
   border: 1px solid var(--l-line);
   border-radius: 0.6rem;
-  background: rgba(14, 6, 36, 0.65);
+  background: var(--sk-raised);
   overflow-x: auto;
 }
 
@@ -1602,8 +1603,10 @@ function fmtTime(ms: number) {
 }
 
 .stage-prose :deep(a) {
-  color: var(--sk-accent-text);
+  color: var(--sk-ink);
   text-decoration: underline;
+  text-decoration-color: var(--sk-accent);
+  text-underline-offset: 0.2em;
 }
 
 .stage-prose :deep(table) {
@@ -1668,7 +1671,7 @@ function fmtTime(ms: number) {
 }
 
 .branch-row:hover {
-  color: var(--l-accent-text);
+  color: var(--l-ink);
   padding-left: 0.3rem;
 }
 
@@ -1678,10 +1681,10 @@ function fmtTime(ms: number) {
 
 .sankore-error {
   padding: 0.75rem 0.9rem;
-  border: 1px solid rgba(255, 166, 179, 0.38);
+  border: 1px solid var(--sk-accent);
   border-radius: 0.5rem;
-  background: rgba(255, 100, 120, 0.1);
-  color: #ffb8c3;
+  background: var(--sk-raised);
+  color: var(--sk-ink);
   font-size: 0.82rem;
 }
 
@@ -1878,7 +1881,7 @@ function fmtTime(ms: number) {
 }
 
 .sankore-danger:hover {
-  color: var(--sk-accent-text);
+  color: var(--l-ink);
 }
 
 .sankore-new {
@@ -1888,7 +1891,7 @@ function fmtTime(ms: number) {
   padding: 0;
   border: none;
   background: transparent;
-  color: var(--l-accent-text);
+  color: var(--l-ink);
   font-family: var(--l-text);
   font-size: 0.82rem;
   cursor: pointer;
@@ -1941,7 +1944,9 @@ function fmtTime(ms: number) {
 }
 
 .archive-open:hover {
-  color: var(--l-accent-text);
+  text-decoration: underline;
+  text-decoration-color: var(--sk-accent);
+  text-underline-offset: 0.2em;
 }
 
 .archive-preview {
