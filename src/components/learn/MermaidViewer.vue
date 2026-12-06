@@ -17,7 +17,7 @@ const diagramId = `mermaid-${Math.random().toString(36).substring(2, 9)}`;
 mermaid.initialize({
   startOnLoad: false,
   theme: 'base',
-  securityLevel: 'loose',
+  securityLevel: 'strict',
   fontFamily: "'IBM Plex Sans', system-ui, sans-serif",
   themeVariables: {
     darkMode: true,
