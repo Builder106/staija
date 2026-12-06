@@ -2,7 +2,7 @@
 import { Icon } from '@iconify/vue';
 import katex from 'katex';
 import 'katex/dist/katex.min.css';
-import { computed, defineEmits, defineProps, nextTick, ref, watch } from 'vue';
+import { computed, defineEmits, defineProps, nextTick, onBeforeUnmount, ref, watch } from 'vue';
 import {
   askLmsTutorStream,
   deleteTutorSession,
@@ -238,6 +238,12 @@ async function handleDeleteSession(sessionId: string) {
   }
 }
 
+function handleEscape(event: KeyboardEvent) {
+  if (event.key === 'Escape' && props.open) {
+    emit('close');
+  }
+}
+
 watch(
   () => props.open,
   (isOpen) => {
@@ -247,10 +253,21 @@ watch(
         resetChat();
       }
       refreshSessions();
+      if (typeof document !== 'undefined') {
+        document.addEventListener('keydown', handleEscape);
+      }
+    } else if (typeof document !== 'undefined') {
+      document.removeEventListener('keydown', handleEscape);
     }
   },
   { immediate: true },
 );
+
+onBeforeUnmount(() => {
+  if (typeof document !== 'undefined') {
+    document.removeEventListener('keydown', handleEscape);
+  }
+});
 
 async function scrollToBottom() {
   await nextTick();
@@ -498,101 +515,124 @@ const pedagogicalModes = [
     >
       <aside
         v-if="open"
-        class="fixed right-0 top-0 bottom-0 w-full transition-all duration-300 bg-surface border-l border-ink/10 z-50 shadow-2xl flex flex-col"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="tutor-drawer-title"
+        class="brand-surface text-ink fixed right-0 top-0 bottom-0 w-full transition-all duration-300 bg-surface border-l hairline-ink z-50 shadow-2xl flex flex-col"
         :class="isExpanded ? 'max-w-3xl' : 'max-w-md'"
       >
         <!-- Top Header & Navigation -->
-        <div
-          class="px-4 py-3.5 border-b border-ink/10 flex items-center justify-between gap-2 bg-surface-raised/40"
-        >
-          <div class="flex items-center gap-2 overflow-hidden">
-            <div
-              class="w-8 h-8 rounded-lg bg-brand-violet/10 text-brand-violet flex items-center justify-center shrink-0"
-            >
-              <Icon icon="lucide:sparkles" width="18" />
+        <div class="border-b hairline-ink bg-paper shrink-0">
+          <div class="px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div
+                class="w-8 h-8 rounded-xl bg-brand-violet/10 text-brand-violet flex items-center justify-center shrink-0"
+              >
+                <Icon icon="lucide:sparkles" width="18" />
+              </div>
+              <div class="min-w-0">
+                <h2
+                  id="tutor-drawer-title"
+                  class="font-display text-sm font-semibold text-ink leading-tight truncate"
+                >
+                  STAIJA STEM Tutor
+                </h2>
+                <p class="text-xs text-ink/60 truncate">
+                  {{ props.lessonTitle }}
+                </p>
+              </div>
             </div>
-            <div class="truncate">
-              <h3 class="text-sm font-semibold text-ink leading-tight">STAIJA STEM Tutor</h3>
-              <p class="text-xs text-ink/50 truncate">
-                {{ props.lessonTitle }}
-              </p>
+
+            <div class="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                class="p-2 rounded-xl text-ink/60 hover:text-ink hover:bg-ink/5 transition-colors hidden sm:inline-flex focus-ring-brand"
+                :title="isExpanded ? 'Collapse drawer' : 'Expand drawer'"
+                :aria-label="isExpanded ? 'Collapse drawer' : 'Expand drawer'"
+                @click="isExpanded = !isExpanded"
+              >
+                <Icon :icon="isExpanded ? 'lucide:minimize-2' : 'lucide:maximize-2'" width="16" />
+              </button>
+
+              <button
+                type="button"
+                class="p-2 rounded-xl text-ink/60 hover:text-ink hover:bg-ink/5 transition-colors focus-ring-brand"
+                aria-label="Close tutor drawer"
+                @click="emit('close')"
+              >
+                <Icon icon="lucide:x" width="18" />
+              </button>
             </div>
           </div>
 
-          <!-- Tabs, Expand & Close -->
-          <div class="flex items-center gap-1.5 shrink-0">
-            <div class="flex items-center bg-ink/5 p-0.5 rounded-lg border border-ink/10">
-              <button
-                type="button"
-                class="px-2.5 py-1 text-xs font-medium rounded-md transition-all flex items-center gap-1"
-                :class="
-                  activeTab === 'chat'
-                    ? 'bg-surface text-ink shadow-xs font-semibold'
-                    : 'text-ink/60 hover:text-ink'
-                "
-                @click="activeTab = 'chat'"
-              >
-                <Icon icon="lucide:message-square" width="13" />
-                Chat
-              </button>
-              <button
-                type="button"
-                class="px-2.5 py-1 text-xs font-medium rounded-md transition-all flex items-center gap-1.5"
-                :class="
-                  activeTab === 'whiteboard'
-                    ? 'bg-surface text-ink shadow-xs font-semibold'
-                    : 'text-ink/60 hover:text-ink'
-                "
-                @click="activeTab = 'whiteboard'"
-              >
-                <Icon icon="lucide:layout-dashboard" width="13" />
-                Whiteboard
-                <span
-                  v-if="whiteboardCards.length > 0"
-                  class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-brand-violet/10 text-brand-violet"
-                >
-                  {{ whiteboardCards.length }}
-                </span>
-              </button>
-              <button
-                type="button"
-                class="px-2.5 py-1 text-xs font-medium rounded-md transition-all flex items-center gap-1"
-                :class="
-                  activeTab === 'history'
-                    ? 'bg-surface text-ink shadow-xs font-semibold'
-                    : 'text-ink/60 hover:text-ink'
-                "
-                @click="
-                  activeTab = 'history';
-                  refreshSessions();
-                "
-              >
-                <Icon icon="lucide:history" width="13" />
-                History
-              </button>
-            </div>
-
+          <div
+            role="tablist"
+            aria-label="Tutor workspace views"
+            class="px-4 flex items-center gap-4 border-t border-ink/[0.06] dark:border-ink/[0.12]"
+          >
             <button
+              id="tutor-tab-chat"
               type="button"
-              class="p-1.5 rounded-lg text-ink/50 hover:text-ink hover:bg-ink/5 transition-colors hidden sm:inline-flex"
-              :title="isExpanded ? 'Collapse' : 'Expand full view'"
-              @click="isExpanded = !isExpanded"
+              role="tab"
+              :aria-selected="activeTab === 'chat'"
+              class="py-2.5 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5 focus-ring-brand"
+              :class="
+                activeTab === 'chat'
+                  ? 'border-brand-violet text-ink font-semibold'
+                  : 'border-transparent text-ink/60 hover:text-ink'
+              "
+              @click="activeTab = 'chat'"
             >
-              <Icon :icon="isExpanded ? 'lucide:minimize-2' : 'lucide:maximize-2'" width="16" />
+              <Icon icon="lucide:message-square" width="13" />
+              Chat
             </button>
-
             <button
+              id="tutor-tab-whiteboard"
               type="button"
-              class="p-1.5 rounded-lg text-ink/50 hover:text-ink hover:bg-ink/5 transition-colors"
-              @click="emit('close')"
+              role="tab"
+              :aria-selected="activeTab === 'whiteboard'"
+              class="py-2.5 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5 focus-ring-brand tabular-nums"
+              :class="
+                activeTab === 'whiteboard'
+                  ? 'border-brand-violet text-ink font-semibold'
+                  : 'border-transparent text-ink/60 hover:text-ink'
+              "
+              @click="activeTab = 'whiteboard'"
             >
-              <Icon icon="lucide:x" width="18" />
+              <Icon icon="lucide:layout-dashboard" width="13" />
+              Whiteboard<template v-if="whiteboardCards.length > 0">
+                ({{ whiteboardCards.length }})</template
+              >
+            </button>
+            <button
+              id="tutor-tab-history"
+              type="button"
+              role="tab"
+              :aria-selected="activeTab === 'history'"
+              class="py-2.5 text-xs font-medium border-b-2 transition-colors flex items-center gap-1.5 focus-ring-brand"
+              :class="
+                activeTab === 'history'
+                  ? 'border-brand-violet text-ink font-semibold'
+                  : 'border-transparent text-ink/60 hover:text-ink'
+              "
+              @click="
+                activeTab = 'history';
+                refreshSessions();
+              "
+            >
+              <Icon icon="lucide:history" width="13" />
+              History
             </button>
           </div>
         </div>
 
         <!-- TAB 1: Conversational Chat Flow -->
-        <template v-if="activeTab === 'chat'">
+        <div
+          v-if="activeTab === 'chat'"
+          role="tabpanel"
+          aria-labelledby="tutor-tab-chat"
+          class="flex-1 flex flex-col min-h-0"
+        >
           <!-- Chat Container -->
           <div ref="chatContainer" class="flex-1 overflow-y-auto p-4 flex flex-col gap-4">
             <div
@@ -605,10 +645,10 @@ const pedagogicalModes = [
             >
               <div
                 :class="[
-                  'p-3.5 rounded-2xl text-sm leading-relaxed shadow-sm relative group',
+                  'p-3.5 rounded-2xl text-sm leading-relaxed relative group',
                   msg.role === 'user'
                     ? 'bg-brand-violet text-white rounded-br-none'
-                    : 'bg-surface-raised border border-ink/10 text-ink rounded-bl-none',
+                    : 'bg-paper border hairline-ink text-ink rounded-bl-none',
                 ]"
               >
                 <div v-for="(block, bIdx) in parseContentBlocks(msg.content)" :key="bIdx">
@@ -624,11 +664,11 @@ const pedagogicalModes = [
                 <!-- Pin to Whiteboard Action -->
                 <div
                   v-if="msg.role === 'assistant' && idx > 0 && msg.content"
-                  class="mt-3 pt-2 border-t border-ink/10 flex items-center justify-between gap-2"
+                  class="mt-3 pt-2 border-t hairline-ink flex items-center justify-between gap-2"
                 >
                   <button
                     type="button"
-                    class="text-xs font-medium text-brand-violet hover:text-brand-violet/80 flex items-center gap-1 transition-colors"
+                    class="text-xs font-medium text-brand-violet hover:text-brand-violet/80 flex items-center gap-1 transition-colors focus-ring-brand"
                     :disabled="msg.pinned"
                     @click="pinToWhiteboard(msg)"
                   >
@@ -651,7 +691,7 @@ const pedagogicalModes = [
                   v-for="(suggestion, sIdx) in msg.suggestedFollowUps"
                   :key="sIdx"
                   type="button"
-                  class="text-xs bg-brand-violet/10 text-brand-violet hover:bg-brand-violet/20 font-medium px-2.5 py-1 rounded-lg border border-brand-violet/20 transition-all text-left"
+                  class="text-xs bg-brand-violet/10 text-brand-violet hover:bg-brand-violet/15 font-medium px-3 py-1.5 rounded-xl border border-brand-violet/20 transition-colors text-left focus-ring-brand"
                   :disabled="loading"
                   @click="sendQuestion(suggestion)"
                 >
@@ -663,16 +703,18 @@ const pedagogicalModes = [
             <!-- Loading indicator -->
             <div
               v-if="loading && (!messages.length || messages[messages.length - 1]?.role === 'user')"
-              class="flex items-center gap-2 self-start bg-surface-raised border border-ink/10 px-3.5 py-2.5 rounded-2xl text-xs text-ink/60"
+              class="flex items-center gap-2 self-start bg-paper border hairline-ink px-3.5 py-2.5 rounded-2xl text-xs text-ink/60"
+              role="status"
             >
               <Icon icon="lucide:loader-2" class="animate-spin text-brand-violet" width="16" />
-              <span>Tutor is formulating response...</span>
+              <span>Tutor is formulating response…</span>
             </div>
 
             <!-- Error message -->
             <div
               v-if="error"
-              class="p-3 bg-red-500/10 border border-red-500/20 text-red-600 rounded-xl text-xs"
+              class="p-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800/50 dark:bg-rose-950/40 dark:text-rose-200 text-xs"
+              role="alert"
             >
               {{ error }}
             </div>
@@ -680,16 +722,19 @@ const pedagogicalModes = [
 
           <!-- Pedagogical Modes Bar -->
           <div
-            class="px-4 py-2 border-t border-ink/10 bg-surface-raised/20 flex items-center gap-1.5 overflow-x-auto"
+            class="px-4 py-2 border-t hairline-ink bg-paper flex items-center gap-1.5 overflow-x-auto"
           >
             <span class="text-xs text-ink/60 font-medium shrink-0 mr-1">Mode</span>
             <button
               v-for="mode in pedagogicalModes"
               :key="mode.id"
               type="button"
-              class="px-2 py-0.5 rounded text-[11px] font-medium transition-colors whitespace-nowrap"
+              :aria-pressed="activeMode === mode.id"
+              class="px-2.5 py-1 rounded-xl text-xs font-medium transition-colors whitespace-nowrap focus-ring-brand"
               :class="
-                activeMode === mode.id ? 'bg-brand-violet text-white' : 'text-ink/60 hover:bg-ink/5'
+                activeMode === mode.id
+                  ? 'bg-brand-violet text-white'
+                  : 'text-ink/65 hover:bg-ink/5 hover:text-ink'
               "
               @click="activeMode = mode.id"
             >
@@ -698,211 +743,228 @@ const pedagogicalModes = [
           </div>
 
           <!-- Input Bar -->
-          <div class="p-3 border-t border-ink/10 bg-surface-raised/30">
+          <div class="p-3 border-t hairline-ink bg-paper">
             <form class="flex items-center gap-2" @submit.prevent="sendQuestion()">
+              <label for="tutor-question-input" class="sr-only">Ask the AI STEM Tutor</label>
               <input
+                id="tutor-question-input"
                 v-model="inputQuestion"
+                name="question"
                 type="text"
-                placeholder="Ask a question, request a derivation or diagram..."
-                class="flex-1 text-sm bg-surface border border-ink/15 rounded-xl px-3.5 py-2.5 text-ink placeholder:text-ink/40 focus:outline-none focus:border-brand-violet"
+                placeholder="Ask a question, request a derivation or diagram…"
+                class="flex-1 min-h-11 text-sm bg-surface border hairline-ink rounded-xl px-3.5 py-2 text-ink focus:border-brand-violet focus-ring-brand"
                 :disabled="loading"
               />
               <UiButton
                 type="submit"
                 variant="primary"
-                size="sm"
                 :disabled="!inputQuestion.trim() || loading"
-                class="!px-3 !py-2.5"
+                aria-label="Send question"
+                class="!px-3.5 !py-2.5"
               >
                 <Icon icon="lucide:send" width="16" />
               </UiButton>
             </form>
           </div>
-        </template>
+        </div>
 
         <!-- TAB 2: Interactive Structured Whiteboard -->
-        <template v-else-if="activeTab === 'whiteboard'">
-          <div class="flex-1 overflow-y-auto p-4 flex flex-col gap-6">
-            <!-- Study Notes Area -->
-            <div class="p-4 rounded-xl border border-ink/10 bg-surface-raised flex flex-col gap-2">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-ink flex items-center gap-1.5">
-                  <Icon icon="lucide:book-open" width="14" class="text-brand-violet" />
-                  My Lesson Study Notes
-                </span>
-                <span class="text-[11px] text-ink/40">Auto-saved</span>
-              </div>
-              <textarea
-                v-model="studentNotes"
-                rows="4"
-                placeholder="Take notes on key formulas, experimental designs, and derivations here..."
-                class="w-full text-xs font-mono bg-surface border border-ink/10 rounded-lg p-2.5 text-ink focus:outline-none focus:border-brand-violet resize-none"
-                @input="saveNotes"
-              />
-            </div>
-
-            <!-- Pinned Concept Cards -->
-            <div class="flex flex-col gap-3">
-              <div class="flex items-center justify-between">
-                <h4 class="text-xs font-semibold text-ink">
-                  Pinned Whiteboard Cards ({{ whiteboardCards.length }})
-                </h4>
-                <button
-                  v-if="whiteboardCards.length > 0"
-                  type="button"
-                  class="text-xs text-red-600 hover:text-red-700 font-medium"
-                  @click="
-                    whiteboardCards = [];
-                    saveWhiteboard();
-                  "
-                >
-                  Clear all
-                </button>
-              </div>
-
-              <div
-                v-if="whiteboardCards.length === 0"
-                class="text-center py-10 border border-dashed border-ink/15 rounded-xl"
-              >
-                <Icon icon="lucide:layout-grid" width="28" class="text-ink/20 mx-auto mb-2" />
-                <p class="text-xs text-ink/50">No cards pinned yet.</p>
-                <p class="text-[11px] text-ink/40 mt-1">
-                  Click "Pin to Whiteboard" on any explanation or diagram in chat to keep it here.
-                </p>
-              </div>
-
-              <div
-                v-for="card in whiteboardCards"
-                :key="card.id"
-                class="p-4 rounded-xl border border-ink/10 bg-surface-raised shadow-xs flex flex-col gap-3"
-              >
-                <div class="flex items-center justify-between border-b border-ink/10 pb-2">
-                  <span class="text-xs font-semibold text-brand-violet truncate max-w-[260px]">
-                    {{ card.title }}
-                  </span>
-                  <button
-                    type="button"
-                    class="text-ink/40 hover:text-red-600 p-1 rounded transition-colors"
-                    title="Remove from Whiteboard"
-                    @click="removeWhiteboardCard(card.id)"
-                  >
-                    <Icon icon="lucide:trash-2" width="13" />
-                  </button>
-                </div>
-
-                <div class="text-xs leading-relaxed text-ink/90 flex flex-col gap-2">
-                  <div v-for="(block, bIdx) in parseContentBlocks(card.content)" :key="bIdx">
-                    <MermaidViewer v-if="block.type === 'mermaid'" :code="block.content" />
-                    <JsxGraphViewer v-else-if="block.type === 'geometry'" :spec="block.content" />
-                    <div v-else v-html="formatFormattedText(block.content)" />
-                  </div>
-                </div>
-
-                <!-- Pinned Mentor Feedback -->
-                <div
-                  v-if="card.annotations && card.annotations.length > 0"
-                  class="pt-3 border-t border-ink/10 flex flex-col gap-2"
-                >
-                  <div
-                    class="flex items-center gap-1.5 text-[11px] font-semibold text-brand-violet"
-                  >
-                    <Icon icon="lucide:message-square" width="13" />
-                    <span>Mentor notes ({{ card.annotations.length }})</span>
-                  </div>
-                  <div
-                    v-for="ann in card.annotations"
-                    :key="ann.id"
-                    class="p-2.5 rounded-lg bg-surface border border-brand-violet/20 flex flex-col gap-1 text-xs"
-                  >
-                    <div class="flex items-center justify-between text-[11px] text-ink/60">
-                      <span class="font-medium text-ink">{{ ann.authorName }}</span>
-                      <span>{{ fmtTime(ann.createdAt) }}</span>
-                    </div>
-                    <p class="text-ink whitespace-pre-wrap m-0">{{ ann.content }}</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </template>
-
-        <!-- TAB 3: Past Sessions History -->
-        <template v-else>
-          <div class="flex-1 overflow-y-auto p-4 flex flex-col gap-4">
+        <div
+          v-else-if="activeTab === 'whiteboard'"
+          role="tabpanel"
+          aria-labelledby="tutor-tab-whiteboard"
+          class="flex-1 overflow-y-auto p-4 flex flex-col gap-6"
+        >
+          <!-- Study Notes Area -->
+          <div class="p-4 rounded-2xl border hairline-ink bg-paper flex flex-col gap-2">
             <div class="flex items-center justify-between">
-              <div>
-                <h4 class="text-sm font-semibold text-ink">Tutor Session History</h4>
-                <p class="text-xs text-ink/50">
-                  Select a past session to continue learning or review derivations.
-                </p>
-              </div>
-              <UiButton variant="primary" size="sm" @click="startNewSession">
-                <Icon icon="lucide:plus" width="14" class="mr-1" />
-                New Chat
-              </UiButton>
+              <label
+                for="tutor-study-notes"
+                class="text-xs font-semibold text-ink flex items-center gap-1.5"
+              >
+                <Icon icon="lucide:book-open" width="14" class="text-brand-violet" />
+                My lesson study notes
+              </label>
+              <span class="text-xs text-ink/50">Auto-saved</span>
             </div>
+            <textarea
+              id="tutor-study-notes"
+              v-model="studentNotes"
+              name="studyNotes"
+              rows="4"
+              placeholder="Take notes on key formulas, experimental designs, and derivations here…"
+              class="w-full text-xs font-mono bg-surface border hairline-ink rounded-xl p-3 text-ink focus:border-brand-violet focus-ring-brand resize-y"
+              @input="saveNotes"
+            />
+          </div>
 
-            <div v-if="loadingSessions" class="py-12 flex justify-center text-ink/40 text-xs">
-              <Icon icon="lucide:loader-2" class="animate-spin mr-2" width="18" />
-              Loading sessions...
+          <!-- Pinned Concept Cards -->
+          <div class="flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-semibold text-ink tabular-nums">
+                Pinned whiteboard cards ({{ whiteboardCards.length }})
+              </h3>
+              <button
+                v-if="whiteboardCards.length > 0"
+                type="button"
+                class="text-xs text-rose-700 dark:text-rose-300 hover:underline font-medium focus-ring-brand"
+                @click="
+                  whiteboardCards = [];
+                  saveWhiteboard();
+                "
+              >
+                Clear all
+              </button>
             </div>
 
             <div
-              v-else-if="pastSessions.length === 0"
-              class="text-center py-12 border border-dashed border-ink/15 rounded-xl"
+              v-if="whiteboardCards.length === 0"
+              class="text-center py-10 border border-dashed hairline-ink rounded-2xl"
             >
-              <Icon icon="lucide:message-square-off" width="28" class="text-ink/20 mx-auto mb-2" />
-              <p class="text-xs text-ink/60 font-medium">No past sessions found</p>
-              <p class="text-[11px] text-ink/40 mt-1">
-                Your future AI tutoring conversations will be saved and archived here.
+              <Icon icon="lucide:layout-grid" width="28" class="text-ink/25 mx-auto mb-2" />
+              <p class="text-xs text-ink/60">No cards pinned yet.</p>
+              <p class="text-xs text-ink/50 mt-1">
+                Click "Pin to Whiteboard" on any explanation or diagram in chat to keep it here.
               </p>
             </div>
 
-            <div v-else class="flex flex-col gap-2.5">
-              <div
-                v-for="s in pastSessions"
-                :key="s.id"
-                class="p-3.5 rounded-xl border border-ink/10 bg-surface-raised hover:border-brand-violet/40 transition-colors flex flex-col gap-1.5 cursor-pointer relative group"
-                :class="activeSessionId === s.id ? 'ring-2 ring-brand-violet/30' : ''"
-                @click="loadSession(s.id)"
-              >
-                <div class="flex items-center justify-between">
-                  <span class="text-xs font-semibold text-ink truncate max-w-[240px]">
-                    {{ s.lessonTitle || 'General Session' }}
-                  </span>
-                  <div class="flex items-center gap-2">
-                    <span class="text-[10px] text-ink/40">
-                      {{ new Date(s.updatedAt).toLocaleDateString() }}
-                    </span>
-                    <button
-                      type="button"
-                      class="text-ink/30 hover:text-red-600 p-0.5 rounded transition-colors"
-                      title="Delete Session"
-                      @click.stop="handleDeleteSession(s.id)"
-                    >
-                      <Icon icon="lucide:trash-2" width="12" />
-                    </button>
-                  </div>
+            <div
+              v-for="card in whiteboardCards"
+              :key="card.id"
+              class="p-4 rounded-2xl border hairline-ink bg-paper flex flex-col gap-3"
+            >
+              <div class="flex items-center justify-between border-b hairline-ink pb-2">
+                <span class="text-xs font-semibold text-brand-violet truncate max-w-[260px]">
+                  {{ card.title }}
+                </span>
+                <button
+                  type="button"
+                  class="text-ink/50 hover:text-rose-700 dark:hover:text-rose-300 p-1 rounded-lg transition-colors focus-ring-brand"
+                  title="Remove from Whiteboard"
+                  aria-label="Remove card from whiteboard"
+                  @click="removeWhiteboardCard(card.id)"
+                >
+                  <Icon icon="lucide:trash-2" width="13" />
+                </button>
+              </div>
+
+              <div class="text-xs leading-relaxed text-ink/90 flex flex-col gap-2">
+                <div v-for="(block, bIdx) in parseContentBlocks(card.content)" :key="bIdx">
+                  <MermaidViewer v-if="block.type === 'mermaid'" :code="block.content" />
+                  <JsxGraphViewer v-else-if="block.type === 'geometry'" :spec="block.content" />
+                  <div v-else v-html="formatFormattedText(block.content)" />
                 </div>
+              </div>
 
-                <p v-if="s.lastMessage" class="text-[11px] text-ink/60 line-clamp-2">
-                  {{ s.lastMessage }}
-                </p>
-
-                <div class="flex items-center gap-2 mt-1">
-                  <span class="text-[10px] px-1.5 py-0.5 rounded bg-ink/5 text-ink/60 font-mono">
-                    {{ s.messageCount || 0 }} messages
-                  </span>
-                  <span
-                    class="text-[10px] px-1.5 py-0.5 rounded bg-brand-violet/10 text-brand-violet font-medium capitalize"
-                  >
-                    {{ s.mode || 'standard' }}
-                  </span>
+              <!-- Pinned Mentor Feedback -->
+              <div
+                v-if="card.annotations && card.annotations.length > 0"
+                class="pt-3 border-t hairline-ink flex flex-col gap-2"
+              >
+                <div class="flex items-center gap-1.5 text-xs font-semibold text-brand-violet">
+                  <Icon icon="lucide:message-square" width="13" />
+                  <span>Mentor notes ({{ card.annotations.length }})</span>
+                </div>
+                <div
+                  v-for="ann in card.annotations"
+                  :key="ann.id"
+                  class="p-2.5 rounded-xl bg-surface border border-brand-violet/20 flex flex-col gap-1 text-xs"
+                >
+                  <div class="flex items-center justify-between text-xs text-ink/60">
+                    <span class="font-medium text-ink">{{ ann.authorName }}</span>
+                    <span class="tabular-nums">{{ fmtTime(ann.createdAt) }}</span>
+                  </div>
+                  <p class="text-ink whitespace-pre-wrap m-0">{{ ann.content }}</p>
                 </div>
               </div>
             </div>
           </div>
-        </template>
+        </div>
+
+        <!-- TAB 3: Past Sessions History -->
+        <div
+          v-else
+          role="tabpanel"
+          aria-labelledby="tutor-tab-history"
+          class="flex-1 overflow-y-auto p-4 flex flex-col gap-4"
+        >
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-semibold text-ink">Tutor session history</h3>
+              <p class="text-xs text-ink/60">
+                Select a past session to continue learning or review derivations.
+              </p>
+            </div>
+            <UiButton variant="primary" @click="startNewSession">
+              <Icon icon="lucide:plus" width="14" class="mr-1" />
+              New chat
+            </UiButton>
+          </div>
+
+          <div
+            v-if="loadingSessions"
+            class="py-12 flex justify-center items-center text-ink/60 text-xs"
+            role="status"
+          >
+            <Icon icon="lucide:loader-2" class="animate-spin mr-2 text-brand-violet" width="18" />
+            Loading sessions…
+          </div>
+
+          <div
+            v-else-if="pastSessions.length === 0"
+            class="text-center py-12 border border-dashed hairline-ink rounded-2xl"
+          >
+            <Icon icon="lucide:message-square-off" width="28" class="text-ink/25 mx-auto mb-2" />
+            <p class="text-xs text-ink/65 font-medium">No past sessions found</p>
+            <p class="text-xs text-ink/50 mt-1">
+              Your future AI tutoring conversations will be archived here.
+            </p>
+          </div>
+
+          <ul
+            v-else
+            class="divide-y divide-ink/[0.08] dark:divide-ink/[0.18] border-t border-b hairline-ink"
+          >
+            <li
+              v-for="s in pastSessions"
+              :key="s.id"
+              class="py-3.5 px-2 flex flex-col gap-1.5 transition-colors hover:bg-ink/[0.03]"
+              :class="activeSessionId === s.id ? 'wash-violet-6' : ''"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  class="text-left text-xs font-semibold text-ink hover:text-brand-violet truncate flex-1 focus-ring-brand"
+                  @click="loadSession(s.id)"
+                >
+                  {{ s.lessonTitle || 'General Session' }}
+                </button>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="font-mono text-xs text-ink/55 tabular-nums">
+                    {{ new Date(s.updatedAt).toLocaleDateString() }}
+                  </span>
+                  <button
+                    type="button"
+                    class="text-ink/40 hover:text-rose-700 dark:hover:text-rose-300 p-1 rounded-lg transition-colors focus-ring-brand"
+                    title="Delete Session"
+                    aria-label="Delete session"
+                    @click="handleDeleteSession(s.id)"
+                  >
+                    <Icon icon="lucide:trash-2" width="12" />
+                  </button>
+                </div>
+              </div>
+
+              <p v-if="s.lastMessage" class="text-xs text-ink/65 line-clamp-2">
+                {{ s.lastMessage }}
+              </p>
+
+              <p class="font-mono text-xs text-ink/55 tabular-nums capitalize">
+                {{ s.messageCount || 0 }} messages | {{ s.mode || 'standard' }}
+              </p>
+            </li>
+          </ul>
+        </div>
       </aside>
     </Transition>
   </Teleport>

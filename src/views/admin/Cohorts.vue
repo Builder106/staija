@@ -5,8 +5,6 @@ import { httpsCallable } from 'firebase/functions';
 import { computed, onMounted, ref } from 'vue';
 import Body from '../../components/ui/Body.vue';
 import Container from '../../components/ui/Container.vue';
-import Eyebrow from '../../components/ui/Eyebrow.vue';
-import Heading from '../../components/ui/Heading.vue';
 import Section from '../../components/ui/Section.vue';
 import UiButton from '../../components/ui/UiButton.vue';
 import UiCard from '../../components/ui/UiCard.vue';
@@ -243,9 +241,9 @@ function fmtMsDate(ms: number | undefined): string {
 }
 
 const statusClass: Record<string, string> = {
-  planned: 'bg-ink/5 text-ink/70 ring-1 ring-ink/10',
-  active: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200',
-  completed: 'bg-blue-50 text-blue-700 ring-1 ring-blue-200',
+  planned: 'text-ink/65',
+  active: 'text-emerald-700 dark:text-emerald-300',
+  completed: 'text-sky-700 dark:text-sky-300',
 };
 
 onMounted(load);
@@ -253,14 +251,18 @@ onMounted(load);
 
 <template>
   <div class="flex flex-col bg-paper min-h-screen">
-    <Section class="!pt-12 !pb-8 wash-violet-6 border-b hairline-ink">
+    <Section class="!pt-10 !pb-8 border-b hairline-ink">
       <Container>
-        <Eyebrow class="text-brand-violet mb-3 block">Admin</Eyebrow>
-        <Heading :level="1" class="mb-3">Cohorts.</Heading>
-        <Body class="text-ink/70 max-w-2xl">
-          A cohort is one cycle of a course — set start/end dates, pin a course version, assign a
-          mentor pool. Enrollment is done from <strong>/admin/enroll</strong>.
+        <h1 class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2">
+          Cohorts
+        </h1>
+        <Body class="text-ink/75 max-w-2xl">
+          A cohort is one cycle of a course. Set start and end dates, pin a course version, and
+          assign a mentor pool. Enrollment lives at <strong>/admin/enroll</strong>.
         </Body>
+        <p class="font-mono text-xs text-ink/60 tabular-nums mt-3">
+          Admin | {{ cohorts.length }} {{ cohorts.length === 1 ? 'cohort' : 'cohorts' }}
+        </p>
       </Container>
     </Section>
 
@@ -273,12 +275,12 @@ onMounted(load);
           </UiButton>
         </div>
 
-        <UiCard v-if="loading" class="p-10 bg-surface text-center">
+        <UiCard v-if="loading" class="p-10 bg-surface text-center" role="status">
           <Icon icon="lucide:loader-2" width="24" class="animate-spin text-brand-violet mx-auto" />
         </UiCard>
 
-        <UiCard v-else-if="error" class="p-6 bg-surface">
-          <Body class="text-red-700 text-sm">{{ error }}</Body>
+        <UiCard v-else-if="error" class="p-6 bg-surface" role="alert">
+          <Body class="text-rose-700 dark:text-rose-300 text-sm">{{ error }}</Body>
         </UiCard>
 
         <UiCard v-else-if="cohorts.length === 0" class="p-10 bg-surface text-center">
@@ -288,7 +290,7 @@ onMounted(load);
         <UiCard v-else class="p-0 bg-surface overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full text-sm">
-              <thead class="bg-ink/[0.03] text-ink/60">
+              <thead class="bg-ink/[0.03] text-ink/65">
                 <tr>
                   <th class="text-left font-semibold px-5 py-3">Cohort</th>
                   <th class="text-left font-semibold px-5 py-3">Program</th>
@@ -302,11 +304,11 @@ onMounted(load);
                 <tr
                   v-for="c in cohorts"
                   :key="c.id"
-                  class="border-t hairline-ink hover:bg-ink/[0.015]"
+                  class="border-t hairline-ink hover:bg-ink/[0.02]"
                 >
                   <td class="px-5 py-3">
                     <div class="text-ink font-medium">{{ c.name || c.courseSlug }}</div>
-                    <div class="text-ink/60 text-xs">v{{ c.courseVersion }}</div>
+                    <div class="font-mono text-ink/60 text-xs">v{{ c.courseVersion }}</div>
                     <!-- Cron audit line. Renders only when the
                          reOfferDeferredOnCohortStart cron has fired
                          for this cohort — staff sees at a glance
@@ -315,23 +317,25 @@ onMounted(load);
                          the Actions column clears this. -->
                     <div
                       v-if="c.deferredsAutoReOffered && c.deferredsAutoReOfferedAt"
-                      class="inline-flex items-center gap-1 mt-1.5 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 ring-1 ring-amber-200"
+                      class="inline-flex items-center gap-1.5 mt-1 text-xs font-mono text-amber-700 dark:text-amber-300"
                       :title="`Deferred applicants re-offered by the daily cron on ${fmtMsDate(c.deferredsAutoReOfferedAt)}`"
                     >
-                      <Icon icon="lucide:mail-check" width="10" />
+                      <Icon icon="lucide:mail-check" width="12" />
                       Deferreds re-offered {{ fmtMsDate(c.deferredsAutoReOfferedAt) }}
                     </div>
                   </td>
                   <td class="px-5 py-3 text-ink/80 capitalize">
                     {{ c.program.replace('_', ' ') }}
                   </td>
-                  <td class="px-5 py-3 text-ink/70 text-xs whitespace-nowrap">
+                  <td class="px-5 py-3 text-ink/70 text-xs tabular-nums whitespace-nowrap">
                     {{ fmtDate(c.startDate) }} – {{ fmtDate(c.endDate) }}
                   </td>
-                  <td class="px-5 py-3 text-ink/70 text-xs">{{ (c.mentorPool ?? []).length }}</td>
+                  <td class="px-5 py-3 text-ink/70 text-xs tabular-nums">
+                    {{ (c.mentorPool ?? []).length }}
+                  </td>
                   <td class="px-5 py-3">
                     <span
-                      class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold capitalize"
+                      class="font-mono text-xs font-medium capitalize"
                       :class="statusClass[c.status]"
                     >
                       {{ c.status }}
@@ -349,7 +353,7 @@ onMounted(load);
                     <button
                       v-if="c.status === 'active'"
                       type="button"
-                      class="text-xs font-semibold text-emerald-700 hover:underline mr-3"
+                      class="text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:underline mr-3 focus-ring-brand"
                       @click="openGraduate(c)"
                     >
                       Graduate
@@ -363,7 +367,7 @@ onMounted(load);
                     <button
                       v-if="c.deferredsAutoReOffered === true"
                       type="button"
-                      class="text-xs font-medium text-amber-700 hover:underline mr-3 disabled:opacity-50 disabled:no-underline disabled:cursor-not-allowed"
+                      class="text-xs font-medium text-amber-700 dark:text-amber-300 hover:underline mr-3 disabled:opacity-50 disabled:no-underline disabled:cursor-not-allowed focus-ring-brand"
                       :disabled="!!c.id && rearmingIds.has(c.id)"
                       @click="rearmDeferredsCron(c)"
                     >
@@ -371,14 +375,14 @@ onMounted(load);
                     </button>
                     <button
                       type="button"
-                      class="text-xs font-medium text-brand-violet hover:underline mr-3"
+                      class="text-xs font-medium text-brand-violet hover:underline mr-3 focus-ring-brand"
                       @click="openEdit(c)"
                     >
                       Edit
                     </button>
                     <button
                       type="button"
-                      class="text-xs font-medium text-red-700 hover:underline"
+                      class="text-xs font-medium text-rose-700 dark:text-rose-300 hover:underline focus-ring-brand"
                       @click="remove(c)"
                     >
                       Delete
@@ -392,15 +396,14 @@ onMounted(load);
 
         <!-- Form -->
         <UiCard v-if="showForm" class="p-6 md:p-8 bg-surface">
-          <Heading :level="2" class="text-lg mb-4">
+          <h2 class="font-display text-lg font-semibold text-ink mb-4">
             {{ editingId ? 'Edit cohort' : 'New cohort' }}
-          </Heading>
+          </h2>
           <div class="grid md:grid-cols-2 gap-4">
             <div class="flex flex-col gap-2">
-              <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide"
-                >Program</label
-              >
+              <label for="cohort-program" class="text-sm font-medium text-ink">Program</label>
               <UiSelect
+                id="cohort-program"
                 v-model="form.program"
                 :options="[
                   { value: 'stepup_scholars', label: 'StepUp Scholars' },
@@ -409,10 +412,9 @@ onMounted(load);
               />
             </div>
             <div class="flex flex-col gap-2">
-              <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide"
-                >Status</label
-              >
+              <label for="cohort-status" class="text-sm font-medium text-ink">Status</label>
               <UiSelect
+                id="cohort-status"
                 v-model="form.status"
                 :options="[
                   { value: 'planned', label: 'Planned' },
@@ -422,72 +424,76 @@ onMounted(load);
               />
             </div>
             <div class="flex flex-col gap-2">
-              <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide"
-                >Course slug</label
-              >
+              <label for="cohort-course-slug" class="text-sm font-medium text-ink">
+                Course slug
+              </label>
               <input
+                id="cohort-course-slug"
                 v-model="form.courseSlug"
                 type="text"
                 placeholder="e.g. stepup-foundations"
-                class="w-full px-3 py-2 rounded-md border hairline-ink bg-surface text-sm font-mono"
+                class="w-full min-h-11 px-3.5 py-2 rounded-xl border hairline-ink bg-paper text-sm text-ink font-mono focus:border-brand-violet focus-ring-brand"
               />
             </div>
             <div class="flex flex-col gap-2">
-              <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide"
-                >Course version</label
-              >
+              <label for="cohort-course-version" class="text-sm font-medium text-ink">
+                Course version
+              </label>
               <input
+                id="cohort-course-version"
                 v-model="form.courseVersion"
                 type="text"
                 placeholder="e.g. 2026-spring"
-                class="w-full px-3 py-2 rounded-md border hairline-ink bg-surface text-sm font-mono"
+                class="w-full min-h-11 px-3.5 py-2 rounded-xl border hairline-ink bg-paper text-sm text-ink font-mono focus:border-brand-violet focus-ring-brand"
               />
             </div>
             <div class="flex flex-col gap-2 md:col-span-2">
-              <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide">
-                Display name <span class="text-ink/40 normal-case">(optional)</span>
+              <label for="cohort-name" class="text-sm font-medium text-ink">
+                Display name <span class="text-ink/50 font-normal">(optional)</span>
               </label>
               <input
+                id="cohort-name"
                 v-model="form.name"
                 type="text"
                 placeholder="e.g. Spring 2026"
-                class="w-full px-3 py-2 rounded-md border hairline-ink bg-surface text-sm"
+                class="w-full min-h-11 px-3.5 py-2 rounded-xl border hairline-ink bg-paper text-sm text-ink focus:border-brand-violet focus-ring-brand"
               />
             </div>
             <div class="flex flex-col gap-2">
-              <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide"
-                >Start date</label
-              >
+              <label for="cohort-start-date" class="text-sm font-medium text-ink">Start date</label>
               <input
+                id="cohort-start-date"
                 v-model="form.startDate"
                 type="date"
-                class="w-full px-3 py-2 rounded-md border hairline-ink bg-surface text-sm"
+                class="w-full min-h-11 px-3.5 py-2 rounded-xl border hairline-ink bg-paper text-sm text-ink focus:border-brand-violet focus-ring-brand"
               />
             </div>
             <div class="flex flex-col gap-2">
-              <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide"
-                >End date</label
-              >
+              <label for="cohort-end-date" class="text-sm font-medium text-ink">End date</label>
               <input
+                id="cohort-end-date"
                 v-model="form.endDate"
                 type="date"
-                class="w-full px-3 py-2 rounded-md border hairline-ink bg-surface text-sm"
+                class="w-full min-h-11 px-3.5 py-2 rounded-xl border hairline-ink bg-paper text-sm text-ink focus:border-brand-violet focus-ring-brand"
               />
             </div>
             <div class="flex flex-col gap-2 md:col-span-2">
-              <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide">
-                Mentor pool <span class="text-ink/40 normal-case">(comma-separated uids)</span>
+              <label for="cohort-mentor-pool" class="text-sm font-medium text-ink">
+                Mentor pool <span class="text-ink/50 font-normal">(comma-separated uids)</span>
               </label>
               <textarea
+                id="cohort-mentor-pool"
                 v-model="form.mentorPool"
                 rows="2"
                 placeholder="abc123, def456, …"
-                class="w-full px-3 py-2 rounded-md border hairline-ink bg-surface text-sm font-mono resize-none"
+                class="w-full px-3.5 py-2.5 rounded-xl border hairline-ink bg-paper text-sm text-ink font-mono focus:border-brand-violet focus-ring-brand resize-y"
               />
             </div>
           </div>
 
-          <p v-if="error" class="text-sm text-red-700 mt-4">{{ error }}</p>
+          <p v-if="error" class="text-sm text-rose-700 dark:text-rose-300 mt-4" role="alert">
+            {{ error }}
+          </p>
 
           <div class="flex gap-2 mt-6">
             <UiButton variant="primary" :disabled="!canSave || saving" @click="save">
@@ -531,12 +537,14 @@ onMounted(load);
               <div class="p-6 flex flex-col gap-4">
                 <div class="flex items-start gap-3">
                   <div
-                    class="w-10 h-10 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"
+                    class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 flex items-center justify-center shrink-0"
                   >
                     <Icon icon="lucide:graduation-cap" width="20" />
                   </div>
                   <div>
-                    <Heading :level="3" class="!text-lg !m-0">Cohort graduated</Heading>
+                    <h3 class="font-display text-lg font-semibold text-ink m-0">
+                      Cohort graduated
+                    </h3>
                     <p class="text-sm text-ink/60 m-0 mt-1">
                       {{ graduateTarget.name || graduateTarget.courseSlug }} is now marked
                       completed.
@@ -571,14 +579,14 @@ onMounted(load);
               <div class="p-6 flex flex-col gap-4">
                 <div class="flex items-start gap-3">
                   <div
-                    class="w-10 h-10 rounded-full bg-amber-50 text-amber-700 flex items-center justify-center shrink-0"
+                    class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 flex items-center justify-center shrink-0"
                   >
                     <Icon icon="lucide:graduation-cap" width="20" />
                   </div>
                   <div>
-                    <Heading :level="3" class="!text-lg !m-0">
+                    <h3 class="font-display text-lg font-semibold text-ink m-0">
                       Graduate {{ graduateTarget.name || graduateTarget.courseSlug }}?
-                    </Heading>
+                    </h3>
                     <p class="text-sm text-ink/60 m-0 mt-1">
                       The cohort's status flips to <span class="font-semibold">completed</span>, all
                       active enrollments are marked finished, and qualifying students transition to
@@ -599,7 +607,8 @@ onMounted(load);
                 </div>
                 <p
                   v-if="graduateError"
-                  class="text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 m-0"
+                  role="alert"
+                  class="text-sm text-rose-700 bg-rose-50 border border-rose-200 dark:text-rose-200 dark:bg-rose-950/40 dark:border-rose-800/50 rounded-xl px-3 py-2 m-0"
                 >
                   {{ graduateError }}
                 </p>

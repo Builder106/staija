@@ -6,8 +6,6 @@ import { RouterLink, useRoute, useRouter } from 'vue-router';
 import RichText from '../../components/learn/RichText.vue';
 import Body from '../../components/ui/Body.vue';
 import Container from '../../components/ui/Container.vue';
-import Eyebrow from '../../components/ui/Eyebrow.vue';
-import Heading from '../../components/ui/Heading.vue';
 import Section from '../../components/ui/Section.vue';
 import UiButton from '../../components/ui/UiButton.vue';
 import UiCard from '../../components/ui/UiCard.vue';
@@ -171,11 +169,14 @@ function fmtDate(value: TimestampLike) {
 watch([() => route.params.slug, () => route.query.course], () => void load());
 
 onMounted(load);
+watch(user, (nextUser, prevUser) => {
+  if (nextUser && !prevUser) void load();
+});
 </script>
 
 <template>
   <div class="flex flex-col bg-paper min-h-screen">
-    <Section class="!pt-10 !pb-6 border-b hairline-ink">
+    <Section class="!pt-10 !pb-8 border-b hairline-ink">
       <Container class="max-w-3xl">
         <RouterLink
           :to="
@@ -183,58 +184,78 @@ onMounted(load);
               ? { name: 'learn-course', params: { slug: enrollment.courseSlug } }
               : '/learn'
           "
-          class="text-xs text-ink/60 hover:text-ink mb-3 inline-flex items-center gap-1"
+          class="text-sm text-ink/60 hover:text-ink mb-4 inline-flex items-center gap-1.5 focus-ring-brand"
         >
-          <Icon icon="lucide:arrow-left" width="12" /> Back to course
+          <Icon icon="lucide:arrow-left" width="14" /> Back to course
         </RouterLink>
-        <Eyebrow class="text-brand-violet mb-2 block">Assignment</Eyebrow>
-        <Heading v-if="spec" :level="1" class="mb-2">{{ spec.title }}</Heading>
+        <template v-if="spec">
+          <h1 class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2">
+            {{ spec.title }}
+          </h1>
+          <p class="font-mono text-xs text-ink/60">
+            Assignment | {{ submissionType.replace(/_/g, ' ') }}
+          </p>
+        </template>
+        <h1
+          v-else-if="loading"
+          class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2"
+        >
+          Loading assignment…
+        </h1>
+        <h1
+          v-else
+          class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2"
+        >
+          Assignment unavailable
+        </h1>
       </Container>
     </Section>
 
     <Section class="!py-10">
       <Container class="max-w-3xl flex flex-col gap-6">
-        <UiCard v-if="loading" class="p-10 bg-surface text-center">
+        <UiCard v-if="loading" class="p-10 bg-surface text-center" role="status">
           <Icon icon="lucide:loader-2" width="24" class="animate-spin text-brand-violet mx-auto" />
         </UiCard>
 
-        <UiCard v-else-if="error && !spec" class="p-6 bg-surface">
-          <Body class="text-red-700 text-sm">{{ error }}</Body>
+        <UiCard v-else-if="error && !spec" class="p-6 bg-surface" role="alert">
+          <Body class="text-rose-700 dark:text-rose-300 text-sm">{{ error }}</Body>
         </UiCard>
 
         <template v-else-if="spec">
           <!-- Instructions -->
           <UiCard class="p-6 md:p-10 bg-surface">
-            <Eyebrow class="text-ink/50 mb-3 block">Instructions</Eyebrow>
+            <h2 class="font-display text-lg font-semibold text-ink mb-4">Instructions</h2>
             <RichText :body="spec.instructions" />
           </UiCard>
 
           <!-- Previous submissions -->
-          <UiCard v-if="previousSubmissions.length > 0" class="p-5 bg-surface">
-            <Eyebrow class="text-ink/50 mb-2 block">Your previous submissions</Eyebrow>
-            <ul class="divide-y divide-ink/5">
+          <UiCard v-if="previousSubmissions.length > 0" class="p-6 bg-surface">
+            <h2 class="font-display text-lg font-semibold text-ink mb-3">Previous submissions</h2>
+            <ul class="divide-y divide-ink/[0.08] dark:divide-ink/[0.18]">
               <li v-for="s in previousSubmissions" :key="s.id">
                 <RouterLink
                   :to="{ name: 'learn-submission', params: { id: s.id } }"
-                  class="flex items-center gap-3 py-3 hover:bg-ink/[0.02] -mx-2 px-2 rounded"
+                  class="flex items-center gap-3 py-3.5 hover:bg-ink/[0.03] -mx-2 px-2 rounded-xl transition-colors focus-ring-brand"
                 >
-                  <Icon icon="lucide:file-check-2" width="16" class="text-ink/40" />
-                  <div class="flex-1 text-sm">
-                    <span class="text-ink">Submitted {{ fmtDate(s.submittedAt) }}</span>
+                  <Icon icon="lucide:file-check-2" width="16" class="text-ink/45 shrink-0" />
+                  <div class="flex-1 text-sm flex flex-wrap items-baseline justify-between gap-2">
+                    <span class="text-ink tabular-nums"
+                      >Submitted {{ fmtDate(s.submittedAt) }}</span
+                    >
                     <span
-                      class="ml-2 inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold capitalize"
+                      class="font-mono text-xs font-medium capitalize"
                       :class="
                         s.status === 'graded'
-                          ? 'bg-emerald-50 text-emerald-700'
+                          ? 'text-emerald-700 dark:text-emerald-300'
                           : s.status === 'returned'
-                            ? 'bg-amber-50 text-amber-700'
-                            : 'bg-ink/5 text-ink/60'
+                            ? 'text-amber-700 dark:text-amber-300'
+                            : 'text-ink/60'
                       "
                     >
                       {{ s.status }}
                     </span>
                   </div>
-                  <Icon icon="lucide:chevron-right" width="14" class="text-ink/30" />
+                  <Icon icon="lucide:chevron-right" width="14" class="text-ink/35 shrink-0" />
                 </RouterLink>
               </li>
             </ul>
@@ -242,54 +263,76 @@ onMounted(load);
 
           <!-- Submit form -->
           <UiCard class="p-6 md:p-10 bg-surface">
-            <Heading :level="2" class="text-lg mb-4">Submit</Heading>
-            <div class="flex flex-col gap-5">
+            <h2 class="font-display text-lg font-semibold text-ink mb-5">Submit your work</h2>
+            <form class="flex flex-col gap-5" @submit.prevent="handleSubmit">
               <div v-if="allowsText" class="flex flex-col gap-2">
-                <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide">
+                <label for="assignment-response" class="text-sm font-medium text-ink">
                   Written response
                 </label>
                 <textarea
+                  id="assignment-response"
                   v-model="text"
+                  name="textContent"
                   rows="6"
                   placeholder="Type your response here…"
-                  class="w-full px-4 py-3 rounded-md border hairline-ink bg-surface text-sm focus:outline-none focus:ring-2 focus:ring-brand-violet resize-none"
+                  class="w-full px-4 py-3 rounded-xl border hairline-ink bg-paper text-sm text-ink focus:border-brand-violet focus-ring-brand resize-y"
                 />
               </div>
 
               <div v-if="allowsFile" class="flex flex-col gap-2">
-                <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide">
-                  File
+                <label for="assignment-file" class="text-sm font-medium text-ink">
+                  File upload
                 </label>
-                <input type="file" :accept="accepts" class="block text-sm" @change="onFileChange" />
-                <p class="text-xs text-ink/50">
+                <input
+                  id="assignment-file"
+                  name="file"
+                  type="file"
+                  :accept="accepts"
+                  aria-describedby="assignment-file-hint"
+                  class="block text-sm text-ink file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border hairline-ink file:bg-paper file:text-xs file:font-medium file:text-ink hover:file:bg-ink/5 focus-ring-brand"
+                  @change="onFileChange"
+                />
+                <p id="assignment-file-hint" class="font-mono text-xs text-ink/60 tabular-nums">
                   Max {{ spec.maxFileSizeMb ?? 10 }} MB
                   <template v-if="spec.acceptedFileTypes && spec.acceptedFileTypes.length">
                     | accepts {{ spec.acceptedFileTypes.join(', ') }}
                   </template>
                 </p>
-                <p v-if="file" class="text-xs text-ink/70">Selected: {{ file.name }}</p>
+                <p v-if="file" class="text-xs text-ink/75">Selected: {{ file.name }}</p>
               </div>
 
               <div v-if="allowsLink" class="flex flex-col gap-2">
-                <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide">
-                  Link
+                <label for="assignment-link" class="text-sm font-medium text-ink">
+                  Submission link
                 </label>
                 <input
+                  id="assignment-link"
                   v-model="linkUrl"
+                  name="linkUrl"
                   type="url"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
                   placeholder="https://…"
-                  class="w-full px-4 py-2.5 rounded-md border hairline-ink bg-surface text-sm focus:outline-none focus:ring-2 focus:ring-brand-violet"
+                  class="w-full min-h-11 px-4 py-2.5 rounded-xl border hairline-ink bg-paper text-sm text-ink focus:border-brand-violet focus-ring-brand"
                 />
               </div>
 
-              <p v-if="error" class="text-sm text-red-700">{{ error }}</p>
+              <p v-if="error" class="text-sm text-rose-700 dark:text-rose-300" role="alert">
+                {{ error }}
+              </p>
 
-              <UiButton variant="primary" :disabled="!canSubmit" @click="handleSubmit">
-                <Icon v-if="submitting" icon="lucide:loader-2" width="14" class="animate-spin" />
-                <Icon v-else icon="lucide:upload" width="14" />
+              <UiButton type="submit" variant="primary" :disabled="!canSubmit">
+                <Icon
+                  v-if="submitting"
+                  icon="lucide:loader-2"
+                  width="14"
+                  class="animate-spin mr-1.5"
+                />
+                <Icon v-else icon="lucide:upload" width="14" class="mr-1.5" />
                 {{ submitting ? 'Submitting…' : 'Submit assignment' }}
               </UiButton>
-            </div>
+            </form>
           </UiCard>
         </template>
       </Container>

@@ -101,9 +101,11 @@ onBeforeUnmount(() => {
 
 const buttonClasses = computed(() => {
   const base =
-    'inline-flex items-center justify-center font-medium transition-colors rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-violet/50';
+    'inline-flex items-center justify-center font-medium transition-colors rounded-xl focus-ring-brand';
   const sizeClasses =
-    props.size === 'sm' ? 'px-2.5 py-1 text-xs gap-1.5' : 'px-3.5 py-2 text-sm gap-2';
+    props.size === 'sm'
+      ? 'px-3 py-1.5 text-xs gap-1.5 min-h-9'
+      : 'px-4 py-2 text-sm gap-2 min-h-11';
 
   let variantStyle: string;
   switch (props.variant) {
@@ -149,13 +151,13 @@ const buttonClasses = computed(() => {
       v-if="isOpen"
       role="menu"
       aria-orientation="vertical"
-      class="absolute z-30 mt-2 w-56 rounded-md bg-surface border hairline-ink shadow-lg py-1 focus:outline-none"
+      class="absolute z-30 mt-2 w-56 rounded-xl bg-surface border hairline-ink shadow-lg py-1"
       :class="align === 'right' ? 'right-0' : 'left-0'"
     >
       <button
         type="button"
         role="menuitem"
-        class="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-ink/80 hover:bg-ink/5 hover:text-ink text-left transition-colors"
+        class="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-ink/80 hover:bg-ink/5 hover:text-ink text-left transition-colors focus-ring-brand"
         @click="openWebCalendar(getGoogleCalendarUrl(resolvedEvent))"
       >
         <Icon icon="simple-icons:googlecalendar" width="14" class="text-brand-violet" />
@@ -165,7 +167,7 @@ const buttonClasses = computed(() => {
       <button
         type="button"
         role="menuitem"
-        class="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-ink/80 hover:bg-ink/5 hover:text-ink text-left transition-colors"
+        class="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-ink/80 hover:bg-ink/5 hover:text-ink text-left transition-colors focus-ring-brand"
         @click="handleIcsDownload"
       >
         <Icon icon="lucide:calendar-arrow-down" width="14" class="text-ink/60" />
@@ -175,7 +177,7 @@ const buttonClasses = computed(() => {
       <button
         type="button"
         role="menuitem"
-        class="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-ink/80 hover:bg-ink/5 hover:text-ink text-left transition-colors"
+        class="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-ink/80 hover:bg-ink/5 hover:text-ink text-left transition-colors focus-ring-brand"
         @click="openWebCalendar(getOutlookLiveUrl(resolvedEvent))"
       >
         <Icon icon="lucide:mail" width="14" class="text-ink/60" />
@@ -185,7 +187,7 @@ const buttonClasses = computed(() => {
       <button
         type="button"
         role="menuitem"
-        class="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-ink/80 hover:bg-ink/5 hover:text-ink text-left transition-colors"
+        class="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-ink/80 hover:bg-ink/5 hover:text-ink text-left transition-colors focus-ring-brand"
         @click="openWebCalendar(getOffice365Url(resolvedEvent))"
       >
         <Icon icon="lucide:briefcase" width="14" class="text-ink/60" />
@@ -195,7 +197,7 @@ const buttonClasses = computed(() => {
       <button
         type="button"
         role="menuitem"
-        class="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-ink/80 hover:bg-ink/5 hover:text-ink text-left transition-colors"
+        class="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-ink/80 hover:bg-ink/5 hover:text-ink text-left transition-colors focus-ring-brand"
         @click="openWebCalendar(getYahooCalendarUrl(resolvedEvent))"
       >
         <Icon icon="lucide:calendar" width="14" class="text-ink/60" />
@@ -208,10 +210,10 @@ const buttonClasses = computed(() => {
         v-if="resolvedEvent.meetingUrl"
         type="button"
         role="menuitem"
-        class="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-left transition-colors"
+        class="w-full flex items-center gap-2.5 px-3.5 py-2 text-xs font-medium text-left transition-colors focus-ring-brand"
         :class="
           copied
-            ? 'text-emerald-700 bg-emerald-50 dark:bg-emerald-950/30'
+            ? 'text-emerald-700 bg-emerald-50 dark:text-emerald-300 dark:bg-emerald-950/30'
             : 'text-ink/80 hover:bg-ink/5 hover:text-ink'
         "
         @click="copyMeetingLink"
@@ -219,7 +221,7 @@ const buttonClasses = computed(() => {
         <Icon
           :icon="copied ? 'lucide:check' : 'lucide:copy'"
           width="14"
-          :class="copied ? 'text-emerald-600' : 'text-ink/60'"
+          :class="copied ? 'text-emerald-600 dark:text-emerald-400' : 'text-ink/60'"
         />
         <span>{{ copied ? 'Link copied!' : 'Copy meeting link' }}</span>
       </button>

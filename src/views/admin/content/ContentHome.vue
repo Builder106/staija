@@ -5,8 +5,6 @@ import { RouterLink, useRouter } from 'vue-router';
 import LmsOnboarding from '../../../components/admin/LmsOnboarding.vue';
 import Body from '../../../components/ui/Body.vue';
 import Container from '../../../components/ui/Container.vue';
-import Eyebrow from '../../../components/ui/Eyebrow.vue';
-import Heading from '../../../components/ui/Heading.vue';
 import Section from '../../../components/ui/Section.vue';
 import UiButton from '../../../components/ui/UiButton.vue';
 import { useAdminBase } from '../../../composables/useAdminBase';
@@ -400,10 +398,9 @@ function entrySlug(entry: EntrySummary): string {
 }
 
 function statusFor(e: EntrySummary): { label: string; cls: string } {
-  if (e.isDraft) return { label: 'Draft', cls: 'bg-amber-50 text-amber-700 ring-1 ring-amber-200' };
-  if (e.isPublished)
-    return { label: 'Published', cls: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' };
-  return { label: 'Changed', cls: 'bg-blue-50 text-blue-700 ring-1 ring-blue-200' };
+  if (e.isDraft) return { label: 'Draft', cls: 'text-amber-700 dark:text-amber-300' };
+  if (e.isPublished) return { label: 'Published', cls: 'text-emerald-700 dark:text-emerald-300' };
+  return { label: 'Changed', cls: 'text-sky-700 dark:text-sky-300' };
 }
 
 // ---- Load ------------------------------------------------------------
@@ -771,15 +768,19 @@ onMounted(load);
 
 <template>
   <div class="flex flex-col bg-paper min-h-screen">
-    <Section class="!pt-12 !pb-8 wash-violet-6 border-b hairline-ink">
+    <Section class="!pt-10 !pb-8 border-b hairline-ink">
       <Container>
-        <Eyebrow class="text-brand-violet mb-3 block">Admin</Eyebrow>
-        <Heading :level="1" class="mb-3">Course content.</Heading>
-        <Body class="text-ink/70 max-w-2xl">
-          Author and publish course material top-down — start a course, add modules inside it, and
-          lessons inside those. All edits save through to Contentful; publishing mirrors them into
-          Firestore for the student portal.
+        <h1 class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2">
+          Course content
+        </h1>
+        <Body class="text-ink/75 max-w-2xl">
+          Author and publish course material top-down: start a course, add modules inside it, and
+          lessons inside those. All edits save through to Contentful, and publishing mirrors them
+          into Firestore for the student portal.
         </Body>
+        <p class="font-mono text-xs text-ink/60 tabular-nums mt-3">
+          Admin | {{ courses.length }} {{ courses.length === 1 ? 'course' : 'courses' }}
+        </p>
       </Container>
     </Section>
 
@@ -850,7 +851,9 @@ onMounted(load);
             </button>
           </div>
 
-          <p v-if="error" role="alert" class="text-sm text-red-700 m-0">{{ error }}</p>
+          <p v-if="error" role="alert" class="text-sm text-rose-700 dark:text-rose-300 m-0">
+            {{ error }}
+          </p>
 
           <div v-if="loading" class="rounded-2xl border hairline-ink bg-surface p-10 text-center">
             <Icon
@@ -909,7 +912,7 @@ onMounted(load);
                   {{ entryTitle(course) }}
                 </RouterLink>
                 <span
-                  class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide"
+                  class="hidden sm:inline font-mono text-xs font-medium shrink-0"
                   :class="statusFor(course).cls"
                 >
                   {{ statusFor(course).label }}
@@ -1019,7 +1022,7 @@ onMounted(load);
                       {{ entryTitle(mod) }}
                     </RouterLink>
                     <span
-                      class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide"
+                      class="hidden sm:inline font-mono text-xs font-medium shrink-0"
                       :class="statusFor(mod).cls"
                     >
                       {{ statusFor(mod).label }}
@@ -1127,7 +1130,7 @@ onMounted(load);
                         {{ entryTitle(lesson) }}
                       </RouterLink>
                       <span
-                        class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide"
+                        class="hidden sm:inline font-mono text-xs font-medium shrink-0"
                         :class="statusFor(lesson).cls"
                       >
                         {{ statusFor(lesson).label }}
@@ -1184,7 +1187,7 @@ onMounted(load);
                         {{ entryTitle(assign) }}
                       </RouterLink>
                       <span
-                        class="hidden sm:inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide"
+                        class="hidden sm:inline font-mono text-xs font-medium shrink-0"
                         :class="statusFor(assign).cls"
                       >
                         {{ statusFor(assign).label }}
@@ -1270,7 +1273,7 @@ onMounted(load);
           </summary>
           <div class="mt-3 flex flex-col gap-3 text-xs">
             <div v-if="orphans.modules.length" class="flex flex-col gap-1">
-              <Eyebrow class="text-ink/50 block">Modules</Eyebrow>
+              <h3 class="text-xs font-semibold text-ink/60 m-0">Modules</h3>
               <RouterLink
                 v-for="m in orphans.modules"
                 :key="m.id"
@@ -1278,11 +1281,11 @@ onMounted(load);
                 class="text-ink/80 hover:text-brand-violet underline-offset-2 hover:underline"
               >
                 {{ entryTitle(m) }}
-                <span class="text-ink/40">| {{ entrySlug(m) }}</span>
+                <span class="text-ink/45">| {{ entrySlug(m) }}</span>
               </RouterLink>
             </div>
             <div v-if="orphans.lessons.length" class="flex flex-col gap-1">
-              <Eyebrow class="text-ink/50 block">Lessons</Eyebrow>
+              <h3 class="text-xs font-semibold text-ink/60 m-0">Lessons</h3>
               <RouterLink
                 v-for="l in orphans.lessons"
                 :key="l.id"
@@ -1290,11 +1293,11 @@ onMounted(load);
                 class="text-ink/80 hover:text-brand-violet underline-offset-2 hover:underline"
               >
                 {{ entryTitle(l) }}
-                <span class="text-ink/40">| {{ entrySlug(l) }}</span>
+                <span class="text-ink/45">| {{ entrySlug(l) }}</span>
               </RouterLink>
             </div>
             <div v-if="orphans.assignments.length" class="flex flex-col gap-1">
-              <Eyebrow class="text-ink/50 block">Assignments</Eyebrow>
+              <h3 class="text-xs font-semibold text-ink/60 m-0">Assignments</h3>
               <RouterLink
                 v-for="a in orphans.assignments"
                 :key="a.id"
@@ -1302,7 +1305,7 @@ onMounted(load);
                 class="text-ink/80 hover:text-brand-violet underline-offset-2 hover:underline"
               >
                 {{ entryTitle(a) }}
-                <span class="text-ink/40">| {{ entrySlug(a) }}</span>
+                <span class="text-ink/45">| {{ entrySlug(a) }}</span>
               </RouterLink>
             </div>
           </div>
@@ -1356,19 +1359,16 @@ onMounted(load);
                   />
                 </div>
                 <div class="flex flex-col flex-1 min-w-0">
-                  <span class="text-[10px] font-semibold text-ink/50 uppercase tracking-wide">
-                    {{ drawerTypeLabel(drawerEntry) }}
-                  </span>
                   <span class="text-sm font-semibold text-ink truncate">
                     {{ entryTitle(drawerEntry) }}
                   </span>
+                  <span class="font-mono text-xs text-ink/60">
+                    {{ drawerTypeLabel(drawerEntry) }} |
+                    <span :class="statusFor(drawerEntry).cls">
+                      {{ statusFor(drawerEntry).label }}
+                    </span>
+                  </span>
                 </div>
-                <span
-                  class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wide shrink-0"
-                  :class="statusFor(drawerEntry).cls"
-                >
-                  {{ statusFor(drawerEntry).label }}
-                </span>
                 <button
                   type="button"
                   class="text-ink/40 hover:text-ink p-1 -m-1"

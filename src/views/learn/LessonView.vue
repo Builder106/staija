@@ -7,8 +7,6 @@ import RichText from '../../components/learn/RichText.vue';
 import StaijaTutorDrawer from '../../components/learn/StaijaTutorDrawer.vue';
 import Body from '../../components/ui/Body.vue';
 import Container from '../../components/ui/Container.vue';
-import Eyebrow from '../../components/ui/Eyebrow.vue';
-import Heading from '../../components/ui/Heading.vue';
 import Section from '../../components/ui/Section.vue';
 import UiButton from '../../components/ui/UiButton.vue';
 import UiCard from '../../components/ui/UiCard.vue';
@@ -157,6 +155,9 @@ async function markComplete() {
 watch([() => route.params.slug, () => route.query.course], () => void load());
 
 onMounted(load);
+watch(user, (nextUser, prevUser) => {
+  if (nextUser && !prevUser) void load();
+});
 onUnmounted(() => {
   loadSequence++;
   if (progressUnsub) progressUnsub();
@@ -165,41 +166,62 @@ onUnmounted(() => {
 
 <template>
   <div class="flex flex-col bg-paper min-h-screen">
-    <Section class="!pt-10 !pb-6 border-b hairline-ink">
-      <Container>
+    <Section class="!pt-10 !pb-8 border-b hairline-ink">
+      <Container class="max-w-3xl">
         <RouterLink
           :to="
             enrollment
               ? { name: 'learn-course', params: { slug: enrollment.courseSlug } }
               : '/learn'
           "
-          class="text-xs text-ink/60 hover:text-ink mb-3 inline-flex items-center gap-1"
+          class="text-sm text-ink/60 hover:text-ink mb-4 inline-flex items-center gap-1.5 focus-ring-brand"
         >
-          <Icon icon="lucide:arrow-left" width="12" /> Back to course
+          <Icon icon="lucide:arrow-left" width="14" /> Back to course
         </RouterLink>
-        <Eyebrow class="text-brand-violet mb-2 block">Lesson</Eyebrow>
-        <Heading v-if="lesson" :level="1" class="mb-2">{{ lesson.title }}</Heading>
-        <p v-if="lesson?.estimatedMinutes" class="text-sm text-ink/50">
-          {{ lesson.estimatedMinutes }} min
-        </p>
+        <template v-if="lesson">
+          <h1 class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2">
+            {{ lesson.title }}
+          </h1>
+          <p class="font-mono text-xs text-ink/60 tabular-nums">
+            Lesson<template v-if="lesson.estimatedMinutes">
+              | {{ lesson.estimatedMinutes }} min</template
+            ><template v-if="completed"> | Completed</template>
+          </p>
+        </template>
+        <h1
+          v-else-if="loading"
+          class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2"
+        >
+          Loading lesson…
+        </h1>
+        <h1
+          v-else
+          class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2"
+        >
+          Lesson unavailable
+        </h1>
       </Container>
     </Section>
 
     <Section class="!py-10">
       <Container class="max-w-3xl flex flex-col gap-8">
-        <UiCard v-if="loading" class="p-10 bg-surface text-center">
+        <UiCard v-if="loading" class="p-10 bg-surface text-center" role="status">
           <Icon icon="lucide:loader-2" width="24" class="animate-spin text-brand-violet mx-auto" />
         </UiCard>
 
-        <UiCard v-else-if="error" class="p-6 bg-surface">
-          <Body class="text-red-700 text-sm">{{ error }}</Body>
+        <UiCard v-else-if="error" class="p-6 bg-surface" role="alert">
+          <Body class="text-rose-700 dark:text-rose-300 text-sm">{{ error }}</Body>
         </UiCard>
 
         <template v-else-if="lesson">
           <!-- Video -->
-          <div v-if="embedUrl" class="aspect-video rounded-xl overflow-hidden bg-ink/5">
+          <div
+            v-if="embedUrl"
+            class="aspect-video rounded-2xl overflow-hidden bg-ink/5 border hairline-ink"
+          >
             <iframe
               :src="embedUrl"
+              :title="lesson.title"
               class="w-full h-full"
               allow="
                 accelerometer;
@@ -220,15 +242,19 @@ onUnmounted(() => {
           </UiCard>
 
           <!-- Attachments -->
-          <UiCard v-if="lesson.attachments && lesson.attachments.length > 0" class="p-5 bg-surface">
-            <Eyebrow class="text-ink/50 mb-2 block">Attachments</Eyebrow>
-            <ul class="flex flex-col gap-2">
-              <li v-for="att in lesson.attachments" :key="att.url">
+          <UiCard v-if="lesson.attachments && lesson.attachments.length > 0" class="p-6 bg-surface">
+            <h2 class="font-display text-base font-semibold text-ink mb-3">Attachments</h2>
+            <ul class="divide-y divide-ink/[0.08] dark:divide-ink/[0.18]">
+              <li
+                v-for="att in lesson.attachments"
+                :key="att.url"
+                class="py-2.5 first:pt-0 last:pb-0"
+              >
                 <a
                   :href="att.url.startsWith('//') ? `https:${att.url}` : att.url"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="flex items-center gap-2 text-sm text-brand-violet hover:underline"
+                  class="inline-flex items-center gap-2 text-sm text-brand-violet hover:underline focus-ring-brand"
                 >
                   <Icon icon="lucide:paperclip" width="14" />
                   {{ att.title || att.url.split('/').pop() }}
@@ -242,7 +268,7 @@ onUnmounted(() => {
             v-if="quizId && enrollment"
             :quizId="quizId"
             :lessonSlug="lesson.slug"
-            :enrollmentId="enrollment.id!"
+            :enrollmentId="enrollment.id ?? `${enrollment.studentId}_${enrollment.cohortId}`"
             :studentId="enrollment.studentId"
           />
 
@@ -255,20 +281,27 @@ onUnmounted(() => {
                 :disabled="marking"
                 @click="markComplete"
               >
-                <Icon v-if="marking" icon="lucide:loader-2" width="14" class="animate-spin" />
-                <Icon v-else icon="lucide:check" width="14" />
+                <Icon
+                  v-if="marking"
+                  icon="lucide:loader-2"
+                  width="14"
+                  class="animate-spin mr-1.5"
+                />
+                <Icon v-else icon="lucide:check" width="14" class="mr-1.5" />
                 {{ marking ? 'Marking…' : 'Mark complete' }}
               </UiButton>
               <span
                 v-else
-                class="inline-flex items-center gap-2 text-sm font-medium text-emerald-700"
+                class="inline-flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-300"
               >
                 <Icon icon="lucide:check-circle-2" width="16" />
                 Completed
               </span>
             </div>
             <div v-else-if="completed" class="flex items-center gap-3">
-              <span class="inline-flex items-center gap-2 text-sm font-medium text-emerald-700">
+              <span
+                class="inline-flex items-center gap-2 text-sm font-medium text-emerald-700 dark:text-emerald-300"
+              >
                 <Icon icon="lucide:check-circle-2" width="16" />
                 Completed
               </span>
@@ -276,10 +309,10 @@ onUnmounted(() => {
 
             <UiButton
               variant="secondary"
-              class="!bg-brand-violet/10 !text-brand-violet hover:!bg-brand-violet/20 border border-brand-violet/30"
+              class="!bg-brand-violet/10 !text-brand-violet hover:!bg-brand-violet/15 border border-brand-violet/30"
               @click="tutorOpen = true"
             >
-              <Icon icon="lucide:bot" width="16" />
+              <Icon icon="lucide:bot" width="16" class="mr-1.5" />
               Ask AI Tutor
             </UiButton>
           </div>

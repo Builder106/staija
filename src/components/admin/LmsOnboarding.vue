@@ -144,23 +144,17 @@ function isDone(step: Step) {
   >
     <div class="flex items-start justify-between gap-4">
       <div class="flex flex-col gap-1.5">
-        <span
-          class="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider text-brand-violet"
-        >
-          <Icon icon="lucide:sparkles" width="12" />
-          Getting started
-        </span>
         <h2 class="text-xl font-display font-semibold text-ink">
           Author your first course in four steps.
         </h2>
-        <p class="text-sm text-ink/65 max-w-2xl leading-relaxed">
-          STAIJA's LMS uses bottom-up authoring — small pieces first, then group them. Work through
+        <p class="text-sm text-ink/70 max-w-2xl leading-relaxed">
+          STAIJA's LMS uses bottom-up authoring: small pieces first, then group them. Work through
           these in order and you'll have a publishable course by the end.
         </p>
       </div>
       <button
         type="button"
-        class="text-xs text-ink/50 hover:text-ink underline-offset-2 hover:underline shrink-0"
+        class="text-xs text-ink/60 hover:text-ink underline-offset-2 hover:underline shrink-0 focus-ring-brand"
         @click="dismiss"
       >
         Hide
@@ -189,14 +183,14 @@ function isDone(step: Step) {
         class="flex items-start gap-3 p-3.5 rounded-xl border transition-colors"
         :class="
           isDone(step)
-            ? 'border-emerald-200/70 bg-emerald-50/40'
+            ? 'border-emerald-200/70 bg-emerald-50/40 dark:border-emerald-800/40 dark:bg-emerald-950/25'
             : nextStepKey === step.key
               ? 'border-brand-violet/30 bg-brand-violet/[0.04]'
               : 'hairline-ink bg-paper/50'
         "
       >
         <div
-          class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs font-semibold mt-0.5"
+          class="w-7 h-7 rounded-xl flex items-center justify-center shrink-0 text-xs font-semibold mt-0.5"
           :class="
             isDone(step)
               ? 'bg-emerald-500 text-white'

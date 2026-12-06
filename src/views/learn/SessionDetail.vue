@@ -1,12 +1,10 @@
 <script setup lang="ts">
 import { Icon } from '@iconify/vue';
-import { computed, onMounted, ref } from 'vue';
+import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import AddToCalendarMenu from '../../components/learn/AddToCalendarMenu.vue';
 import Body from '../../components/ui/Body.vue';
 import Container from '../../components/ui/Container.vue';
-import Eyebrow from '../../components/ui/Eyebrow.vue';
-import Heading from '../../components/ui/Heading.vue';
 import Section from '../../components/ui/Section.vue';
 import UiCard from '../../components/ui/UiCard.vue';
 import { useAuth } from '../../composables/useAuth';
@@ -80,26 +78,49 @@ function fmtFull(ts: TimestampLike) {
 }
 
 onMounted(load);
+watch(user, (nextUser, prevUser) => {
+  if (nextUser && !prevUser) void load();
+});
 </script>
 
 <template>
   <div class="flex flex-col bg-paper min-h-screen">
-    <Section class="!pt-10 !pb-6 border-b hairline-ink">
+    <Section class="!pt-10 !pb-8 border-b hairline-ink">
       <Container class="max-w-3xl">
         <RouterLink
           :to="isMentor ? '/mentor' : { name: 'learn-sessions' }"
-          class="text-xs text-ink/60 hover:text-ink mb-3 inline-flex items-center gap-1"
+          class="text-sm text-ink/60 hover:text-ink mb-4 inline-flex items-center gap-1.5 focus-ring-brand"
         >
-          <Icon icon="lucide:arrow-left" width="12" />
+          <Icon icon="lucide:arrow-left" width="14" />
           {{ isMentor ? 'Mentor portal' : 'All sessions' }}
         </RouterLink>
         <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
           <div>
-            <Eyebrow class="text-brand-violet mb-2 block">Live session</Eyebrow>
-            <Heading v-if="session" :level="1" class="mb-2">{{ session.title }}</Heading>
-            <p v-if="session" class="text-sm text-ink/70">{{ fmtFull(session.startsAt) }}</p>
+            <template v-if="session">
+              <h1
+                class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2"
+              >
+                {{ session.title }}
+              </h1>
+              <p class="font-mono text-xs text-ink/60 tabular-nums">
+                {{ isPast ? 'Past session' : 'Live session' }} | {{ fmtFull(session.startsAt) }} |
+                {{ session.meetingProvider }}
+              </p>
+            </template>
+            <h1
+              v-else-if="loading"
+              class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2"
+            >
+              Loading session…
+            </h1>
+            <h1
+              v-else
+              class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2"
+            >
+              Session unavailable
+            </h1>
           </div>
-          <div v-if="session && !isPast" class="sm:pt-4">
+          <div v-if="session && !isPast" class="sm:pt-1">
             <AddToCalendarMenu :session="session" />
           </div>
         </div>
@@ -108,40 +129,42 @@ onMounted(load);
 
     <Section class="!py-10">
       <Container class="max-w-3xl flex flex-col gap-6">
-        <UiCard v-if="loading" class="p-10 bg-surface text-center">
+        <UiCard v-if="loading" class="p-10 bg-surface text-center" role="status">
           <Icon icon="lucide:loader-2" width="24" class="animate-spin text-brand-violet mx-auto" />
         </UiCard>
 
-        <UiCard v-else-if="error" class="p-6 bg-surface">
-          <Body class="text-red-700 text-sm">{{ error }}</Body>
+        <UiCard v-else-if="error && !session" class="p-6 bg-surface" role="alert">
+          <Body class="text-rose-700 dark:text-rose-300 text-sm">{{ error }}</Body>
         </UiCard>
 
         <template v-else-if="session">
           <UiCard v-if="session.description" class="p-6 md:p-8 bg-surface">
+            <h2 class="font-display text-lg font-semibold text-ink mb-3">Agenda</h2>
             <p class="text-sm text-ink/85 whitespace-pre-line leading-relaxed">
               {{ session.description }}
             </p>
           </UiCard>
 
           <UiCard v-if="!isMentor" class="p-6 md:p-8 bg-surface">
-            <div class="flex items-start justify-between gap-4 mb-5">
+            <div class="flex flex-wrap items-start justify-between gap-4 mb-5">
               <div>
-                <Eyebrow class="text-ink/50 mb-2 block">Will you attend?</Eyebrow>
-                <p v-if="myRsvp" class="text-xs text-ink/60">
-                  Your RSVP: <strong class="capitalize">{{ myRsvp.rsvped }}</strong>
+                <h2 class="font-display text-lg font-semibold text-ink mb-1">Will you attend?</h2>
+                <p v-if="myRsvp" class="text-xs text-ink/65">
+                  Your RSVP: <strong class="capitalize text-ink">{{ myRsvp.rsvped }}</strong>
                 </p>
               </div>
-              <div class="flex gap-2">
+              <div class="flex gap-2" role="group" aria-label="Session RSVP">
                 <button
                   v-for="option in ['yes', 'maybe', 'no'] as const"
                   :key="option"
                   type="button"
+                  :aria-pressed="myRsvp?.rsvped === option"
                   :disabled="updating || !!isPast"
-                  class="px-3 py-1.5 rounded-md text-xs font-semibold uppercase tracking-wide border hairline-ink transition-colors capitalize"
+                  class="px-3.5 py-2 min-h-10 rounded-xl text-xs font-semibold border hairline-ink transition-colors capitalize focus-ring-brand"
                   :class="
                     myRsvp?.rsvped === option
                       ? 'bg-brand-violet text-white border-brand-violet'
-                      : 'bg-surface text-ink/70 hover:bg-ink/5'
+                      : 'bg-paper text-ink/75 hover:bg-ink/5 hover:text-ink'
                   "
                   @click="setRsvp(option)"
                 >
@@ -152,9 +175,9 @@ onMounted(load);
 
             <div
               v-if="myRsvp && (myRsvp.rsvped === 'yes' || myRsvp.rsvped === 'maybe') && !isPast"
-              class="mb-5 p-3 rounded-md bg-ink/[0.03] border hairline-ink flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-ink/75"
+              class="mb-5 p-3.5 rounded-xl wash-ink-6 border hairline-ink flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-ink/75"
             >
-              <span>RSVP confirmed. Remember to sync to your personal calendar.</span>
+              <span>RSVP confirmed. Sync this session to your personal calendar.</span>
               <AddToCalendarMenu
                 :session="session"
                 size="sm"
@@ -168,23 +191,23 @@ onMounted(load);
                 :href="session.meetingUrl"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-md bg-brand-violet text-white text-sm font-semibold hover:opacity-90 transition-opacity w-fit"
+                class="inline-flex items-center justify-center gap-2 px-5 py-2.5 min-h-11 rounded-xl bg-brand-violet text-white text-sm font-semibold hover:opacity-90 transition-opacity w-fit focus-ring-brand"
               >
                 <Icon icon="lucide:video" width="14" />
                 Join session
               </a>
-              <p class="text-xs text-ink/50">Opens {{ session.meetingProvider }} in a new tab.</p>
+              <p class="text-xs text-ink/55">Opens {{ session.meetingProvider }} in a new tab.</p>
             </div>
-            <div v-else-if="!isPast" class="text-sm text-ink/60">
+            <div v-else-if="!isPast" class="text-sm text-ink/65">
               The join link will appear here 15 minutes before the session starts.
             </div>
-            <div v-else class="text-sm text-ink/60">
+            <div v-else class="text-sm text-ink/65">
               <span v-if="session.recordingUrl">
                 <a
                   :href="session.recordingUrl"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="text-brand-violet underline"
+                  class="text-brand-violet underline focus-ring-brand"
                 >
                   Watch recording
                 </a>
@@ -192,7 +215,9 @@ onMounted(load);
               <span v-else>This session has ended.</span>
             </div>
 
-            <p v-if="error" class="text-sm text-red-700 mt-3">{{ error }}</p>
+            <p v-if="error" class="text-sm text-rose-700 dark:text-rose-300 mt-3" role="alert">
+              {{ error }}
+            </p>
           </UiCard>
         </template>
       </Container>

@@ -4,8 +4,6 @@ import { onMounted, ref } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 import Body from '../../components/ui/Body.vue';
 import Container from '../../components/ui/Container.vue';
-import Eyebrow from '../../components/ui/Eyebrow.vue';
-import Heading from '../../components/ui/Heading.vue';
 import Section from '../../components/ui/Section.vue';
 import UiCard from '../../components/ui/UiCard.vue';
 import { SubmissionService, toMillis, type TimestampLike } from '../../services/learn';
@@ -42,9 +40,9 @@ function fmtDate(value: TimestampLike) {
 }
 
 const statusClass: Record<string, string> = {
-  submitted: 'bg-ink/5 text-ink/70 ring-1 ring-ink/10',
-  returned: 'bg-amber-50 text-amber-700 ring-1 ring-amber-200',
-  graded: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200',
+  submitted: 'text-ink/70',
+  returned: 'text-amber-700 dark:text-amber-300',
+  graded: 'text-emerald-700 dark:text-emerald-300',
 };
 
 onMounted(load);
@@ -52,7 +50,7 @@ onMounted(load);
 
 <template>
   <div class="flex flex-col bg-paper min-h-screen">
-    <Section class="!pt-10 !pb-6 border-b hairline-ink">
+    <Section class="!pt-10 !pb-8 border-b hairline-ink">
       <Container class="max-w-3xl">
         <RouterLink
           :to="
@@ -60,95 +58,121 @@ onMounted(load);
               ? { name: 'learn-course', params: { slug: route.query.course as string } }
               : '/learn'
           "
-          class="text-xs text-ink/60 hover:text-ink mb-3 inline-flex items-center gap-1"
+          class="text-sm text-ink/60 hover:text-ink mb-4 inline-flex items-center gap-1.5 focus-ring-brand"
         >
-          <Icon icon="lucide:arrow-left" width="12" /> Back to course
+          <Icon icon="lucide:arrow-left" width="14" /> Back to course
         </RouterLink>
-        <Eyebrow class="text-brand-violet mb-2 block">Submission</Eyebrow>
-        <Heading v-if="submission" :level="1" class="mb-2 capitalize">
-          {{ submission.assignmentSlug.replace(/-/g, ' ') }}
-        </Heading>
+        <template v-if="submission">
+          <h1
+            class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2 capitalize"
+          >
+            {{ submission.assignmentSlug.replace(/-/g, ' ') }}
+          </h1>
+          <p class="font-mono text-xs text-ink/60 tabular-nums">
+            Submission | {{ fmtDate(submission.submittedAt) }}
+          </p>
+        </template>
+        <h1
+          v-else-if="loading"
+          class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2"
+        >
+          Loading submission…
+        </h1>
+        <h1
+          v-else
+          class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2"
+        >
+          Submission unavailable
+        </h1>
       </Container>
     </Section>
 
     <Section class="!py-10">
       <Container class="max-w-3xl flex flex-col gap-6">
-        <UiCard v-if="loading" class="p-10 bg-surface text-center">
+        <UiCard v-if="loading" class="p-10 bg-surface text-center" role="status">
           <Icon icon="lucide:loader-2" width="24" class="animate-spin text-brand-violet mx-auto" />
         </UiCard>
 
-        <UiCard v-else-if="error" class="p-6 bg-surface">
-          <Body class="text-red-700 text-sm">{{ error }}</Body>
+        <UiCard v-else-if="error" class="p-6 bg-surface" role="alert">
+          <Body class="text-rose-700 dark:text-rose-300 text-sm">{{ error }}</Body>
         </UiCard>
 
         <template v-else-if="submission">
           <UiCard class="p-6 md:p-8 bg-surface">
-            <div class="flex items-start justify-between gap-4 mb-4">
-              <div>
-                <Eyebrow class="text-ink/50 mb-1 block">Status</Eyebrow>
-                <span
-                  class="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold capitalize"
-                  :class="statusClass[submission.status]"
-                >
+            <h2 class="font-display text-lg font-semibold text-ink mb-4">Review status</h2>
+            <dl
+              class="divide-y divide-ink/[0.08] dark:divide-ink/[0.18] border-t border-b hairline-ink"
+            >
+              <div class="py-3 grid grid-cols-1 sm:grid-cols-[9rem_1fr] gap-1 sm:gap-4 text-sm">
+                <dt class="font-medium text-ink/60">Status</dt>
+                <dd class="font-semibold capitalize" :class="statusClass[submission.status]">
                   {{ submission.status }}
-                </span>
+                </dd>
               </div>
-              <div class="text-right">
-                <Eyebrow class="text-ink/50 mb-1 block">Submitted</Eyebrow>
-                <span class="text-sm text-ink">{{ fmtDate(submission.submittedAt) }}</span>
+              <div class="py-3 grid grid-cols-1 sm:grid-cols-[9rem_1fr] gap-1 sm:gap-4 text-sm">
+                <dt class="font-medium text-ink/60">Submitted</dt>
+                <dd class="text-ink tabular-nums">{{ fmtDate(submission.submittedAt) }}</dd>
               </div>
-            </div>
+              <div
+                v-if="typeof submission.grade === 'number'"
+                class="py-3 grid grid-cols-1 sm:grid-cols-[9rem_1fr] gap-1 sm:gap-4 text-sm"
+              >
+                <dt class="font-medium text-ink/60">Grade</dt>
+                <dd class="font-mono font-semibold text-ink tabular-nums">
+                  {{ submission.grade }}
+                </dd>
+              </div>
+            </dl>
 
             <!-- Mentor feedback -->
-            <div
-              v-if="submission.status !== 'submitted'"
-              class="mt-4 p-4 rounded-lg border hairline-ink bg-ink/[0.02]"
-            >
-              <Eyebrow class="text-brand-violet mb-2 block">Mentor review</Eyebrow>
-              <p v-if="typeof submission.grade === 'number'" class="text-sm text-ink mb-2">
-                Grade: <strong class="font-semibold">{{ submission.grade }}</strong>
-              </p>
-              <p v-if="submission.mentorComment" class="text-sm text-ink/80 whitespace-pre-line">
+            <div v-if="submission.status !== 'submitted'" class="mt-5">
+              <h3 class="font-display text-base font-semibold text-ink mb-2">Mentor review</h3>
+              <p
+                v-if="submission.mentorComment"
+                class="text-sm text-ink/85 whitespace-pre-line leading-relaxed"
+              >
                 {{ submission.mentorComment }}
               </p>
-              <p v-else-if="typeof submission.grade !== 'number'" class="text-sm text-ink/50">
+              <p v-else-if="typeof submission.grade !== 'number'" class="text-sm text-ink/60">
                 Your mentor returned the submission without a written comment.
               </p>
-              <p v-if="submission.gradedAt" class="text-xs text-ink/40 mt-2">
-                {{ fmtDate(submission.gradedAt) }}
+              <p v-if="submission.gradedAt" class="font-mono text-xs text-ink/50 tabular-nums mt-2">
+                Reviewed {{ fmtDate(submission.gradedAt) }}
               </p>
             </div>
           </UiCard>
 
           <!-- Student's submission content -->
           <UiCard class="p-6 md:p-8 bg-surface">
-            <Eyebrow class="text-ink/50 mb-3 block">Your submission</Eyebrow>
+            <h2 class="font-display text-lg font-semibold text-ink mb-4">Your submission</h2>
             <p
               v-if="submission.textContent"
               class="text-sm text-ink/85 whitespace-pre-line mb-4 leading-relaxed"
             >
               {{ submission.textContent }}
             </p>
-            <a
-              v-if="submission.fileUrl"
-              :href="submission.fileUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 text-sm text-brand-violet hover:underline"
-            >
-              <Icon icon="lucide:paperclip" width="14" />
-              {{ submission.fileName || 'Download file' }}
-            </a>
-            <a
-              v-if="submission.linkUrl"
-              :href="submission.linkUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 text-sm text-brand-violet hover:underline mt-2"
-            >
-              <Icon icon="lucide:external-link" width="14" />
-              {{ submission.linkUrl }}
-            </a>
+            <div class="flex flex-col gap-2">
+              <a
+                v-if="submission.fileUrl"
+                :href="submission.fileUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 text-sm text-brand-violet hover:underline w-fit focus-ring-brand"
+              >
+                <Icon icon="lucide:paperclip" width="14" />
+                {{ submission.fileName || 'Download file' }}
+              </a>
+              <a
+                v-if="submission.linkUrl"
+                :href="submission.linkUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 text-sm text-brand-violet hover:underline w-fit focus-ring-brand"
+              >
+                <Icon icon="lucide:external-link" width="14" />
+                {{ submission.linkUrl }}
+              </a>
+            </div>
           </UiCard>
         </template>
       </Container>

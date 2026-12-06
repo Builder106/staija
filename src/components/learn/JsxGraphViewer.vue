@@ -312,7 +312,7 @@ watch(
     <!-- Header with Title & Reset View -->
     <div
       v-if="parsedSpec.valid && (parsedSpec.data.title || parsedSpec.data.description)"
-      class="flex items-center justify-between gap-2 border-b border-ink/10 pb-2"
+      class="flex items-center justify-between gap-2 border-b hairline-ink pb-2"
     >
       <div>
         <h5 v-if="parsedSpec.data.title" class="text-xs font-semibold text-brand-violet">
@@ -325,7 +325,7 @@ watch(
 
       <button
         type="button"
-        class="text-[11px] text-ink/50 hover:text-ink px-2 py-0.5 rounded border border-ink/10 hover:bg-surface-raised transition-colors shrink-0"
+        class="text-xs text-ink/65 hover:text-ink px-2.5 py-1 rounded-xl border hairline-ink hover:bg-ink/5 transition-colors shrink-0 focus-ring-brand"
         title="Reset zoom and coordinate bounding box"
         @click="resetView"
       >
@@ -336,19 +336,22 @@ watch(
     <!-- Error fallback -->
     <div
       v-if="error"
-      class="p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-600 text-xs flex flex-col gap-2"
+      class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 dark:bg-rose-950/40 dark:border-rose-800/50 dark:text-rose-200 text-xs flex flex-col gap-2"
+      role="alert"
     >
-      <div class="font-semibold">Interactive Geometry Error</div>
+      <div class="font-semibold">Interactive geometry error</div>
       <div>{{ error }}</div>
-      <pre class="bg-surface p-2 rounded text-[10px] overflow-x-auto text-ink/70">{{ spec }}</pre>
+      <pre class="bg-surface p-2 rounded-lg text-[10px] overflow-x-auto text-ink/70">{{
+        spec
+      }}</pre>
     </div>
 
-    <!-- Canvas Container -->
+    <!-- Canvas Container: white drawing surface keeps JSXGraph default ink axes legible in dark mode -->
     <div
       v-show="!error"
       :id="containerId"
       ref="containerRef"
-      class="w-full h-72 sm:h-80 bg-surface rounded-xl border border-ink/10 overflow-hidden relative shadow-xs"
+      class="w-full h-72 sm:h-80 bg-white text-ink-static rounded-xl border hairline-ink overflow-hidden relative"
       :aria-label="accessibleSummary"
       role="region"
     />

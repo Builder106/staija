@@ -4,9 +4,7 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import EntryReferencePicker from '../../../components/admin/EntryReferencePicker.vue';
 import Container from '../../../components/ui/Container.vue';
-import Eyebrow from '../../../components/ui/Eyebrow.vue';
 import FileUpload from '../../../components/ui/FileUpload.vue';
-import Heading from '../../../components/ui/Heading.vue';
 import Section from '../../../components/ui/Section.vue';
 import UiButton from '../../../components/ui/UiButton.vue';
 import UiCard from '../../../components/ui/UiCard.vue';
@@ -282,18 +280,15 @@ onMounted(async () => {
 
 <template>
   <div class="flex flex-col bg-paper min-h-screen">
-    <Section class="!pt-10 !pb-6 border-b hairline-ink">
+    <Section class="!pt-10 !pb-8 border-b hairline-ink">
       <Container class="max-w-3xl">
         <RouterLink
           :to="`${adminBase}/content/courses`"
-          class="text-xs text-ink/60 hover:text-ink mb-3 inline-flex items-center gap-1"
+          class="text-sm text-ink/60 hover:text-ink mb-4 inline-flex items-center gap-1.5 focus-ring-brand"
         >
-          <Icon icon="lucide:arrow-left" width="12" /> All courses
+          <Icon icon="lucide:arrow-left" width="14" /> All courses
         </RouterLink>
-        <Eyebrow class="text-brand-violet mb-2 block">
-          Course<span v-if="isNew && route.query.from"> | duplicated draft</span>
-        </Eyebrow>
-        <Heading :level="1" class="mb-2">
+        <h1 class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2">
           {{
             isNew
               ? route.query.from
@@ -301,20 +296,28 @@ onMounted(async () => {
                 : 'New course'
               : form.title || 'Edit course'
           }}
-        </Heading>
-        <span
-          v-if="!isNew"
-          class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold"
-          :class="isPublished ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'"
-        >
-          {{ isPublished ? 'Published' : 'Draft' }}
-        </span>
+        </h1>
+        <p class="font-mono text-xs text-ink/60">
+          Course<template v-if="isNew && route.query.from"> | duplicated draft</template
+          ><template v-if="!isNew">
+            |
+            <span
+              :class="
+                isPublished
+                  ? 'text-emerald-700 dark:text-emerald-300'
+                  : 'text-amber-700 dark:text-amber-300'
+              "
+            >
+              {{ isPublished ? 'Published' : 'Draft' }}
+            </span></template
+          >
+        </p>
       </Container>
     </Section>
 
     <Section class="!py-10">
       <Container class="max-w-3xl flex flex-col gap-6">
-        <UiCard v-if="loading" class="p-10 bg-surface text-center">
+        <UiCard v-if="loading" class="p-10 bg-surface text-center" role="status">
           <Icon icon="lucide:loader-2" width="24" class="animate-spin text-brand-violet mx-auto" />
         </UiCard>
 
@@ -323,8 +326,9 @@ onMounted(async () => {
             <!-- Title comes first so the auto-derived slug below has
                  something to work from. -->
             <div class="flex flex-col gap-2">
-              <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide">Title</label>
+              <label for="course-title" class="text-sm font-medium text-ink">Title</label>
               <input
+                id="course-title"
                 v-model="form.title"
                 type="text"
                 class="input"
@@ -335,17 +339,19 @@ onMounted(async () => {
             <div class="grid md:grid-cols-2 gap-4">
               <div class="flex flex-col gap-2">
                 <label
-                  class="text-xs font-semibold text-ink/70 uppercase tracking-wide flex items-center gap-2"
+                  for="course-slug"
+                  class="text-sm font-medium text-ink flex items-center gap-2"
                 >
                   Slug
                   <span
                     v-if="isNew && !slugTouched && form.slug"
-                    class="text-[10px] text-ink/50 normal-case font-medium"
+                    class="text-xs text-ink/55 font-normal"
                   >
                     auto from title
                   </span>
                 </label>
                 <input
+                  id="course-slug"
                   :value="form.slug"
                   type="text"
                   class="input font-mono"
@@ -356,23 +362,22 @@ onMounted(async () => {
                   "
                   @blur="form.slug = normalizeSlug(form.slug)"
                 />
-                <p class="text-[11px] text-ink/50">
+                <p class="text-xs text-ink/55">
                   Lowercase letters, numbers, and hyphens only. Anything else gets normalized on
                   save.
                 </p>
               </div>
               <div class="flex flex-col gap-2">
-                <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide"
-                  >Version</label
-                >
+                <label for="course-version" class="text-sm font-medium text-ink">Version</label>
                 <input
+                  id="course-version"
                   v-model="form.version"
                   type="text"
                   class="input font-mono"
                   placeholder="2026-spring"
                   @blur="onVersionBlur"
                 />
-                <p class="text-[11px] text-ink/50">
+                <p class="text-xs text-ink/55">
                   Format: <span class="font-mono">YYYY-spring|summer|fall</span>. "Spring 2026"
                   auto-corrects.
                 </p>
@@ -381,11 +386,7 @@ onMounted(async () => {
 
             <div class="grid md:grid-cols-2 gap-4">
               <div class="flex flex-col gap-2">
-                <label
-                  for="course-program"
-                  class="text-xs font-semibold text-ink/70 uppercase tracking-wide"
-                  >Program</label
-                >
+                <label for="course-program" class="text-sm font-medium text-ink">Program</label>
                 <UiSelect
                   id="course-program"
                   v-model="form.program"
@@ -396,9 +397,9 @@ onMounted(async () => {
                 />
               </div>
               <div class="flex flex-col gap-2">
-                <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide"
-                  >Estimated hours</label
-                >
+                <label for="course-estimated-hours" class="text-sm font-medium text-ink">
+                  Estimated hours
+                </label>
                 <!-- When the course has lessons, the total is computed
                      from their estimatedMinutes — editor-typed values
                      would only go stale. Falls back to a numeric input
@@ -409,7 +410,7 @@ onMounted(async () => {
                 >
                   <span class="font-semibold">{{ computedHours?.hours ?? 0 }}</span>
                   <span class="text-ink/60">hours</span>
-                  <span class="text-[11px] text-ink/50 ml-auto">
+                  <span class="text-xs text-ink/55 ml-auto tabular-nums">
                     sum of {{ computedHours?.lessonCount }} lesson{{
                       computedHours?.lessonCount === 1 ? '' : 's'
                     }}
@@ -417,6 +418,7 @@ onMounted(async () => {
                 </div>
                 <input
                   v-else
+                  id="course-estimated-hours"
                   v-model.number="form.estimatedHours"
                   type="number"
                   min="0"
@@ -428,28 +430,29 @@ onMounted(async () => {
                       : 'Will be computed once lessons exist'
                   "
                 />
-                <p
-                  v-if="computingHours"
-                  class="text-[11px] text-ink/50 inline-flex items-center gap-1"
-                >
+                <p v-if="computingHours" class="text-xs text-ink/55 inline-flex items-center gap-1">
                   <Icon icon="lucide:loader-2" width="10" class="animate-spin" /> recalculating
                 </p>
               </div>
             </div>
 
             <div class="flex flex-col gap-2">
-              <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide"
-                >Summary</label
-              >
-              <textarea v-model="form.summary" rows="3" class="input resize-none" />
+              <label for="course-summary" class="text-sm font-medium text-ink">Summary</label>
+              <textarea
+                id="course-summary"
+                v-model="form.summary"
+                rows="3"
+                class="input resize-y"
+              />
             </div>
 
             <div class="grid md:grid-cols-2 gap-4">
               <div class="flex flex-col gap-2">
-                <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide">
-                  Track <span class="text-ink/40 normal-case">(optional)</span>
+                <label for="course-track" class="text-sm font-medium text-ink">
+                  Track <span class="text-ink/50 font-normal">(optional)</span>
                 </label>
                 <input
+                  id="course-track"
                   v-model="form.track"
                   type="text"
                   class="input"
@@ -459,15 +462,15 @@ onMounted(async () => {
                 <datalist id="track-suggestions">
                   <option v-for="t in availableTracks" :key="t" :value="t" />
                 </datalist>
-                <!-- Visible chip suggestions: clicking fills the field.
-                     Filters out the current value so the active chip
+                <!-- Visible suggestions: clicking fills the field.
+                     Filters out the current value so the active item
                      doesn't sit redundantly below its own input. -->
                 <div v-if="availableTracks.length > 0" class="flex flex-wrap gap-1.5 mt-0.5">
                   <button
                     v-for="t in availableTracks.filter((x) => x !== form.track)"
                     :key="t"
                     type="button"
-                    class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-ink/5 text-ink/70 hover:bg-brand-violet/10 hover:text-brand-violet transition-colors"
+                    class="px-2.5 py-1 rounded-xl border hairline-ink text-xs font-medium bg-paper text-ink/75 hover:border-brand-violet hover:text-brand-violet transition-colors focus-ring-brand"
                     @click="form.track = t"
                   >
                     {{ t }}
@@ -475,11 +478,9 @@ onMounted(async () => {
                 </div>
               </div>
               <div class="flex flex-col gap-2">
-                <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide"
-                  >Published flag</label
-                >
+                <span class="text-sm font-medium text-ink">Published flag</span>
                 <label class="flex items-center gap-2 text-sm text-ink mt-2">
-                  <input v-model="form.published" type="checkbox" />
+                  <input v-model="form.published" type="checkbox" class="accent-brand-violet" />
                   Visible to enrolled students
                 </label>
               </div>
@@ -487,7 +488,7 @@ onMounted(async () => {
           </UiCard>
 
           <UiCard class="p-6 md:p-8 bg-surface">
-            <Heading :level="2" class="text-base mb-1">Cover image</Heading>
+            <h2 class="font-display text-base font-semibold text-ink mb-1">Cover image</h2>
             <p class="text-xs text-ink/60 m-0 mb-4">
               Shown on course cards in the student portal. PNG or JPG, up to 10&nbsp;MB.
             </p>
@@ -542,7 +543,7 @@ onMounted(async () => {
           </UiCard>
 
           <UiCard class="p-6 md:p-8 bg-surface">
-            <Heading :level="2" class="text-base mb-4">Modules</Heading>
+            <h2 class="font-display text-base font-semibold text-ink mb-4">Modules</h2>
             <EntryReferencePicker
               v-model="form.modules!"
               content-type="module"
@@ -550,7 +551,9 @@ onMounted(async () => {
             />
           </UiCard>
 
-          <p v-if="error" class="text-sm text-red-700">{{ error }}</p>
+          <p v-if="error" class="text-sm text-rose-700 dark:text-rose-300" role="alert">
+            {{ error }}
+          </p>
 
           <div class="flex flex-wrap gap-2">
             <UiButton variant="secondary" :disabled="!canSave || saving" @click="save">
@@ -578,14 +581,17 @@ onMounted(async () => {
 <style scoped>
 .input {
   width: 100%;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.375rem;
-  border: 1px solid rgba(14, 18, 23, 0.08);
-  background: #fff;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-size: 0.875rem;
 }
 .input:focus {
   outline: none;
-  box-shadow: 0 0 0 2px rgba(139, 85, 255, 0.5);
+  border-color: var(--color-brand-violet);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-brand-violet) 50%, transparent);
 }
 </style>

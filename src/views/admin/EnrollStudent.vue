@@ -4,8 +4,6 @@ import { computed, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import Body from '../../components/ui/Body.vue';
 import Container from '../../components/ui/Container.vue';
-import Eyebrow from '../../components/ui/Eyebrow.vue';
-import Heading from '../../components/ui/Heading.vue';
 import Section from '../../components/ui/Section.vue';
 import UiButton from '../../components/ui/UiButton.vue';
 import UiCard from '../../components/ui/UiCard.vue';
@@ -117,10 +115,10 @@ const canSubmit = computed(
 /** Mentor pool resolved to display-friendly options with active load
  *  per mentor in the SELECTED cohort. The picker becomes useful:
  *
- *    Auto · would pick Mary Doe (3 students)
- *    Mary Doe · 3 students
- *    John Smith · 5 students
- *    Aisha Bello · 0 students
+ *    Auto | would pick Mary Doe (3 students)
+ *    Mary Doe | 3 students
+ *    John Smith | 5 students
+ *    Aisha Bello | 0 students
  *
  *  Sorted by load ascending so auto-pick's choice matches the human
  *  pick at the top, and so the least-loaded mentor surfaces first
@@ -274,20 +272,24 @@ onMounted(load);
 
 <template>
   <div class="flex flex-col bg-paper min-h-screen">
-    <Section class="!pt-12 !pb-8 wash-violet-6 border-b hairline-ink">
+    <Section class="!pt-10 !pb-8 border-b hairline-ink">
       <Container class="max-w-2xl">
-        <Eyebrow class="text-brand-violet mb-3 block">Admin</Eyebrow>
-        <Heading :level="1" class="mb-3">Enroll a student.</Heading>
-        <Body class="text-ink/70">
-          Manually enroll a student into a cohort. In Phase 2 this becomes automatic when an
-          application is accepted.
+        <h1 class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2">
+          Enroll a student
+        </h1>
+        <Body class="text-ink/75">
+          Manually enroll an accepted applicant or existing student into an active cohort.
         </Body>
+        <p class="font-mono text-xs text-ink/60 tabular-nums mt-3">
+          Admin | {{ candidates.length }} eligible
+          {{ candidates.length === 1 ? 'account' : 'accounts' }}
+        </p>
       </Container>
     </Section>
 
     <Section class="!py-10">
       <Container class="max-w-2xl">
-        <UiCard v-if="loading" class="p-10 bg-surface text-center">
+        <UiCard v-if="loading" class="p-10 bg-surface text-center" role="status">
           <Icon icon="lucide:loader-2" width="24" class="animate-spin text-brand-violet mx-auto" />
         </UiCard>
 
@@ -296,27 +298,25 @@ onMounted(load);
             <!-- Pick the student first so the cohort picker can
                  filter to programs they're actually eligible for. -->
             <div class="flex flex-col gap-2">
-              <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide"
-                >Student</label
-              >
+              <label for="enroll-student" class="text-sm font-medium text-ink">Student</label>
               <UiSelect
+                id="enroll-student"
                 v-model="selectedStudentId"
                 placeholder="Select a student…"
                 :options="
                   candidates.map((u) => ({
                     value: u.uid,
-                    label: `${u.displayName || u.email} — ${u.role}`,
+                    label: `${u.displayName || u.email} (${u.role})`,
                   }))
                 "
               />
-              <p class="text-xs text-ink/50">Showing applicants and existing students.</p>
+              <p class="text-xs text-ink/55 m-0">Showing applicants and existing students.</p>
             </div>
 
             <div class="flex flex-col gap-2">
-              <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide"
-                >Cohort</label
-              >
+              <label for="enroll-cohort" class="text-sm font-medium text-ink">Cohort</label>
               <UiSelect
+                id="enroll-cohort"
                 v-model="selectedCohortId"
                 placeholder="Select a cohort…"
                 :disabled="!!cohortEmptyReason"
@@ -332,33 +332,37 @@ onMounted(load);
                    (decide the application, wait for confirmation,
                    add a matching cohort) instead of leaving a silent
                    empty dropdown. -->
-              <p v-if="cohortEmptyReason" class="text-xs text-amber-700 m-0">
+              <p v-if="cohortEmptyReason" class="text-xs text-amber-700 dark:text-amber-300 m-0">
                 {{ cohortEmptyReason }}
               </p>
               <p
                 v-else-if="selectedStudentId && !candidateIsExistingStudent"
-                class="text-xs text-ink/50 m-0"
+                class="text-xs text-ink/55 m-0"
               >
                 Filtered to programs this applicant has confirmed.
               </p>
             </div>
 
             <div v-if="selectedCohort" class="flex flex-col gap-2">
-              <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide">
+              <label for="enroll-mentor" class="text-sm font-medium text-ink">
                 Mentor
-                <span class="text-ink/40 normal-case"
+                <span class="text-ink/50 font-normal"
                   >(optional — auto-picks the least-loaded mentor if blank)</span
                 >
               </label>
-              <UiSelect v-model="selectedMentorId" :options="mentorOptions" />
-              <p class="text-xs text-ink/50 m-0">
-                Counts reflect this cohort's active enrollments only — a mentor with 5 students
+              <UiSelect id="enroll-mentor" v-model="selectedMentorId" :options="mentorOptions" />
+              <p class="text-xs text-ink/55 m-0">
+                Counts reflect this cohort's active enrollments only: a mentor with 5 students
                 across two cohorts still shows 0 here if none are in this cohort.
               </p>
             </div>
 
-            <p v-if="error" class="text-sm text-red-700">{{ error }}</p>
-            <p v-if="success" class="text-sm text-emerald-700">{{ success }}</p>
+            <p v-if="error" class="text-sm text-rose-700 dark:text-rose-300" role="alert">
+              {{ error }}
+            </p>
+            <p v-if="success" class="text-sm text-emerald-700 dark:text-emerald-300" role="status">
+              {{ success }}
+            </p>
 
             <UiButton variant="primary" :disabled="!canSubmit" @click="submit">
               <Icon v-if="submitting" icon="lucide:loader-2" width="14" class="animate-spin" />

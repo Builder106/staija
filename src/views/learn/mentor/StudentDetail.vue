@@ -5,8 +5,6 @@ import { RouterLink, useRoute } from 'vue-router';
 import TutorSessionInspector from '../../../components/learn/mentor/TutorSessionInspector.vue';
 import Body from '../../../components/ui/Body.vue';
 import Container from '../../../components/ui/Container.vue';
-import Eyebrow from '../../../components/ui/Eyebrow.vue';
-import Heading from '../../../components/ui/Heading.vue';
 import Section from '../../../components/ui/Section.vue';
 import UiButton from '../../../components/ui/UiButton.vue';
 import UiCard from '../../../components/ui/UiCard.vue';
@@ -119,9 +117,9 @@ function fmtDate(value: TimestampLike) {
 }
 
 const statusClass: Record<string, string> = {
-  submitted: 'bg-amber-50 text-amber-700 ring-1 ring-amber-200',
-  returned: 'bg-blue-50 text-blue-700 ring-1 ring-blue-200',
-  graded: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200',
+  submitted: 'text-amber-700 dark:text-amber-300',
+  returned: 'text-sky-700 dark:text-sky-300',
+  graded: 'text-emerald-700 dark:text-emerald-300',
 };
 
 // Quick-copy email feedback. The student profile has the address in
@@ -206,26 +204,49 @@ watch(
 );
 
 onMounted(load);
+watch(user, (nextUser, prevUser) => {
+  if (nextUser && !prevUser) void load();
+});
 </script>
 
 <template>
   <div class="flex flex-col bg-paper min-h-screen">
-    <Section class="!pt-10 !pb-6 border-b hairline-ink">
+    <Section class="!pt-10 !pb-8 border-b hairline-ink">
       <Container class="max-w-4xl">
         <RouterLink
           to="/mentor"
-          class="text-xs text-ink/60 hover:text-ink mb-3 inline-flex items-center gap-1"
+          class="text-sm text-ink/60 hover:text-ink mb-4 inline-flex items-center gap-1.5 focus-ring-brand"
         >
-          <Icon icon="lucide:arrow-left" width="12" /> All students
+          <Icon icon="lucide:arrow-left" width="14" /> All students
         </RouterLink>
-        <Eyebrow class="text-brand-violet mb-2 block">Student</Eyebrow>
-        <Heading v-if="student" :level="1" class="mb-2">
-          {{ student.displayName || 'No name' }}
-        </Heading>
-        <p v-if="student" class="text-sm text-ink/60">{{ student.email }}</p>
+        <template v-if="student">
+          <h1 class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2">
+            {{ student.displayName || 'No name' }}
+          </h1>
+          <p class="font-mono text-xs text-ink/60 tabular-nums">
+            Student<template v-if="student.email"> | {{ student.email }}</template> |
+            {{ completedCount }} lesson{{ completedCount === 1 ? '' : 's' }} completed
+          </p>
+        </template>
+        <h1
+          v-else-if="loading"
+          class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2"
+        >
+          Loading student…
+        </h1>
+        <h1
+          v-else
+          class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2"
+        >
+          Student unavailable
+        </h1>
 
         <!-- Course switcher if multiple enrollments exist under this mentor -->
-        <div v-if="studentEnrollments.length > 1" class="flex items-center gap-2 mt-4">
+        <nav
+          v-if="studentEnrollments.length > 1"
+          aria-label="Student enrollments"
+          class="flex flex-wrap items-center gap-2 mt-5"
+        >
           <RouterLink
             v-for="e in studentEnrollments"
             :key="e.id"
@@ -234,27 +255,28 @@ onMounted(load);
               params: { studentId: e.studentId },
               query: { program: e.program },
             }"
-            class="px-3 py-1 rounded-full text-xs font-semibold transition-colors"
+            :aria-current="enrollment?.id === e.id ? 'page' : undefined"
+            class="px-3.5 py-2 rounded-xl border text-xs font-semibold transition-colors focus-ring-brand"
             :class="
               enrollment?.id === e.id
-                ? 'bg-brand-violet text-white'
-                : 'bg-ink/5 text-ink/70 hover:bg-ink/10'
+                ? 'border-brand-violet bg-brand-violet/10 text-brand-violet'
+                : 'hairline-ink bg-surface text-ink/75 hover:border-brand-violet hover:text-ink'
             "
           >
             {{ e.program === 'stepup_scholars' ? 'StepUp Scholars' : 'Dynamerge' }}
           </RouterLink>
-        </div>
+        </nav>
       </Container>
     </Section>
 
     <Section class="!py-10">
-      <Container class="max-w-4xl flex flex-col gap-6">
-        <UiCard v-if="loading" class="p-10 bg-surface text-center">
+      <Container class="max-w-4xl flex flex-col gap-8">
+        <UiCard v-if="loading" class="p-10 bg-surface text-center" role="status">
           <Icon icon="lucide:loader-2" width="24" class="animate-spin text-brand-violet mx-auto" />
         </UiCard>
 
-        <UiCard v-else-if="error" class="p-6 bg-surface">
-          <Body class="text-red-700 text-sm">{{ error }}</Body>
+        <UiCard v-else-if="error" class="p-6 bg-surface" role="alert">
+          <Body class="text-rose-700 dark:text-rose-300 text-sm">{{ error }}</Body>
         </UiCard>
 
         <template v-else-if="student && enrollment">
@@ -267,7 +289,7 @@ onMounted(load);
             <a
               v-if="student.email"
               :href="`mailto:${student.email}`"
-              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold bg-brand-violet/10 text-brand-violet hover:bg-brand-violet/15 focus-ring-brand transition-colors"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold bg-brand-violet/10 text-brand-violet hover:bg-brand-violet/15 focus-ring-brand transition-colors"
             >
               <Icon icon="lucide:mail" width="14" />
               Email {{ student.displayName?.split(' ')[0] || 'student' }}
@@ -275,11 +297,11 @@ onMounted(load);
             <button
               v-if="student.email"
               type="button"
-              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold border transition-colors focus-ring-brand"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold border transition-colors focus-ring-brand"
               :class="
                 emailCopied
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                  : 'border-ink/15 text-ink/75 hover:bg-ink/5'
+                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800/50'
+                  : 'hairline-ink text-ink/80 hover:bg-ink/5'
               "
               @click="copyEmail"
             >
@@ -288,7 +310,7 @@ onMounted(load);
             </button>
             <RouterLink
               to="/learn/mentor/schedule"
-              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-semibold border border-ink/15 text-ink/75 hover:bg-ink/5 focus-ring-brand transition-colors"
+              class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-semibold border hairline-ink text-ink/80 hover:bg-ink/5 focus-ring-brand transition-colors"
             >
               <Icon icon="lucide:calendar-plus" width="14" />
               Schedule a session
@@ -296,38 +318,40 @@ onMounted(load);
           </UiCard>
 
           <UiCard class="p-6 md:p-8 bg-surface">
-            <Eyebrow class="text-ink/50 mb-2 block">Progress</Eyebrow>
-            <p class="text-ink text-sm">
+            <h2 class="font-display text-lg font-semibold text-ink mb-2">Progress</h2>
+            <p class="font-mono text-sm text-ink/80 tabular-nums">
               {{ completedCount }} lesson{{ completedCount === 1 ? '' : 's' }} completed
             </p>
           </UiCard>
 
           <div>
-            <Eyebrow class="text-ink/50 mb-3 block">Submissions</Eyebrow>
+            <h2 class="font-display text-lg font-semibold text-ink mb-3">Submissions</h2>
             <UiCard v-if="submissions.length === 0" class="p-6 bg-surface">
               <Body class="text-ink/60 text-sm">No submissions yet.</Body>
             </UiCard>
             <UiCard v-else class="p-0 bg-surface overflow-hidden">
-              <ul class="divide-y divide-ink/5">
+              <ul class="divide-y divide-ink/[0.08] dark:divide-ink/[0.18]">
                 <li v-for="sub in submissions" :key="sub.id">
                   <RouterLink
                     :to="{ name: 'learn-mentor-submission', params: { id: sub.id } }"
-                    class="flex items-center gap-3 px-5 py-4 hover:bg-ink/[0.02]"
+                    class="flex items-center gap-3 px-5 py-4 hover:bg-ink/[0.03] transition-colors focus-ring-brand"
                   >
-                    <Icon icon="lucide:file-edit" width="18" class="text-ink/50" />
+                    <Icon icon="lucide:file-edit" width="18" class="text-ink/50 shrink-0" />
                     <div class="flex-1 min-w-0">
                       <div class="text-sm font-medium text-ink truncate capitalize">
                         {{ sub.assignmentSlug.replace(/-/g, ' ') }}
                       </div>
-                      <div class="text-xs text-ink/50">{{ fmtDate(sub.submittedAt) }}</div>
+                      <div class="font-mono text-xs text-ink/60 tabular-nums mt-0.5">
+                        {{ fmtDate(sub.submittedAt) }}
+                      </div>
                     </div>
                     <span
-                      class="inline-flex px-2 py-0.5 rounded-full text-[10px] font-semibold capitalize"
+                      class="font-mono text-xs font-semibold capitalize shrink-0"
                       :class="statusClass[sub.status]"
                     >
                       {{ sub.status }}
                     </span>
-                    <Icon icon="lucide:chevron-right" width="14" class="text-ink/30" />
+                    <Icon icon="lucide:chevron-right" width="14" class="text-ink/35 shrink-0" />
                   </RouterLink>
                 </li>
               </ul>
@@ -336,14 +360,19 @@ onMounted(load);
 
           <!-- AI STEM Tutor Activity & Whiteboard -->
           <div>
-            <div class="flex items-center justify-between mb-3">
-              <Eyebrow class="text-ink/50 block">AI STEM Tutor & Whiteboard</Eyebrow>
-              <span v-if="tutorSessions.length > 0" class="text-xs text-ink/50">
+            <div class="flex items-baseline justify-between mb-3 gap-4">
+              <h2 class="font-display text-lg font-semibold text-ink">
+                AI STEM Tutor &amp; Whiteboard
+              </h2>
+              <span
+                v-if="tutorSessions.length > 0"
+                class="font-mono text-xs text-ink/60 tabular-nums"
+              >
                 {{ tutorSessions.length }} session{{ tutorSessions.length === 1 ? '' : 's' }}
               </span>
             </div>
 
-            <UiCard v-if="loadingTutorSessions" class="p-6 bg-surface text-center">
+            <UiCard v-if="loadingTutorSessions" class="p-6 bg-surface text-center" role="status">
               <Icon
                 icon="lucide:loader-2"
                 width="20"
@@ -352,44 +381,38 @@ onMounted(load);
             </UiCard>
 
             <UiCard v-else-if="tutorSessions.length === 0" class="p-6 bg-surface">
-              <Body class="text-ink/60 text-sm"
-                >No AI tutor sessions recorded yet for this student.</Body
-              >
+              <Body class="text-ink/60 text-sm">
+                No AI tutor sessions recorded yet for this student.
+              </Body>
             </UiCard>
 
             <UiCard v-else class="p-0 bg-surface overflow-hidden">
-              <ul class="divide-y divide-ink/5">
-                <li
-                  v-for="s in tutorSessions"
-                  :key="s.id"
-                  class="flex items-center justify-between gap-4 px-5 py-4 hover:bg-ink/[0.02] cursor-pointer transition-colors"
-                  @click="openInspector(s.id)"
-                >
-                  <div class="flex items-center gap-3 min-w-0">
-                    <Icon icon="lucide:sparkles" width="18" class="text-brand-violet shrink-0" />
-                    <div class="flex-1 min-w-0">
-                      <div class="text-sm font-medium text-ink truncate">
-                        {{ s.lessonTitle || 'General Lesson Tutor' }}
-                      </div>
-                      <div class="text-xs text-ink/50 flex items-center gap-2 mt-0.5">
-                        <span>{{ fmtDate(s.updatedAt || s.createdAt) }}</span>
-                        <span
-                          class="capitalize px-1.5 py-0.5 rounded bg-ink/5 text-[10px] font-semibold text-ink/70"
-                        >
-                          {{ s.mode }}
-                        </span>
-                        <span>{{ s.messageCount }} messages</span>
-                      </div>
-                    </div>
-                  </div>
-
+              <ul class="divide-y divide-ink/[0.08] dark:divide-ink/[0.18]">
+                <li v-for="s in tutorSessions" :key="s.id">
                   <button
                     type="button"
-                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-violet/10 text-brand-violet hover:bg-brand-violet/15 transition-colors focus-ring-brand shrink-0"
-                    @click.stop="openInspector(s.id)"
+                    class="w-full text-left flex items-center justify-between gap-4 px-5 py-4 hover:bg-ink/[0.03] transition-colors focus-ring-brand"
+                    @click="openInspector(s.id)"
                   >
-                    <span>Inspect</span>
-                    <Icon icon="lucide:arrow-right" width="12" />
+                    <div class="flex items-center gap-3 min-w-0">
+                      <Icon icon="lucide:sparkles" width="18" class="text-brand-violet shrink-0" />
+                      <div class="flex-1 min-w-0">
+                        <div class="text-sm font-medium text-ink truncate">
+                          {{ s.lessonTitle || 'General Lesson Tutor' }}
+                        </div>
+                        <div class="font-mono text-xs text-ink/60 tabular-nums mt-0.5 capitalize">
+                          {{ fmtDate(s.updatedAt || s.createdAt) }} | {{ s.mode }} |
+                          {{ s.messageCount }} messages
+                        </div>
+                      </div>
+                    </div>
+
+                    <span
+                      class="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-violet shrink-0"
+                    >
+                      <span>Inspect</span>
+                      <Icon icon="lucide:arrow-right" width="12" />
+                    </span>
                   </button>
                 </li>
               </ul>
@@ -397,7 +420,7 @@ onMounted(load);
           </div>
 
           <div>
-            <Eyebrow class="text-ink/50 mb-3 block">Feedback you've left</Eyebrow>
+            <h2 class="font-display text-lg font-semibold text-ink mb-3">Feedback you've left</h2>
 
             <!-- Inline composer. Replaces a "+ Leave new feedback"
                  link that used to navigate away to a dedicated page
@@ -406,46 +429,67 @@ onMounted(load);
                  via MentorService.submitFeedback (same path the
                  standalone page uses) and prepends the new row to
                  the local list on success — no reload. -->
-            <UiCard class="p-5 md:p-6 bg-surface mb-3 flex flex-col gap-3">
-              <textarea
-                v-model="feedbackDraft"
-                rows="3"
-                placeholder="Leave a note for the student — what's going well, what to focus on next…"
-                class="border hairline-ink rounded-xl px-4 py-3 text-sm bg-paper focus:outline-none focus:border-brand-violet focus:ring-1 focus:ring-brand-violet transition-all resize-y"
-              />
-              <div class="flex flex-wrap items-center gap-3">
-                <UiButton
-                  variant="primary"
-                  :disabled="!feedbackDraft.trim() || feedbackSubmitting"
-                  @click="submitFeedback"
-                >
-                  <span v-if="feedbackSubmitting" class="flex items-center gap-2">
-                    <Icon icon="lucide:loader-2" width="14" class="animate-spin" />
-                    Sending…
-                  </span>
-                  <span v-else class="flex items-center gap-2">
-                    <Icon icon="lucide:send-horizontal" width="14" />
-                    Send feedback
-                  </span>
-                </UiButton>
-                <p v-if="feedbackError" class="text-xs text-rose-700 m-0">{{ feedbackError }}</p>
-                <p v-else-if="feedbackSuccess" class="text-xs text-emerald-700 m-0">
-                  <Icon icon="lucide:check" width="12" class="inline -mt-0.5" /> Saved.
-                </p>
-                <p v-else class="text-xs text-ink/45 m-0">
-                  The student sees this on their dashboard.
-                </p>
-              </div>
+            <UiCard class="p-5 md:p-6 bg-surface mb-4">
+              <form class="flex flex-col gap-3" @submit.prevent="submitFeedback">
+                <label for="mentor-feedback-draft" class="text-sm font-medium text-ink">
+                  Add a note for {{ student.displayName?.split(' ')[0] || 'this student' }}
+                </label>
+                <textarea
+                  id="mentor-feedback-draft"
+                  v-model="feedbackDraft"
+                  name="feedback"
+                  rows="3"
+                  placeholder="Leave a note for the student — what's going well, what to focus on next…"
+                  class="border hairline-ink rounded-xl px-4 py-3 text-sm bg-paper text-ink focus:border-brand-violet focus-ring-brand resize-y"
+                />
+                <div class="flex flex-wrap items-center gap-3">
+                  <UiButton
+                    type="submit"
+                    variant="primary"
+                    :disabled="!feedbackDraft.trim() || feedbackSubmitting"
+                  >
+                    <span v-if="feedbackSubmitting" class="flex items-center gap-2">
+                      <Icon icon="lucide:loader-2" width="14" class="animate-spin" />
+                      Sending…
+                    </span>
+                    <span v-else class="flex items-center gap-2">
+                      <Icon icon="lucide:send-horizontal" width="14" />
+                      Send feedback
+                    </span>
+                  </UiButton>
+                  <p
+                    v-if="feedbackError"
+                    class="text-xs text-rose-700 dark:text-rose-300 m-0"
+                    role="alert"
+                  >
+                    {{ feedbackError }}
+                  </p>
+                  <p
+                    v-else-if="feedbackSuccess"
+                    class="text-xs text-emerald-700 dark:text-emerald-300 m-0"
+                    role="status"
+                  >
+                    <Icon icon="lucide:check" width="12" class="inline -mt-0.5" /> Saved.
+                  </p>
+                  <p v-else class="text-xs text-ink/55 m-0">
+                    The student sees this on their dashboard.
+                  </p>
+                </div>
+              </form>
             </UiCard>
 
             <UiCard v-if="feedback.length === 0" class="p-6 bg-surface">
               <Body class="text-ink/60 text-sm">No feedback yet.</Body>
             </UiCard>
             <UiCard v-else class="p-0 bg-surface overflow-hidden">
-              <ul class="divide-y divide-ink/5">
+              <ul class="divide-y divide-ink/[0.08] dark:divide-ink/[0.18]">
                 <li v-for="fb in feedback" :key="fb.id" class="px-5 py-4">
-                  <p class="text-sm text-ink whitespace-pre-line">{{ fb.content }}</p>
-                  <p class="text-xs text-ink/40 mt-2">{{ fmtDate(fb.submittedAt) }}</p>
+                  <p class="text-sm text-ink whitespace-pre-line leading-relaxed">
+                    {{ fb.content }}
+                  </p>
+                  <p class="font-mono text-xs text-ink/50 tabular-nums mt-2">
+                    {{ fmtDate(fb.submittedAt) }}
+                  </p>
                 </li>
               </ul>
             </UiCard>

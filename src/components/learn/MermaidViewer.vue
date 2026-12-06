@@ -53,33 +53,35 @@ watch(
 
 <template>
   <div
-    class="my-4 rounded-xl border border-brand-violet/20 bg-ink/90 p-4 text-white overflow-hidden shadow-inner"
+    class="my-4 rounded-xl border border-ink/15 bg-ink-static p-4 text-paper-static overflow-hidden"
   >
     <div
-      class="flex items-center justify-between border-b border-white/10 pb-2 mb-3 text-xs font-semibold text-brand-light font-mono"
+      class="flex items-center justify-between border-b border-paper-static/15 pb-2.5 mb-3 text-xs font-medium text-paper-static/80 font-mono"
     >
       <span class="flex items-center gap-1.5">
-        <Icon icon="lucide:network" width="14" class="text-brand-violet" />
-        Interactive Concept Map
+        <Icon icon="lucide:network" width="14" class="text-brand-sky" />
+        Interactive concept map
       </span>
     </div>
 
     <div
       v-if="rendering"
-      class="py-8 text-center text-xs text-ink/40 flex items-center justify-center gap-2"
+      class="py-8 text-center text-xs text-paper-static/60 flex items-center justify-center gap-2"
+      role="status"
     >
-      <Icon icon="lucide:loader-2" width="16" class="animate-spin text-brand-violet" />
+      <Icon icon="lucide:loader-2" width="16" class="animate-spin text-brand-sky" />
       Rendering diagram...
     </div>
 
     <div
       v-else-if="error"
-      class="p-3 bg-red-950/40 border border-red-500/20 rounded text-xs text-red-300"
+      class="p-3 bg-rose-950/50 border border-rose-400/30 rounded-xl text-xs text-rose-200"
+      role="alert"
     >
       <p class="font-medium mb-1">{{ error }}</p>
-      <pre class="bg-black/50 p-2 rounded overflow-x-auto text-[11px] font-mono text-ink/70">{{
-        code
-      }}</pre>
+      <pre
+        class="bg-black/40 p-2.5 rounded-lg overflow-x-auto text-[11px] font-mono text-paper-static/80"
+        >{{ code }}</pre>
     </div>
 
     <div

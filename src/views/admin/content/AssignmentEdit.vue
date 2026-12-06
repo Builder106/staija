@@ -5,8 +5,6 @@ import { computed, onMounted, ref } from 'vue';
 import { RouterLink, useRoute, useRouter } from 'vue-router';
 import RichTextEditor from '../../../components/admin/RichTextEditor.vue';
 import Container from '../../../components/ui/Container.vue';
-import Eyebrow from '../../../components/ui/Eyebrow.vue';
-import Heading from '../../../components/ui/Heading.vue';
 import Section from '../../../components/ui/Section.vue';
 import UiButton from '../../../components/ui/UiButton.vue';
 import UiCard from '../../../components/ui/UiCard.vue';
@@ -135,31 +133,37 @@ onMounted(load);
 
 <template>
   <div class="flex flex-col bg-paper min-h-screen">
-    <Section class="!pt-10 !pb-6 border-b hairline-ink">
+    <Section class="!pt-10 !pb-8 border-b hairline-ink">
       <Container class="max-w-3xl">
         <RouterLink
           :to="`${adminBase}/content/assignments`"
-          class="text-xs text-ink/60 hover:text-ink mb-3 inline-flex items-center gap-1"
+          class="text-sm text-ink/60 hover:text-ink mb-4 inline-flex items-center gap-1.5 focus-ring-brand"
         >
-          <Icon icon="lucide:arrow-left" width="12" /> All assignments
+          <Icon icon="lucide:arrow-left" width="14" /> All assignments
         </RouterLink>
-        <Eyebrow class="text-brand-violet mb-2 block">Assignment</Eyebrow>
-        <Heading :level="1" class="mb-2">
+        <h1 class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2">
           {{ isNew ? 'New assignment' : form.title || 'Edit assignment' }}
-        </Heading>
-        <span
-          v-if="!isNew"
-          class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-semibold"
-          :class="isPublished ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'"
-        >
-          {{ isPublished ? 'Published' : 'Draft' }}
-        </span>
+        </h1>
+        <p class="font-mono text-xs text-ink/60">
+          Assignment<template v-if="!isNew">
+            |
+            <span
+              :class="
+                isPublished
+                  ? 'text-emerald-700 dark:text-emerald-300'
+                  : 'text-amber-700 dark:text-amber-300'
+              "
+            >
+              {{ isPublished ? 'Published' : 'Draft' }}
+            </span></template
+          >
+        </p>
       </Container>
     </Section>
 
     <Section class="!py-10">
       <Container class="max-w-3xl flex flex-col gap-6">
-        <UiCard v-if="loading" class="p-10 bg-surface text-center">
+        <UiCard v-if="loading" class="p-10 bg-surface text-center" role="status">
           <Icon icon="lucide:loader-2" width="24" class="animate-spin text-brand-violet mx-auto" />
         </UiCard>
 
@@ -167,27 +171,24 @@ onMounted(load);
           <UiCard class="p-6 md:p-8 bg-surface flex flex-col gap-5">
             <div class="grid md:grid-cols-2 gap-4">
               <div class="flex flex-col gap-2">
-                <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide"
-                  >Slug</label
-                >
+                <label for="assignment-slug" class="text-sm font-medium text-ink">Slug</label>
                 <input
+                  id="assignment-slug"
                   :value="form.slug"
                   type="text"
                   class="input font-mono"
                   @input="form.slug = ($event.target as HTMLInputElement).value.toLowerCase()"
                   @blur="form.slug = normalizeSlug(form.slug)"
                 />
-                <p class="text-[11px] text-ink/50">
+                <p class="text-xs text-ink/55">
                   Lowercase letters, numbers, and hyphens only. Anything else gets normalized on
                   save.
                 </p>
               </div>
               <div class="flex flex-col gap-2">
-                <label
-                  for="assignment-submission-type"
-                  class="text-xs font-semibold text-ink/70 uppercase tracking-wide"
-                  >Submission type</label
-                >
+                <label for="assignment-submission-type" class="text-sm font-medium text-ink">
+                  Submission type
+                </label>
                 <UiSelect
                   id="assignment-submission-type"
                   v-model="form.submissionType"
@@ -201,15 +202,16 @@ onMounted(load);
               </div>
             </div>
             <div class="flex flex-col gap-2">
-              <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide">Title</label>
-              <input v-model="form.title" type="text" class="input" />
+              <label for="assignment-title" class="text-sm font-medium text-ink">Title</label>
+              <input id="assignment-title" v-model="form.title" type="text" class="input" />
             </div>
             <div class="grid md:grid-cols-2 gap-4">
               <div class="flex flex-col gap-2">
-                <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide"
-                  >Max file size (MB)</label
-                >
+                <label for="assignment-max-mb" class="text-sm font-medium text-ink">
+                  Max file size (MB)
+                </label>
                 <input
+                  id="assignment-max-mb"
                   v-model.number="form.maxFileSizeMb"
                   type="number"
                   min="1"
@@ -218,10 +220,11 @@ onMounted(load);
                 />
               </div>
               <div class="flex flex-col gap-2">
-                <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide"
-                  >Due offset (days)</label
-                >
+                <label for="assignment-due-offset" class="text-sm font-medium text-ink">
+                  Due offset (days)
+                </label>
                 <input
+                  id="assignment-due-offset"
                   v-model.number="form.dueOffsetDays"
                   type="number"
                   min="0"
@@ -231,13 +234,14 @@ onMounted(load);
               </div>
             </div>
             <div class="flex flex-col gap-2">
-              <label class="text-xs font-semibold text-ink/70 uppercase tracking-wide">
+              <label for="assignment-file-types" class="text-sm font-medium text-ink">
                 Accepted file types
-                <span class="text-ink/40 normal-case"
+                <span class="text-ink/50 font-normal"
                   >(comma-separated MIME types or extensions)</span
                 >
               </label>
               <input
+                id="assignment-file-types"
                 v-model="acceptedFileTypesRaw"
                 type="text"
                 class="input font-mono"
@@ -247,14 +251,16 @@ onMounted(load);
           </UiCard>
 
           <UiCard class="p-6 md:p-8 bg-surface">
-            <Heading :level="2" class="text-base mb-3">Instructions</Heading>
+            <h2 class="font-display text-base font-semibold text-ink mb-3">Instructions</h2>
             <RichTextEditor
               v-model="form.instructions!"
               placeholder="What should students do? What does success look like?"
             />
           </UiCard>
 
-          <p v-if="error" class="text-sm text-red-700">{{ error }}</p>
+          <p v-if="error" class="text-sm text-rose-700 dark:text-rose-300" role="alert">
+            {{ error }}
+          </p>
 
           <div class="flex flex-wrap gap-2">
             <UiButton variant="secondary" :disabled="!canSave || saving" @click="save">
@@ -282,14 +288,17 @@ onMounted(load);
 <style scoped>
 .input {
   width: 100%;
-  padding: 0.5rem 0.75rem;
-  border-radius: 0.375rem;
-  border: 1px solid rgba(14, 18, 23, 0.08);
-  background: #fff;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-size: 0.875rem;
 }
 .input:focus {
   outline: none;
-  box-shadow: 0 0 0 2px rgba(139, 85, 255, 0.5);
+  border-color: var(--color-brand-violet);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-brand-violet) 50%, transparent);
 }
 </style>

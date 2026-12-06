@@ -37,7 +37,7 @@ const html = computed(() => {
         [BLOCKS.OL_LIST]: (_node, next) =>
           `<ol class="list-decimal pl-6 mb-4 space-y-1.5 text-ink/85">${next(_node.content)}</ol>`,
         [BLOCKS.QUOTE]: (_node, next) =>
-          `<blockquote class="border-l-4 border-brand-violet pl-4 my-5 italic text-ink/70">${next(_node.content)}</blockquote>`,
+          `<blockquote class="my-5 rounded-xl border hairline-ink wash-ink-6 px-5 py-3.5 italic text-ink/75">${next(_node.content)}</blockquote>`,
         [BLOCKS.HR]: () => `<hr class="my-8 border-t hairline-ink" />`,
         [BLOCKS.EMBEDDED_ASSET]: (node) => {
           // The asset reference resolves to fields.file.url after

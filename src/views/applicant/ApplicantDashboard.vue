@@ -724,8 +724,8 @@ onBeforeUnmount(() => {
                 <UiChip>In-person</UiChip>
               </div>
               <Body class="flex-1 text-ink/75">
-                A six-month research incubator in Nigeria for high-school and gap-year students. Lab
-                access, a stipend, and mentorship toward a first publication.
+                A six-month research program in Nigeria for high-school and gap-year students. A
+                mentor, a monthly stipend, and a first manuscript, all from your own laptop.
               </Body>
               <div class="flex items-center justify-between gap-4 pt-4 border-t hairline-ink">
                 <span class="text-xs font-semibold tracking-wide text-ink/55 uppercase">

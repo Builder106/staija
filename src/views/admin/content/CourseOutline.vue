@@ -4,8 +4,6 @@ import { computed, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import Body from '../../../components/ui/Body.vue';
 import Container from '../../../components/ui/Container.vue';
-import Eyebrow from '../../../components/ui/Eyebrow.vue';
-import Heading from '../../../components/ui/Heading.vue';
 import Section from '../../../components/ui/Section.vue';
 import UiButton from '../../../components/ui/UiButton.vue';
 import UiCard from '../../../components/ui/UiCard.vue';
@@ -75,21 +73,22 @@ function openCourseEditor() {
 
 <template>
   <div class="flex flex-col bg-paper min-h-screen">
-    <Section class="!pt-12 !pb-8 wash-violet-6 border-b hairline-ink">
+    <Section class="!pt-10 !pb-8 border-b hairline-ink">
       <Container class="max-w-3xl">
         <RouterLink
           :to="`${adminBase}/content`"
-          class="inline-flex items-center gap-1.5 text-sm font-semibold text-ink/60 hover:text-brand-violet transition-colors mb-6 focus-ring-brand rounded-sm"
+          class="inline-flex items-center gap-1.5 text-sm text-ink/60 hover:text-ink transition-colors mb-4 focus-ring-brand"
         >
           <Icon icon="lucide:arrow-left" width="14" /> Course content
         </RouterLink>
-        <Eyebrow class="text-brand-violet mb-3 block">AI assist</Eyebrow>
-        <Heading :level="1" class="mb-3">Outline a course.</Heading>
-        <Body class="text-ink/70 max-w-2xl">
-          Sketch a topic and audience; we'll draft a full course tree — modules, lessons, and
-          per-module assignments — as Contentful drafts you can rewrite and publish. Treat the
-          output as a scaffold, not finished curriculum.
+        <h1 class="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-ink mb-2">
+          Outline a course
+        </h1>
+        <Body class="text-ink/75 max-w-2xl">
+          Sketch a topic and audience to draft a course tree of modules, lessons, and assignments in
+          Contentful drafts you can rewrite and publish.
         </Body>
+        <p class="font-mono text-xs text-ink/60 mt-3">AI assist | Contentful drafts</p>
       </Container>
     </Section>
 
@@ -186,7 +185,7 @@ function openCourseEditor() {
             <div
               v-if="error"
               role="alert"
-              class="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3"
+              class="text-sm text-rose-700 bg-rose-50 border border-rose-200 dark:text-rose-200 dark:bg-rose-950/40 dark:border-rose-800/50 rounded-xl px-4 py-3"
             >
               {{ error }}
             </div>
@@ -222,9 +221,9 @@ function openCourseEditor() {
               <Icon icon="lucide:check-circle-2" width="20" class="text-brand-violet" />
             </div>
             <div class="flex flex-col gap-2 flex-1 min-w-0">
-              <Heading :level="3" class="!text-xl">Draft created.</Heading>
-              <Body class="text-ink/70">
-                <strong class="text-ink">{{ result.title }}</strong> —
+              <h2 class="font-display text-xl font-semibold text-ink">Draft created</h2>
+              <Body class="text-ink/75">
+                <strong class="text-ink">{{ result.title }}</strong> |
                 {{ result.moduleCount }} modules, {{ result.lessonCount }} lessons,
                 {{ result.assignmentCount }} assignments. Saved as drafts in Contentful; nothing is
                 published yet.
