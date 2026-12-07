@@ -872,8 +872,10 @@ export class Globe {
     this.measure();
   }
   private widths: number[] = [];
+  private heights: number[] = [];
   private measure() {
     this.widths = this.places.map((p) => p.el.offsetWidth);
+    this.heights = this.places.map((p) => p.el.offsetHeight);
   }
 
   /** Move to a new pose. Big moves are slow; reduced motion jumps. */
@@ -1172,6 +1174,7 @@ export class Globe {
     const hot = this.satGeo.attributes.aHot as BufferAttribute;
     let si = 0;
     const orbitR = 1.19;
+    const laid: { el: HTMLElement; i: number; x: number; y: number; behind: boolean }[] = [];
     this.places.forEach((pl, i) => {
       let s: [number, number, number] | null;
       if (pl.kind === 'ground') {
@@ -1191,9 +1194,28 @@ export class Globe {
       // Keep every label on screen and clear of the top corner bar.
       const x = Math.min(s[0], this.w - (this.widths[i] ?? 0) - 12);
       const y = Math.max(84, Math.min(s[1], this.h - 24));
-      pl.el.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
-      pl.el.dataset.behind = s[2] < 0 ? 'true' : 'false';
-      pl.el.style.zIndex = s[2] < 0 ? '1' : '3';
+      laid.push({ el: pl.el, i, x, y, behind: s[2] < 0 });
+    });
+    // Where the ring turns edge-on, labels bunch up. Push each one below any
+    // label it would overlap, so every link stays a whole target.
+    laid.sort((a, b) => a.y - b.y);
+    laid.forEach((cur, k) => {
+      if (cur.el.dataset.quiet) return;
+      const cw = this.widths[cur.i] ?? 0;
+      const ch = this.heights[cur.i] ?? 0;
+      for (let j = 0; j < k; j++) {
+        const prev = laid[j];
+        if (prev.el.dataset.quiet) continue;
+        const pw = this.widths[prev.i] ?? 0;
+        if (prev.x >= cur.x + cw + 4 || cur.x >= prev.x + pw + 4) continue;
+        const clear = prev.y + ((this.heights[prev.i] ?? 0) + ch) / 2 + 4;
+        if (cur.y < clear) cur.y = clear;
+      }
+    });
+    laid.forEach(({ el, x, y, behind }) => {
+      el.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
+      el.dataset.behind = behind ? 'true' : 'false';
+      el.style.zIndex = behind ? '1' : '3';
     });
     sat.needsUpdate = true;
     hot.needsUpdate = true;

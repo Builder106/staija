@@ -114,10 +114,12 @@ watch(
       </svg>
     </div>
 
-    <RouterLink to="/" class="corner corner-home" aria-label="STAIJA, the whole Earth"
-      >STAIJA</RouterLink
-    >
-    <RouterLink to="/index" class="corner corner-index">Index</RouterLink>
+    <header class="corners">
+      <RouterLink to="/" class="corner corner-home" aria-label="STAIJA, the whole Earth"
+        >STAIJA</RouterLink
+      >
+      <RouterLink to="/index" class="corner corner-index">Index</RouterLink>
+    </header>
 
     <main id="sheet" class="sheet" tabindex="-1" :aria-label="meta.here">
       <RouterView />
