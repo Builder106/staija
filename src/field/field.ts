@@ -104,6 +104,10 @@ export const field = reactive({
    * rippling in, then done. Every other visit starts at 'done'.
    */
   intro: 'done' as 'cloth' | 'dye' | 'dots' | 'done',
+  /** The visitor pressed "Hold the globe": every automatic motion stops. */
+  still: false,
+  /** False when WebGL is missing and the places are a plain list. */
+  globeOn: true,
 });
 
 // Seeded pick so illustrative cohorts and teams are stable between visits.

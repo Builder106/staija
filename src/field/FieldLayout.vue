@@ -118,7 +118,17 @@ watch(
       <RouterLink to="/" class="corner corner-home" aria-label="STAIJA, the whole Earth"
         >STAIJA</RouterLink
       >
-      <RouterLink to="/index" class="corner corner-index">Index</RouterLink>
+      <div class="corner-tools">
+        <button
+          v-if="field.globeOn"
+          type="button"
+          class="corner corner-hold"
+          @click="field.still = !field.still"
+        >
+          {{ field.still ? 'Let it turn' : 'Hold the globe' }}
+        </button>
+        <RouterLink to="/index" class="corner corner-index">Index</RouterLink>
+      </div>
     </header>
 
     <main id="sheet" class="sheet" tabindex="-1" :aria-label="meta.here">
@@ -203,9 +213,29 @@ watch(
   font-size: 1.35rem;
   line-height: 1;
 }
-.corner-index {
+/* Hold the globe and Index share the top right corner. */
+.corner-tools {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 1rem);
   right: var(--f-gutter);
+  z-index: 10;
+  display: flex;
+  align-items: baseline;
+  gap: 1.5rem;
+}
+.corner-tools .corner {
+  position: static;
+}
+.corner-index,
+.corner-hold {
   font-weight: 500;
+}
+.corner-hold {
+  border: 0;
+  background-color: transparent;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
 }
 
 /* The text scrolls over the space. A scrim on its side keeps it readable

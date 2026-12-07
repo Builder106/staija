@@ -278,8 +278,14 @@ export class Globe {
   private places: Place3D[] = [];
   private orbitTurn = 0;
   private reduced: boolean;
+  /** A place link is under the pointer or has focus, so it must not move. */
+  private held = false;
+  /** The visitor asked the globe to hold still. */
+  private still = false;
+  /** Animation time in seconds; it stops while the globe is still. */
+  private clock = 0;
   private ro: ResizeObserver;
-  private tick = (time: number, delta: number) => this.frame(time, delta);
+  private tick = (_time: number, delta: number) => this.frame(delta);
   private v = new Vector3();
   private focusCountry = -1;
   private hoverSat = -1;
@@ -994,6 +1000,14 @@ export class Globe {
   setHotPlace(i: number) {
     this.hoverSat = i;
   }
+  /** Stop the spin and the orbit while someone aims at a place. */
+  hold(on: boolean) {
+    this.held = on;
+  }
+  /** Stop every automatic motion until the visitor lets it turn again. */
+  setStill(on: boolean) {
+    this.still = on;
+  }
   countryOf(code: string) {
     const c = GLOBE_COUNTRIES[codeIndex.get(code) ?? -1];
     return c?.africa ? c : undefined;
@@ -1083,9 +1097,11 @@ export class Globe {
     return [(w.x * 0.5 + 0.5) * this.w, (-w.y * 0.5 + 0.5) * this.h, facing];
   }
 
-  private frame(time: number, delta: number) {
+  private frame(delta: number) {
     const p = this.pose;
-    if (!this.reduced) this.spun += (p.spin * delta) / 1000;
+    const turning = !this.reduced && !this.held && !this.still;
+    if (turning) this.spun += (p.spin * delta) / 1000;
+    if (!this.still) this.clock += delta / 1000;
     this.earth.rotation.set(
       (p.lat + this.drag.lat) * RAD,
       -(p.lon + this.spun + this.drag.lon) * RAD,
@@ -1106,7 +1122,7 @@ export class Globe {
     this.people.uniforms.uFocus.value = this.focusCountry;
     this.people.uniforms.uCohort.value = p.cohort;
     this.people.uniforms.uTrackDots.value = p.trackDots ?? 0;
-    const t = this.reduced ? 0 : time;
+    const t = this.reduced ? 0 : this.clock;
     this.people.uniforms.uTime.value = t;
     this.threadMat.uniforms.uTime.value = t;
     this.teamMat.uniforms.uTime.value = t;
@@ -1154,7 +1170,7 @@ export class Globe {
       f.el.style.opacity = fade.toFixed(2);
       this.rig?.updateInstance(idx, x, y, heightPx, turn, fade);
     });
-    this.rig?.step(t, this.w, this.h, this.reduced);
+    this.rig?.step(t, this.w, this.h, this.reduced || this.still);
     const faceCount = this.faces.length;
     this.faces.forEach((el, k) => {
       const s = this.project(this.faceAt[k], true);
@@ -1169,7 +1185,7 @@ export class Globe {
     });
 
     // Places: ground ones ride the globe, the rest orbit it.
-    if (!this.reduced) this.orbitTurn += delta / 1000 / 90;
+    if (turning) this.orbitTurn += delta / 1000 / 90;
     const sat = this.satGeo.attributes.position as BufferAttribute;
     const hot = this.satGeo.attributes.aHot as BufferAttribute;
     let si = 0;

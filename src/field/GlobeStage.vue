@@ -267,6 +267,7 @@ onMounted(() => {
   globe.onSelect = (code) => {
     if (field.place === 'find') field.previewCountry = code;
   };
+  globe.setStill(field.still);
   place();
   globe.setFaces(faceEls.value);
   globe.setFigures(
@@ -320,6 +321,21 @@ watch(
 watch(orbit, () => requestAnimationFrame(place));
 
 const hereIs = (to: string) => route.path === to || route.path.startsWith(`${to}/`);
+
+// A place holds still while it is pointed at or focused, so it can be clicked.
+function aim(i: number) {
+  globe?.setHotPlace(i);
+  globe?.hold(true);
+}
+function release() {
+  globe?.setHotPlace(-1);
+  globe?.hold(false);
+}
+watch(
+  () => field.still,
+  (on) => globe?.setStill(on),
+);
+watch(gl, (on) => (field.globeOn = on), { immediate: true });
 </script>
 
 <template>
@@ -373,6 +389,10 @@ const hereIs = (to: string) => route.path === to || route.path.startsWith(`${to}
           undefined
         "
         :aria-current="hereIs(p.to) ? 'page' : undefined"
+        @pointerenter="aim(-1)"
+        @pointerleave="release"
+        @focus="aim(-1)"
+        @blur="release"
       >
         <span class="place-name">{{ p.label }}</span>
         <span class="place-note">{{ p.note }}</span>
@@ -384,10 +404,10 @@ const hereIs = (to: string) => route.path === to || route.path.startsWith(`${to}
         :to="p.to"
         class="place place-orbit"
         :aria-current="hereIs(p.to) ? 'page' : undefined"
-        @pointerenter="globe?.setHotPlace(ground.length + i)"
-        @pointerleave="globe?.setHotPlace(-1)"
-        @focus="globe?.setHotPlace(ground.length + i)"
-        @blur="globe?.setHotPlace(-1)"
+        @pointerenter="aim(ground.length + i)"
+        @pointerleave="release"
+        @focus="aim(ground.length + i)"
+        @blur="release"
       >
         <span class="place-name">{{ p.label }}</span>
       </RouterLink>
