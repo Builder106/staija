@@ -123,9 +123,14 @@ watch(
           v-if="field.globeOn"
           type="button"
           class="corner corner-hold"
+          :aria-label="field.still ? 'Let the globe turn' : 'Pause the globe'"
+          :title="field.still ? 'Let the globe turn' : 'Pause the globe'"
           @click="field.still = !field.still"
         >
-          {{ field.still ? 'Let it turn' : 'Hold the globe' }}
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path v-if="field.still" d="M5 3l12 7-12 7z" />
+            <path v-else d="M4 3h4v14H4zM12 3h4v14h-4z" />
+          </svg>
         </button>
         <RouterLink to="/index" class="corner corner-index">Index</RouterLink>
       </div>
@@ -213,7 +218,7 @@ watch(
   font-size: 1.35rem;
   line-height: 1;
 }
-/* Hold the globe and Index share the top right corner. */
+/* The pause button and Index share the top right corner. */
 .corner-tools {
   position: fixed;
   top: calc(env(safe-area-inset-top, 0px) + 1rem);
@@ -231,6 +236,10 @@ watch(
   font-weight: 500;
 }
 .corner-hold {
+  align-self: center;
+  display: grid;
+  place-items: center;
+  padding: 4px;
   border: 0;
   background-color: transparent;
   font-family: inherit;
