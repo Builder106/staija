@@ -5,6 +5,10 @@
 > Reverse-chronological; one paragraph max per entry.
 
 
+## 2026-12-08: Staging deploys on push, production still waits for CI #decision
+
+Vercel now deploys `staging` as soon as a commit is pushed, because it is where changes are looked at and it sits behind a Vercel login. `main` keeps the 2026-09-05 gate: the CI deploy hook runs only after the checks pass. Staging can now show a commit that fails CI, and pushes that only change `JOURNAL.md` or `ROADMAP.md` deploy it too.
+
 ## 2026-11-30: The equation replaces the flat field #pivot #decision
 
 The 2026-11-27 field still read as a normal website: a top bar, a map beside a scrolling sheet, hairline sections and a legend footer. The public site is now one three.js globe of 8,198 dots (one per million people, 175 countries, from the same World Bank and Natural Earth sources via the new `tools/field-data/globe.mjs`). Each dot carries an amber stalk as tall as its country's researchers per million, under a shell at the world figure (1,652, 2020). Heights are linear, so Nigeria (22) barely leaves the surface and South Korea (9,472) towers. People and research stay separate layers, so no person dot is ever dimmed. Navigation is the globe itself: programs pinned to the ground, other pages on a steep orbit, and an Index corner link as the escape hatch. FieldStage, FieldLegend and FieldMark are deleted; sources moved to the Index. Inner views (StepUp's manuscript, Dynamerge tracks, Find, forms) still carry their old components and are the next pass.
