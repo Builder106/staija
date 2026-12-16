@@ -55,8 +55,8 @@
     "demo": "DEMO=1 bddgen --config playwright.demo.config.ts && DEMO=1 playwright test --config playwright.demo.config.ts"
   },
   "dependencies": {
-    "@contentful/rich-text-html-renderer": "^17.2.3",
-    "@contentful/rich-text-types": "^17.2.7",
+    "@contentful/rich-text-html-renderer": "^17.3.0",
+    "@contentful/rich-text-types": "^17.3.0",
     "@iconify/vue": "5.0.6",
     "@tiptap/extension-link": "^3.35.2",
     "@tiptap/extension-placeholder": "^3.35.2",
