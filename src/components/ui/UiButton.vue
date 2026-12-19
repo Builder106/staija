@@ -67,7 +67,7 @@ const tag = computed(() => {
 <template>
   <component
     :is="tag"
-    :to="to"
+    :to="to!"
     :href="href"
     :type="tag === 'button' ? type : undefined"
     :disabled="tag === 'button' ? disabled : undefined"
